@@ -14,6 +14,15 @@ body {
   overflow-x: hidden;
 }
 
+.hero-scroll-link {
+  position: absolute !important;
+  transform: translateX(-50%) !important;
+}
+
+.hero-scroll-link:hover {
+  transform: translate(-50%, 4px) !important;
+}
+
 .font-hand {
   font-family: "Gochi Hand", cursive;
 }

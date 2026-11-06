@@ -47,7 +47,7 @@ const AnimatedButton = ({
         damping: 24,
         mass: 0.7,
       }}
-      className={`${baseClassName} transform-gpu ${className}`}
+      className={`${baseClassName} ${className}`}
       {...props}
     >
       {isSurface && (

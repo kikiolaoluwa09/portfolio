@@ -233,8 +233,7 @@ const Hero = ({ darkMode = true }) => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4, duration: 0.6 }}
-        whileHover={{ y: 4 }}
-        className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-xs tracking-[0.2em] uppercase ${
+        className={`hero-scroll-link absolute bottom-8 left-1/2 flex flex-col items-center gap-2 text-xs tracking-[0.2em] uppercase ${
           darkMode ? "text-gray-200 hover:text-white" : "text-gray-500 hover:text-gray-700"
         }`}
       >
