@@ -5,6 +5,7 @@ import { SiJavascript, SiSupabase, SiTailwindcss, SiTypescript } from 'react-ico
 import { TbBrandReactNative } from 'react-icons/tb'
 
 import imagePc from '../assets/image-pc.png'
+import TechStackMarquee from './TechStackMarquee'
 
 const Services = ({ darkMode = true }) => {
   const services = [
@@ -60,14 +61,14 @@ const Services = ({ darkMode = true }) => {
   }
 
   return (
-    <section id="services" className="py-20 px-6">
+    <section id="services" className="px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
           viewport={{ once: true, margin: "-100px" }}
-          className="text-center mb-16"
+          className="mb-12 text-center sm:mb-16"
         >
           <motion.h2
             className={`text-3xl lg:text-4xl font-bold mb-4 bg-linear-to-r bg-clip-text text-transparent ${
@@ -100,7 +101,7 @@ const Services = ({ darkMode = true }) => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-8"
+          className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8"
         >
           {services.map((service, _index) => (
             <motion.div
@@ -112,7 +113,7 @@ const Services = ({ darkMode = true }) => {
                 transition: { type: "spring", stiffness: 300, damping: 20 }
               }}
               whileTap={{ scale: 0.98 }}
-              className={`group relative backdrop-blur-sm rounded-xl p-8 border transition-all duration-500 overflow-hidden cursor-pointer ${
+              className={`group relative cursor-pointer overflow-hidden rounded-xl border p-6 backdrop-blur-sm transition-all duration-500 sm:p-8 ${
                 darkMode 
                   ? 'bg-gray-900/50 border-gray-800/50 hover:border-gray-700/70'
                   : 'bg-white/50 border-gray-200/50 hover:border-gray-300/70'
@@ -189,7 +190,7 @@ const Services = ({ darkMode = true }) => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.05 }}
           viewport={{ once: true, margin: "-50px" }}
-          className="mt-10"
+          className="mt-8 sm:mt-10"
         >
           <motion.img
             src={imagePc}
@@ -206,7 +207,7 @@ const Services = ({ darkMode = true }) => {
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.1 }}
           viewport={{ once: true, margin: "-50px" }}
-          className="mt-14 text-center"
+          className="mt-12 text-center sm:mt-14"
         >
           <h3
             className={`text-lg font-semibold mb-5 ${
@@ -216,23 +217,7 @@ const Services = ({ darkMode = true }) => {
             Tech Stack
           </h3>
 
-          <div className="flex flex-wrap justify-center gap-3 cursor-pointer">
-            {techStack.map(({ label, Icon }) => (
-              <motion.div
-                key={label}
-                whileHover={{ y: -2, scale: 1.03 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border backdrop-blur-sm transition-colors duration-300 ${
-                  darkMode
-                    ? 'bg-gray-900/40 border-gray-800/50 text-gray-100 hover:text-white'
-                    : 'bg-white/50 border-gray-200/60 text-gray-700 hover:text-gray-900'
-                }`}
-              >
-                <Icon className="text-[18px]" aria-hidden="true" />
-                <span className="text-sm font-medium">{label}</span>
-              </motion.div>
-            ))}
-          </div>
+          <TechStackMarquee items={techStack} darkMode={darkMode} />
         </motion.div>
       </div>
     </section>

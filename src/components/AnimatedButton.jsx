@@ -7,6 +7,7 @@ const AnimatedButton = ({
   icon,
   variant = "surface",
   className = "",
+  contentClassName = "",
   ...props
 }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -16,7 +17,9 @@ const AnimatedButton = ({
 
   const baseClassName = isSurface
     ? `group relative overflow-hidden rounded-lg px-5 py-2.5 transition-colors duration-300 ${
-        darkMode ? "bg-gray-800 hover:bg-gray-700" : "bg-gray-200 hover:bg-gray-300"
+        darkMode
+          ? "bg-gray-800 text-gray-100 hover:bg-gray-700"
+          : "bg-gray-200 text-gray-900 hover:bg-gray-300"
       }`
     : isIcon
       ? `rounded-full p-2 transition-colors duration-300 ${
@@ -49,7 +52,7 @@ const AnimatedButton = ({
           whileHover={shouldReduceMotion ? undefined : { x: "12%" }}
         />
       )}
-      <span className="relative flex items-center justify-center gap-2">
+      <span className={`relative flex items-center justify-center gap-2 ${contentClassName}`}>
         {icon}
         {children}
       </span>

@@ -28,7 +28,7 @@ function App() {
   return (
     <div className={`min-h-screen overflow-x-hidden transition-colors duration-300 ${
       darkMode 
-        ? 'bg-[#313033] text-white' 
+        ? 'bg-[#18181B] text-white' 
         : 'bg-white text-gray-900'
     }`}
     style={!darkMode ? {

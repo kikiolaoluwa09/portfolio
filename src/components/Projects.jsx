@@ -1,13 +1,14 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ExternalLink, Github } from "lucide-react";
 import AnimatedButton from "./AnimatedButton";
 
 const Projects = ({ darkMode = true }) => {
+  const shouldReduceMotion = useReducedMotion();
   const projects = [
     {
       title: "SABIGUY",
       description:
-        "Collaborated as one of the React native devs in a cross functional team to develop and ship Sabiguy,  an on-demand logistics and services platform now live on Google Play",
+        "Collaborated as one of the React Native developers on a cross-functional team to develop and ship Sabiguy, an on-demand logistics and services platform now live on Google Play.",
       technologies: [
         "TypeScript",
         "Expo (React Native)",
@@ -36,7 +37,7 @@ const Projects = ({ darkMode = true }) => {
         "Built a TypeScript-first habit-tracking mobile prototype demonstrating end-to-end app design: reusable, typed components, predictable state management, and persistent storage for habits and completion data.",
       technologies: [
         "TypeScript",
-        "React Native ",
+        "React Native",
         "Context-based state management",
         "Modular folder structure",
       ],
@@ -54,21 +55,21 @@ const Projects = ({ darkMode = true }) => {
         "Nativewind",
         "Context/Zustand for state",
       ],
-      githubUrl: " https://github.com/kikiolaoluwa09/threads-clone",
+      githubUrl: "https://github.com/kikiolaoluwa09/threads-clone",
       // liveUrl: "https://weather-dashboard-demo.netlify.app",
     },
     {
       title: "NETFLIX-STYLE STREAMING WEB UI",
       description:
         "Built a responsive Netflix-style streaming UI using React and Vite, focused on modern, component-driven development. Developed modular UI components (media cards, hero banners) and implemented a clear folder structure with tooling for clean code and fast builds.",
-      technologies: ["React", "VIte", "JavaScript", "HTML", "CSS", "ESLint"],
+      technologies: ["React", "Vite", "JavaScript", "HTML", "CSS", "ESLint"],
       githubUrl: "https://github.com/kikiolaoluwa09/Netflix-Clone-Reactjs",
     },
     {
       title: "REX HEALTH MARKETING WEBSITE",
       description:
-        "Built a responsive marketing website for a health-care startup, collaborated with senior developers using Javascript React, tailwindcss and other react libraries",
-      technologies: ["React", "VIte", "JavaScript", "HTML", "TailwindCSS",  "React Libraries"],
+        "Built a responsive marketing website for a healthcare startup, collaborating with senior developers using React, JavaScript, Tailwind CSS, and other React libraries.",
+      technologies: ["React", "Vite", "JavaScript", "HTML", "Tailwind CSS", "React Libraries"],
       // githubUrl: "https://github.com/kikiolaoluwa09/Netflix-Clone-Reactjs",
        liveUrl: "https://myrexhealth.com/",
     },
@@ -101,14 +102,14 @@ const Projects = ({ darkMode = true }) => {
   };
 
   return (
-    <section id="projects" className="py-20 px-6">
+    <section id="projects" className="px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-6xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
           viewport={{ once: true, margin: "-100px" }}
-          className="text-center mb-16"
+          className="mb-12 text-center sm:mb-16"
         >
           <motion.h2
             className={`text-3xl lg:text-4xl font-bold mb-4 bg-linear-to-r bg-clip-text text-transparent ${
@@ -139,7 +140,7 @@ const Projects = ({ darkMode = true }) => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+          className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3"
         >
           {projects.map((project, _index) => (
             <motion.div
@@ -160,29 +161,43 @@ const Projects = ({ darkMode = true }) => {
                 event.currentTarget.style.removeProperty("--spotlight-x");
                 event.currentTarget.style.removeProperty("--spotlight-y");
               }}
-              whileHover={{
-                y: -12,
-                scale: 1.03,
-                rotateX: 5,
-                transition: {
-                  type: "spring",
-                  stiffness: 300,
-                  damping: 20,
-                  duration: 0.3,
-                },
-              }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : {
+                      y: -10,
+                      scale: 1.02,
+                      rotateX: 2,
+                      transition: {
+                        type: "spring",
+                        stiffness: 280,
+                        damping: 20,
+                      },
+                    }
+              }
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
+              transition={{ type: "spring", stiffness: 280, damping: 20 }}
               className={`group relative backdrop-blur-sm rounded-xl p-6 border transition-all duration-500 overflow-hidden ${
                 darkMode
                   ? "bg-gray-900/50 border-gray-800/50 hover:border-gray-700/70"
                   : "bg-white/50 border-gray-200/50 hover:border-gray-300/70"
               }`}
             >
+              <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                style={{
+                  background:
+                    "radial-gradient(220px circle at var(--spotlight-x) var(--spotlight-y), rgba(255,255,255,0.2), transparent 68%)",
+                  padding: "1px",
+                }}
+              />
+
               <div
                 className="pointer-events-none absolute inset-0 bg-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                 style={{
                   background:
-                    "radial-gradient(280px circle at var(--spotlight-x) var(--spotlight-y), rgba(255,255,255,0.12), transparent 70%)",
+                    "radial-gradient(280px circle at var(--spotlight-x) var(--spotlight-y), rgba(255,255,255,0.1), transparent 70%)",
                 }}
               />
 
@@ -208,18 +223,28 @@ const Projects = ({ darkMode = true }) => {
 
               <motion.div
                 className="relative z-10"
-                initial={{ opacity: 0.9 }}
-                whileHover={{ opacity: 1 }}
+                initial={{ opacity: 0.92 }}
+                whileHover={{ opacity: 1, y: shouldReduceMotion ? 0 : -2 }}
+                transition={{ duration: 0.25 }}
               >
                 <motion.h3
-                  className={`text-xl font-semibold mb-3 transition-colors duration-300 ${
+                  className={`relative mb-4 text-xl font-semibold transition-colors duration-300 ${
                     darkMode
                       ? "group-hover:text-white"
                       : "group-hover:text-gray-900"
                   }`}
-                  whileHover={{ scale: 1.02 }}
+                  whileHover={shouldReduceMotion ? undefined : { x: 2 }}
                 >
                   {project.title}
+                  <motion.span
+                    aria-hidden="true"
+                    className={`absolute -bottom-1 left-0 h-px bg-current ${
+                      darkMode ? "text-gray-300" : "text-gray-700"
+                    }`}
+                    initial={{ width: "0%" }}
+                    whileHover={{ width: "34%" }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
+                  />
                 </motion.h3>
 
                 <motion.p
@@ -249,9 +274,12 @@ const Projects = ({ darkMode = true }) => {
                         transition: { delay: techIndex * 0.1 },
                       }}
                       whileHover={{
-                        scale: 1.1,
+                        y: -3,
+                        scale: 1.06,
                         backgroundColor: "rgba(75, 85, 99, 0.8)",
                       }}
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
+                      transition={{ type: "spring", stiffness: 350, damping: 18 }}
                       className={`px-3 py-1 text-xs rounded-full transition-all duration-300 ${
                         darkMode
                           ? "bg-gray-800/70 text-gray-100 hover:text-white"
@@ -264,9 +292,9 @@ const Projects = ({ darkMode = true }) => {
                 </motion.div>
 
                 <motion.div
-                  className="flex gap-4"
+                  className="flex flex-wrap gap-2 sm:gap-4"
                   initial={{ opacity: 0.8 }}
-                  whileHover={{ opacity: 1 }}
+                  whileHover={{ opacity: 1, x: shouldReduceMotion ? 0 : 2 }}
                 >
                   {project.githubUrl && (
                     <AnimatedButton

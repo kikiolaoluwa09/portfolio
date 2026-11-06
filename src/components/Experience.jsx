@@ -19,18 +19,18 @@ const Experience = ({ darkMode = true }) => {
       company: "Pitchers international (Remote)",
       period: "March 2026 - Present",
       description:
-        "As a Mobile App Developer at Pitchers International, I was responsible for collaborating with other mobile engineers to develope  and maintain the company’s mobile applications. I work closely with cross-functional teams to design and implement user-friendly interfaces, ensuring a seamless user experience across various devices using react native.",
+        "As a Mobile App Developer at Pitchers International, I collaborated with other mobile engineers to develop and maintain the company’s mobile applications. I worked closely with cross-functional teams to design and implement user-friendly interfaces across devices using React Native.",
       achievements: [
-        "Successfully collaborated built and lauched  first company mobile application SabiGuy",
+        "Successfully collaborated to build and launch the company’s first mobile application, SabiGuy.",
         "Collaborated with cross-functional teams to design and implement user-friendly interfaces for mobile applications using React Native.",
       ],
     },
     {
-      title: "Frontend Engineering Intern ",
+      title: "Frontend Engineering Intern",
       company: "Rex Health (Remote)",
       period: "June 2025 – September 2025",
       description:
-        "Developed and maintained the marketing website of the company using technologies like React, TypeScript and tailwindcss. Collaborated with design teams to implement pixel-perfect UIs",
+        "Developed and maintained the company’s marketing website using React, TypeScript, and Tailwind CSS. Collaborated with design teams to implement pixel-perfect UIs.",
       achievements: [
         "Maintained and enhanced the company’s application UI using React and JavaScript.",
         "Debugged and resolved UI inconsistencies, layout issues, and component rendering bugs.",
@@ -39,7 +39,7 @@ const Experience = ({ darkMode = true }) => {
       ],
     },
     {
-      title: "Frontend Engineering Intern ",
+      title: "Frontend Engineering Intern",
       company: "Codveda (Remote)",
       period: "September 2025 – October 2025",
       description:
@@ -49,20 +49,20 @@ const Experience = ({ darkMode = true }) => {
         "Developed interactive UI features including form validation, real-time feedback, and dynamic DOM updates.",
         "Created reusable React components, applying state management and single-page navigation concepts.",
         "Integrated REST APIs, handling loading and error states for reliable data rendering.",
-        "Refined UI and code quality based on feedback, focusing on clarity, responsiveness, and consistency",
+        "Refined UI and code quality based on feedback, focusing on clarity, responsiveness, and consistency.",
       ],
     },
   ];
 
   return (
-    <section id="experience" className="py-20 px-6">
+    <section id="experience" className="px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="mb-12 text-center sm:mb-16"
         >
           <h2
             className={`text-3xl lg:text-4xl font-bold mb-4 ${
@@ -80,7 +80,7 @@ const Experience = ({ darkMode = true }) => {
           </p>
         </motion.div>
 
-        <div className="space-y-8">
+        <div className="space-y-6 sm:space-y-8">
           {experiences.map((exp, index) => (
             <motion.div
               key={exp.title}
@@ -88,13 +88,13 @@ const Experience = ({ darkMode = true }) => {
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.6, delay: index * 0.1 }}
               viewport={{ once: true }}
-              className={`rounded-lg p-6 border ${
+              className={`rounded-lg border p-5 sm:p-6 ${
                 darkMode
                   ? "bg-gray-900 border-gray-800"
                   : "bg-white border-gray-200"
               }`}
             >
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between mb-4">
+              <div className="mb-4 flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
                 <div>
                   <h3
                     className={`text-xl font-semibold ${
@@ -137,8 +137,9 @@ const Experience = ({ darkMode = true }) => {
                   Key Achievements:
                 </h4>
                 <ul className="space-y-1">
-                  {exp.achievements.map((achievement, i) => (
+                  {exp.achievements.map((achievement) => (
                     <li
+                      key={achievement}
                       className={`font-hand text-sm flex items-start ${
                         darkMode ? "text-gray-100" : "text-gray-700"
                       }`}

@@ -1,15 +1,18 @@
 import {
+  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Mail, Download, Linkedin } from "lucide-react";
+import { Download, ExternalLink, FileText, Linkedin, Mail } from "lucide-react";
+import { useState } from "react";
 import image from "../assets/profile.jpg";
 import AnimatedButton from "./AnimatedButton";
 
 const Hero = ({ darkMode = true }) => {
+  const [isResumeMenuOpen, setIsResumeMenuOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const pointerX = useSpring(useMotionValue(0), {
     stiffness: 120,
@@ -80,7 +83,7 @@ const Hero = ({ darkMode = true }) => {
   return (
     <section
       id="home"
-      className="min-h-screen flex items-center justify-center px-6 py-20 relative overflow-hidden"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20"
       onPointerMove={handlePointerMove}
       onPointerLeave={resetPointer}
     >
@@ -100,7 +103,7 @@ const Hero = ({ darkMode = true }) => {
         variants={containerVariants}
         initial="hidden"
         animate="visible"
-        className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center relative z-10"
+        className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16"
       >
         {/* Left content section */}
         <motion.div
@@ -125,7 +128,7 @@ const Hero = ({ darkMode = true }) => {
                 }}
                 style={{ backgroundSize: "200%" }}
               >
-                Hi i'm Kikiolaoluwa Adeniran
+                Hi, I’m Kikiolaoluwa Adeniran
               </motion.span>
             </h1>
           </motion.div>
@@ -165,13 +168,6 @@ const Hero = ({ darkMode = true }) => {
               LinkedIn
             </AnimatedButton>
 
-            <AnimatedButton
-              darkMode={darkMode}
-              onClick={handleResumeDownload}
-              icon={<Download size={16} />}
-            >
-              Resume
-            </AnimatedButton>
           </motion.div>
         </motion.div>
 
@@ -247,6 +243,72 @@ const Hero = ({ darkMode = true }) => {
           </motion.div>
         </motion.div>
       </motion.div>
+
+      <div className="absolute bottom-24 right-6 z-30 flex flex-col items-end gap-3 lg:right-12">
+        <AnimatePresence>
+          {isResumeMenuOpen && (
+            <motion.div
+              id="resume-actions"
+              initial={{ opacity: 0, y: 16, scale: 0.9 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.9 }}
+              transition={{ type: "spring", stiffness: 320, damping: 22 }}
+              className="flex flex-col items-end gap-2"
+            >
+              <div className="flex flex-col items-end gap-1">
+                <span
+                  className={`font-hand text-sm ${
+                    darkMode ? "text-gray-100" : "text-gray-700"
+                  }`}
+                >
+                  Recommended
+                </span>
+                <AnimatedButton
+                  as="a"
+                  darkMode={darkMode}
+                  href="https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/edit?usp=sharing&ouid=108396963589868374345&rtpof=true&sd=true"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  icon={<ExternalLink size={17} />}
+                  className="w-52 px-5 py-3 text-base shadow-lg"
+                >
+                  View Live CV
+                </AnimatedButton>
+              </div>
+
+              <AnimatedButton
+                darkMode={darkMode}
+                onClick={handleResumeDownload}
+                icon={<Download size={14} />}
+                className="w-48 px-5 py-2 text-sm"
+              >
+                Download PDF
+              </AnimatedButton>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatedButton
+          darkMode={darkMode}
+          variant="icon"
+          aria-expanded={isResumeMenuOpen}
+          aria-controls="resume-actions"
+          aria-label={isResumeMenuOpen ? "Close resume options" : "Open resume options"}
+          onClick={() => setIsResumeMenuOpen((isOpen) => !isOpen)}
+          className={`h-16 w-16 shadow-xl ${
+            darkMode
+              ? "bg-gray-800 text-white hover:bg-gray-700"
+              : "bg-gray-200 text-gray-900 hover:bg-gray-300"
+          }`}
+        >
+          <motion.span
+            animate={{ rotate: isResumeMenuOpen ? 45 : 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            {isResumeMenuOpen ? <FileText size={24} /> : <Download size={24} />}
+          </motion.span>
+        </AnimatedButton>
+      </div>
 
       <AnimatedButton
         as="a"

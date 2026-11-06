@@ -15,3 +15,30 @@ h6,
 .font-heading {
   font-family: "Commissioner", sans-serif;
 }
+
+@keyframes tech-stack-marquee {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-marquee-track {
+  animation: tech-stack-marquee 28s linear infinite;
+  will-change: transform;
+}
+
+@media (max-width: 640px) {
+  .tech-marquee-track {
+    animation-duration: 22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-track {
+    animation: none;
+  }
+}

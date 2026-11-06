@@ -4,7 +4,7 @@ import AnimatedButton from './AnimatedButton'
 
 const Footer = ({ darkMode = true }) => {
   return (
-    <footer className={`py-12 px-6 border-t ${
+    <footer className={`border-t px-4 py-10 sm:px-6 sm:py-12 ${
       darkMode ? 'border-gray-800' : 'border-gray-200'
     }`}>
       <div className="max-w-6xl mx-auto">
@@ -92,7 +92,7 @@ const Footer = ({ darkMode = true }) => {
             </AnimatedButton>
           </div>
 
-          <div className={`font-hand flex items-center justify-center gap-2 text-sm ${
+          <div className={`font-hand flex flex-wrap items-center justify-center gap-2 text-sm ${
             darkMode ? 'text-gray-200' : 'text-gray-400'
           }`}>
             <span>Made with</span>
