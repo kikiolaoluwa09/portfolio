@@ -83,7 +83,7 @@ const Services = ({ darkMode = true }) => {
             Services
           </motion.h2>
           <motion.p
-            className={`text-lg ${
+            className={`font-hand text-lg ${
               darkMode ? 'text-gray-400' : 'text-gray-600'
             }`}
             initial={{ opacity: 0 }}
@@ -164,7 +164,7 @@ const Services = ({ darkMode = true }) => {
               </motion.h3>
 
               <motion.p
-                className={`leading-relaxed relative z-10 transition-colors duration-300 ${
+                className={`font-hand leading-relaxed relative z-10 transition-colors duration-300 ${
                   darkMode 
                     ? 'text-gray-400 group-hover:text-gray-300'
                     : 'text-gray-600 group-hover:text-gray-700'

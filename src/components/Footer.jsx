@@ -17,7 +17,7 @@ const Footer = ({ darkMode = true }) => {
           <h3 className={`text-2xl font-bold mb-4 ${
             darkMode ? 'text-white' : 'text-gray-900'
           }`}>Let's Connect</h3>
-          <p className={`mb-8 ${
+          <p className={`font-hand mb-8 ${
             darkMode ? 'text-gray-400' : 'text-gray-600'
           }`}>I'm always open to discussing new opportunities and interesting projects.</p>
 
@@ -79,7 +79,7 @@ const Footer = ({ darkMode = true }) => {
             </motion.a>
           </div>
 
-          <div className={`flex items-center justify-center gap-2 text-sm ${
+          <div className={`font-hand flex items-center justify-center gap-2 text-sm ${
             darkMode ? 'text-gray-500' : 'text-gray-400'
           }`}>
             <span>Made with</span>
@@ -87,7 +87,7 @@ const Footer = ({ darkMode = true }) => {
             <span>by Kikiolaoluwa Adeniran</span>
           </div>
 
-          <p className={`text-xs mt-4 ${
+          <p className={`font-hand text-xs mt-4 ${
             darkMode ? 'text-gray-600' : 'text-gray-500'
           }`}>
             © {new Date().getFullYear()} All rights reserved.

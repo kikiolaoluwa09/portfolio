@@ -1,8 +1,41 @@
-import { motion } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
 import { Mail, Download, Linkedin } from "lucide-react";
 import image from "../assets/profile.jpg";
 
 const Hero = ({ darkMode = true }) => {
+  const shouldReduceMotion = useReducedMotion();
+  const pointerX = useSpring(useMotionValue(0), {
+    stiffness: 120,
+    damping: 20,
+    mass: 0.5,
+  });
+  const pointerY = useSpring(useMotionValue(0), {
+    stiffness: 120,
+    damping: 20,
+    mass: 0.5,
+  });
+  const imageX = useTransform(pointerX, (value) => value * 0.35);
+  const imageY = useTransform(pointerY, (value) => value * 0.35);
+
+  const handlePointerMove = (event) => {
+    if (shouldReduceMotion) return;
+
+    const bounds = event.currentTarget.getBoundingClientRect();
+    pointerX.set(event.clientX - bounds.left - bounds.width / 2);
+    pointerY.set(event.clientY - bounds.top - bounds.height / 2);
+  };
+
+  const resetPointer = () => {
+    pointerX.set(0);
+    pointerY.set(0);
+  };
+
   const handleResumeDownload = () => {
     try {
       const link = document.createElement("a");
@@ -47,6 +80,8 @@ const Hero = ({ darkMode = true }) => {
     <section
       id="home"
       className="min-h-screen flex items-center justify-center px-6 py-20 relative overflow-hidden"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetPointer}
     >
       {/* Background gradient */}
       <motion.div
@@ -77,7 +112,6 @@ const Hero = ({ darkMode = true }) => {
             transition={{ duration: 0.8, delay: 0.2 }}
           >
             <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
-              Hi, I&apos;m&nbsp;
               <motion.span
                 className={`bg-linear-to-r bg-clip-text text-transparent inline-block ${
                   darkMode
@@ -94,18 +128,18 @@ const Hero = ({ darkMode = true }) => {
                     "'Bitcount Single Ink', 'Outfit', system-ui, sans-serif",
                 }}
               >
-                Kikiolaoluwa Adeniran
+                Hi i'm Kikiolaoluwa Adeniran
               </motion.span>
             </h1>
           </motion.div>
 
           <motion.p
             variants={itemVariants}
-            className={`text-base lg:text-lg leading-relaxed mx-auto lg:mx-0 max-w-xl ${
+            className={`font-hand text-base lg:text-lg leading-relaxed mx-auto lg:mx-0 max-w-xl ${
               darkMode ? "text-gray-400" : "text-gray-600"
             }`}
           >
-Mobile Engineer with proven experience delivering cross-platform React Native applications using TypeScript, Expo, Supabase, and payment gateway integrations. Built production-quality apps ranging from real-time social feeds and logistics trackers to habit systems with persistent storage. Committed to accessible, user-first mobile experiences — aligned with the mission of making financial services simple, transparent, and rewarding for every African. A collaborative team player who believes in doing better every day.
+            Mobile Engineer, i build cool things for fun.
           </motion.p>
 
           <motion.div
@@ -179,7 +213,7 @@ Mobile Engineer with proven experience delivering cross-platform React Native ap
               }`}
             >
               <motion.div
-                className="absolute inset-0 bg-gradien  t-to-r from-purple-600/20 to-pink-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                className="absolute inset-0 bg-linear-to-r from-purple-600/20 to-pink-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 initial={false}
               />
               <span className="relative flex items-center gap-2 text-sm">
@@ -193,6 +227,7 @@ Mobile Engineer with proven experience delivering cross-platform React Native ap
         {/* Right image section */}
         <motion.div
           variants={itemVariants}
+          style={{ x: shouldReduceMotion ? 0 : imageX, y: shouldReduceMotion ? 0 : imageY }}
           className="flex justify-center order-1 lg:order-2"
         >
           <motion.div
@@ -261,6 +296,24 @@ Mobile Engineer with proven experience delivering cross-platform React Native ap
           </motion.div>
         </motion.div>
       </motion.div>
+
+      <motion.a
+        href="#services"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.4, duration: 0.6 }}
+        whileHover={{ y: 4 }}
+        className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-xs tracking-[0.2em] uppercase ${
+          darkMode ? "text-gray-500 hover:text-gray-300" : "text-gray-500 hover:text-gray-700"
+        }`}
+      >
+        <span>Scroll to explore</span>
+        <motion.span
+          animate={shouldReduceMotion ? undefined : { y: [0, 6, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+          className="h-8 w-px bg-current"
+        />
+      </motion.a>
     </section>
   );
 };

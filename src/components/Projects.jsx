@@ -4,6 +4,19 @@ import { ExternalLink, Github } from "lucide-react";
 const Projects = ({ darkMode = true }) => {
   const projects = [
     {
+      title: "SABIGUY",
+      description:
+        "Collaborated as one of the React native devs in a cross functional team to develop and ship Sabiguy,  an on-demand logistics and services platform now live on Google Play",
+      technologies: [
+        "TypeScript",
+        "Expo (React Native)",
+        "NativeWind (Tailwind)",
+        "Zustand/Context",
+        "Expo (Eas)",
+      ],
+       liveUrl: "https://play.google.com/store/apps/details?id=com.sabiguy.mobile",
+    },
+    {
       title: "FOOD DELIVERY MOBILE APP",
       description:
         "Built a polished, TypeScript-first food-delivery mobile prototype using Expo (React Native) demonstrating end-to-end app design: reusable, typed UI components, responsive layouts, and client-side state management for smooth user interaction.",
@@ -108,7 +121,7 @@ const Projects = ({ darkMode = true }) => {
             Projects
           </motion.h2>
           <motion.p
-            className={`text-lg ${
+            className={`font-hand text-lg ${
               darkMode ? "text-gray-400" : "text-gray-600"
             }`}
             initial={{ opacity: 0 }}
@@ -131,6 +144,21 @@ const Projects = ({ darkMode = true }) => {
             <motion.div
               key={project.title}
               variants={cardVariants}
+              onMouseMove={(event) => {
+                const bounds = event.currentTarget.getBoundingClientRect();
+                event.currentTarget.style.setProperty(
+                  "--spotlight-x",
+                  `${event.clientX - bounds.left}px`,
+                );
+                event.currentTarget.style.setProperty(
+                  "--spotlight-y",
+                  `${event.clientY - bounds.top}px`,
+                );
+              }}
+              onMouseLeave={(event) => {
+                event.currentTarget.style.removeProperty("--spotlight-x");
+                event.currentTarget.style.removeProperty("--spotlight-y");
+              }}
               whileHover={{
                 y: -12,
                 scale: 1.03,
@@ -149,6 +177,14 @@ const Projects = ({ darkMode = true }) => {
                   : "bg-white/50 border-gray-200/50 hover:border-gray-300/70"
               }`}
             >
+              <div
+                className="pointer-events-none absolute inset-0 bg-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                style={{
+                  background:
+                    "radial-gradient(280px circle at var(--spotlight-x) var(--spotlight-y), rgba(255,255,255,0.12), transparent 70%)",
+                }}
+              />
+
               {/* Background gradient */}
               <motion.div
                 className={`absolute inset-0 bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
@@ -186,7 +222,7 @@ const Projects = ({ darkMode = true }) => {
                 </motion.h3>
 
                 <motion.p
-                  className={`text-sm leading-relaxed mb-4 transition-colors duration-300 ${
+                  className={`font-hand text-sm leading-relaxed mb-4 transition-colors duration-300 ${
                     darkMode
                       ? "text-gray-400 group-hover:text-gray-300"
                       : "text-gray-600 group-hover:text-gray-700"
@@ -231,44 +267,48 @@ const Projects = ({ darkMode = true }) => {
                   initial={{ opacity: 0.8 }}
                   whileHover={{ opacity: 1 }}
                 >
-                  <motion.a
-                    whileHover={{
-                      scale: 1.1,
-                      x: -2,
-                      transition: { type: "spring", stiffness: 400 },
-                    }}
-                    whileTap={{ scale: 0.9 }}
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex items-center gap-2 text-sm transition-colors duration-300 ${
-                      darkMode
-                        ? "text-gray-400 hover:text-white"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    <Github size={16} />
-                    Code
-                  </motion.a>
-                  <motion.a
-                    whileHover={{
-                      scale: 1.1,
-                      x: 2,
-                      transition: { type: "spring", stiffness: 400 },
-                    }}
-                    whileTap={{ scale: 0.9 }}
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex items-center gap-2 text-sm transition-colors duration-300 ${
-                      darkMode
-                        ? "text-gray-400 hover:text-white"
-                        : "text-gray-600 hover:text-gray-900"
-                    }`}
-                  >
-                    <ExternalLink size={16} />
-                    Live Demo
-                  </motion.a>
+                  {project.githubUrl && (
+                    <motion.a
+                      whileHover={{
+                        scale: 1.1,
+                        x: -2,
+                        transition: { type: "spring", stiffness: 400 },
+                      }}
+                      whileTap={{ scale: 0.9 }}
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`flex items-center gap-2 text-sm transition-colors duration-300 ${
+                        darkMode
+                          ? "text-gray-400 hover:text-white"
+                          : "text-gray-600 hover:text-gray-900"
+                      }`}
+                    >
+                      <Github size={16} />
+                      Code
+                    </motion.a>
+                  )}
+                  {project.liveUrl && (
+                    <motion.a
+                      whileHover={{
+                        scale: 1.1,
+                        x: 2,
+                        transition: { type: "spring", stiffness: 400 },
+                      }}
+                      whileTap={{ scale: 0.9 }}
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`flex items-center gap-2 text-sm transition-colors duration-300 ${
+                        darkMode
+                          ? "text-gray-400 hover:text-white"
+                          : "text-gray-600 hover:text-gray-900"
+                      }`}
+                    >
+                      <ExternalLink size={16} />
+                      Live Demo
+                    </motion.a>
+                  )}
                 </motion.div>
               </motion.div>
             </motion.div>

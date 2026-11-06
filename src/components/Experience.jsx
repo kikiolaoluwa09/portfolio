@@ -19,8 +19,9 @@ const Experience = ({ darkMode = true }) => {
       company: "Pitchers international (Remote)",
       period: "March 2026 - Present",
       description:
-        "As a Mobile App Developer at Pitchers International, I am responsible for collaborating with other mobile engineers to develope  and maintain the company’s mobile applications. I work closely with cross-functional teams to design and implement user-friendly interfaces, ensuring a seamless user experience across various devices using react native.",
+        "As a Mobile App Developer at Pitchers International, I was responsible for collaborating with other mobile engineers to develope  and maintain the company’s mobile applications. I work closely with cross-functional teams to design and implement user-friendly interfaces, ensuring a seamless user experience across various devices using react native.",
       achievements: [
+        "Successfully collaborated built and lauched  first company mobile application SabiGuy",
         "Collaborated with cross-functional teams to design and implement user-friendly interfaces for mobile applications using React Native.",
       ],
     },
@@ -71,7 +72,7 @@ const Experience = ({ darkMode = true }) => {
             Experience
           </h2>
           <p
-            className={`text-lg ${
+            className={`font-hand text-lg ${
               darkMode ? "text-gray-400" : "text-gray-600"
             }`}
           >
@@ -103,7 +104,7 @@ const Experience = ({ darkMode = true }) => {
                     {exp.title}
                   </h3>
                   <p
-                    className={`${
+                    className={`font-hand ${
                       darkMode ? "text-gray-400" : "text-gray-600"
                     }`}
                   >
@@ -111,7 +112,7 @@ const Experience = ({ darkMode = true }) => {
                   </p>
                 </div>
                 <span
-                  className={`text-sm mt-2 md:mt-0 ${
+                  className={`font-hand text-sm mt-2 md:mt-0 ${
                     darkMode ? "text-gray-500" : "text-gray-400"
                   }`}
                 >
@@ -120,7 +121,7 @@ const Experience = ({ darkMode = true }) => {
               </div>
 
               <p
-                className={`mb-4 ${
+                className={`font-hand mb-4 ${
                   darkMode ? "text-gray-300" : "text-gray-700"
                 }`}
               >
@@ -138,7 +139,7 @@ const Experience = ({ darkMode = true }) => {
                 <ul className="space-y-1">
                   {exp.achievements.map((achievement, i) => (
                     <li
-                      className={`text-sm flex items-start ${
+                      className={`font-hand text-sm flex items-start ${
                         darkMode ? "text-gray-300" : "text-gray-700"
                       }`}
                     >
