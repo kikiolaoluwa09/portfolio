@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useMotionValueEve
 import { Moon, Sun, Menu, X } from 'lucide-react'
 import { useState, useMemo } from 'react'
 import AnimatedButton from './AnimatedButton'
+import LiquidGlass from './LiquidGlass'
 
 const Header = ({ darkMode, toggleDarkMode }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -48,20 +49,12 @@ const Header = ({ darkMode, toggleDarkMode }) => {
       transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
       className="fixed inset-x-0 top-2 z-50 px-1.5 transition-all duration-300 sm:top-4 sm:px-4"
     >
-      <nav className={`relative mx-auto w-full max-w-6xl overflow-hidden rounded-2xl border px-2.5 py-2.5 backdrop-blur-2xl backdrop-saturate-150 transition-[background-color,border-color,box-shadow] duration-500 sm:px-5 sm:py-3.5 md:px-6 ${
-        darkMode
-          ? isScrolled
-            ? 'border-white/12 bg-zinc-950/78 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.8)]'
-            : 'border-white/8 bg-zinc-950/62 shadow-[0_14px_32px_-24px_rgba(0,0,0,0.65)]'
-          : isScrolled
-            ? 'border-white/75 bg-white/78 shadow-[0_18px_40px_-24px_rgba(17,24,39,0.28)]'
-            : 'border-white/55 bg-white/62 shadow-[0_14px_32px_-24px_rgba(17,24,39,0.2)]'
-      }`}>
-        <div className={`pointer-events-none absolute inset-0 ${
-          darkMode
-            ? 'bg-[radial-gradient(90%_100%_at_12%_0%,rgba(255,255,255,0.12),transparent_58%),radial-gradient(80%_100%_at_92%_0%,rgba(167,139,250,0.1),transparent_62%)]'
-            : 'bg-[radial-gradient(90%_100%_at_12%_0%,rgba(255,255,255,0.78),transparent_58%),radial-gradient(80%_100%_at_92%_0%,rgba(216,180,254,0.3),transparent_62%)]'
-        }`} />
+      <LiquidGlass
+        as="nav"
+        darkMode={darkMode}
+        elevated={isScrolled}
+        className="mx-auto w-full max-w-6xl px-2.5 py-2.5 sm:px-5 sm:py-3.5 md:px-6"
+      >
         <div className="relative z-10 flex min-w-0 items-center justify-between gap-2">
           <motion.div
             whileHover={{ scale: 1.02 }}
@@ -187,7 +180,7 @@ const Header = ({ darkMode, toggleDarkMode }) => {
             </motion.div>
           )}
         </AnimatePresence>
-      </nav>
+      </LiquidGlass>
 
       <AnimatePresence>
         {isThemeTransitioning && (

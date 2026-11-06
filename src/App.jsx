@@ -5,6 +5,7 @@ import Services from './components/Services'
 import Projects from './components/Projects'
 import Experience from './components/Experience'
 import Footer from './components/Footer'
+import ResumeFab from './components/ResumeFab'
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -26,7 +27,7 @@ function App() {
   }
 
   return (
-    <div className={`min-h-screen overflow-x-hidden transition-colors duration-300 ${
+    <div className={`min-h-screen w-full max-w-full overflow-x-clip transition-colors duration-300 ${
       darkMode 
         ? 'bg-[#18181B] text-white' 
         : 'bg-white text-gray-900'
@@ -45,6 +46,7 @@ function App() {
         <Experience darkMode={darkMode} />
       </main>
       <Footer darkMode={darkMode} />
+      <ResumeFab darkMode={darkMode} />
     </div>
   )
 }

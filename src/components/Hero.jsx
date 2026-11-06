@@ -1,18 +1,15 @@
 import {
-  AnimatePresence,
   motion,
   useMotionValue,
   useReducedMotion,
   useSpring,
   useTransform,
 } from "framer-motion";
-import { Download, ExternalLink, FileText, Linkedin, Mail } from "lucide-react";
-import { useState } from "react";
+import { Linkedin, Mail } from "lucide-react";
 import image from "../assets/profile.jpg";
 import AnimatedButton from "./AnimatedButton";
 
 const Hero = ({ darkMode = true }) => {
-  const [isResumeMenuOpen, setIsResumeMenuOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const pointerX = useSpring(useMotionValue(0), {
     stiffness: 90,
@@ -38,21 +35,6 @@ const Hero = ({ darkMode = true }) => {
   const resetPointer = () => {
     pointerX.set(0);
     pointerY.set(0);
-  };
-
-  const handleResumeDownload = () => {
-    try {
-      const link = document.createElement("a");
-      link.href = "/Adeniran Kikiolaoluwa Resume.pdf";
-      link.download = "Adeniran_Kikiolaoluwa_Resume.pdf";
-      link.style.display = "none";
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error("Download failed:", error);
-      window.open("/Adeniran Kikiolaoluwa Resume.pdf", "_blank");
-    }
   };
 
   const containerVariants = {
@@ -242,69 +224,6 @@ const Hero = ({ darkMode = true }) => {
           </motion.div>
         </motion.div>
       </motion.div>
-
-      <div className="absolute bottom-24 right-6 z-30 flex flex-col items-end gap-3 lg:right-12">
-        <AnimatePresence>
-          {isResumeMenuOpen && (
-            <motion.div
-              id="resume-actions"
-              initial={{ opacity: 0, y: 16, scale: 0.9 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 16, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 190, damping: 25, mass: 0.8 }}
-              className="flex flex-col items-end gap-2"
-            >
-              <AnimatedButton
-                as="a"
-                darkMode={darkMode}
-                href="https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/edit?usp=sharing&ouid=108396963589868374345&rtpof=true&sd=true"
-                target="_blank"
-                rel="noopener noreferrer"
-                icon={<ExternalLink size={17} />}
-                contentClassName="gap-2"
-                className="w-52 px-5 py-2.5 text-base shadow-lg"
-              >
-                <span className="flex flex-col items-start leading-tight">
-                  <span className="font-hand text-xs">
-                    Recommended
-                  </span>
-                  <span>View Live CV</span>
-                </span>
-              </AnimatedButton>
-
-              <AnimatedButton
-                darkMode={darkMode}
-                onClick={handleResumeDownload}
-                icon={<Download size={14} />}
-                className="w-48 px-5 py-2 text-sm"
-              >
-                Download PDF
-              </AnimatedButton>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        <AnimatedButton
-          darkMode={darkMode}
-          variant="icon"
-          aria-expanded={isResumeMenuOpen}
-          aria-controls="resume-actions"
-          aria-label={isResumeMenuOpen ? "Close resume options" : "Open resume options"}
-          onClick={() => setIsResumeMenuOpen((isOpen) => !isOpen)}
-          className={`h-16 w-16 shadow-xl ${
-            darkMode
-              ? "bg-gray-800 text-white hover:bg-gray-700"
-              : "bg-gray-200 text-gray-900 hover:bg-gray-300"
-          }`}
-        >
-          <motion.span
-            animate={{ rotate: isResumeMenuOpen ? 45 : 0 }}
-            transition={{ type: "spring", stiffness: 220, damping: 18 }}
-          >
-            {isResumeMenuOpen ? <FileText size={24} /> : <Download size={24} />}
-          </motion.span>
-        </AnimatedButton>
-      </div>
 
       <AnimatedButton
         as="a"
