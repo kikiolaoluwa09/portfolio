@@ -72,8 +72,8 @@ const Experience = ({ darkMode = true }) => {
             Experience
           </h2>
           <p
-            className={`font-hand text-lg ${
-              darkMode ? "text-gray-400" : "text-gray-600"
+            className={`font-hand text-xl lg:text-2xl ${
+              darkMode ? "text-gray-100" : "text-gray-600"
             }`}
           >
             My professional journey
@@ -105,7 +105,7 @@ const Experience = ({ darkMode = true }) => {
                   </h3>
                   <p
                     className={`font-hand ${
-                      darkMode ? "text-gray-400" : "text-gray-600"
+                      darkMode ? "text-gray-100" : "text-gray-600"
                     }`}
                   >
                     {exp.company}
@@ -113,7 +113,7 @@ const Experience = ({ darkMode = true }) => {
                 </div>
                 <span
                   className={`font-hand text-sm mt-2 md:mt-0 ${
-                    darkMode ? "text-gray-500" : "text-gray-400"
+                    darkMode ? "text-gray-200" : "text-gray-400"
                   }`}
                 >
                   {exp.period}
@@ -122,7 +122,7 @@ const Experience = ({ darkMode = true }) => {
 
               <p
                 className={`font-hand mb-4 ${
-                  darkMode ? "text-gray-300" : "text-gray-700"
+                  darkMode ? "text-gray-100" : "text-gray-700"
                 }`}
               >
                 {exp.description}
@@ -131,7 +131,7 @@ const Experience = ({ darkMode = true }) => {
               <div>
                 <h4
                   className={`text-sm font-semibold mb-2 ${
-                    darkMode ? "text-gray-400" : "text-gray-600"
+                    darkMode ? "text-gray-100" : "text-gray-600"
                   }`}
                 >
                   Key Achievements:
@@ -140,12 +140,12 @@ const Experience = ({ darkMode = true }) => {
                   {exp.achievements.map((achievement, i) => (
                     <li
                       className={`font-hand text-sm flex items-start ${
-                        darkMode ? "text-gray-300" : "text-gray-700"
+                        darkMode ? "text-gray-100" : "text-gray-700"
                       }`}
                     >
                       <span
                         className={`mr-2 ${
-                          darkMode ? "text-gray-500" : "text-gray-400"
+                          darkMode ? "text-gray-200" : "text-gray-400"
                         }`}
                       >
                         •

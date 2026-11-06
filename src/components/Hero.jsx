@@ -7,6 +7,7 @@ import {
 } from "framer-motion";
 import { Mail, Download, Linkedin } from "lucide-react";
 import image from "../assets/profile.jpg";
+import AnimatedButton from "./AnimatedButton";
 
 const Hero = ({ darkMode = true }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -122,11 +123,7 @@ const Hero = ({ darkMode = true }) => {
                   backgroundPosition: ["0%", "100%"],
                   transition: { duration: 1 },
                 }}
-                style={{
-                  backgroundSize: "200%",
-                  fontFamily:
-                    "'Bitcount Single Ink', 'Outfit', system-ui, sans-serif",
-                }}
+                style={{ backgroundSize: "200%" }}
               >
                 Hi i'm Kikiolaoluwa Adeniran
               </motion.span>
@@ -135,8 +132,8 @@ const Hero = ({ darkMode = true }) => {
 
           <motion.p
             variants={itemVariants}
-            className={`font-hand text-base lg:text-lg leading-relaxed mx-auto lg:mx-0 max-w-xl ${
-              darkMode ? "text-gray-400" : "text-gray-600"
+            className={`font-hand text-lg lg:text-xl leading-relaxed mx-auto lg:mx-0 max-w-xl ${
+              darkMode ? "text-gray-100" : "text-gray-600"
             }`}
           >
             Mobile Engineer, i build cool things for fun.
@@ -148,79 +145,33 @@ const Hero = ({ darkMode = true }) => {
           >
 
 
-            <motion.a
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 10px 25px rgba(0,0,0,0.3)",
-                transition: { type: "spring", stiffness: 300 },
-              }}
-              whileTap={{ scale: 0.95 }}
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
               href="mailto:adeniran.kikiolaoluwa0409@gmail.com"
-              className={`group relative px-5 py-2.5 rounded-lg transition-all duration-300 overflow-hidden ${
-                darkMode
-                  ? "bg-gray-800 hover:bg-gray-700"
-                  : "bg-gray-200 hover:bg-gray-300"
-              }`}
+              icon={<Mail size={16} />}
             >
-              <motion.div
-                className="absolute inset-0 bg-linear-to-r from-green-600/20 to-blue-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                initial={false}
-              />
-              <span className="relative flex items-center gap-2 text-sm">
-                <Mail size={16} />
-                Email
-              </span>
-            </motion.a>
+              Email
+            </AnimatedButton>
 
-            <motion.a
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 10px 25px rgba(0,0,0,0.3)",
-                transition: { type: "spring", stiffness: 300 },
-              }}
-              whileTap={{ scale: 0.95 }}
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
               href="https://www.linkedin.com/in/kikiolaoluwa-adeniran-bb1b91336/"
               target="_blank"
               rel="noopener noreferrer"
-              className={`group relative px-5 py-2.5 rounded-lg transition-all duration-300 overflow-hidden ${
-                darkMode
-                  ? "bg-gray-800 hover:bg-gray-700"
-                  : "bg-gray-200 hover:bg-gray-300"
-              }`}
+              icon={<Linkedin size={16} />}
             >
-              <motion.div
-                className="absolute inset-0 bg-linear-to-r from-blue-600/20 to-cyan-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                initial={false}
-              />
-              <span className="relative flex items-center gap-2 text-sm">
-                <Linkedin size={16} />
-                LinkedIn
-              </span>
-            </motion.a>
+              LinkedIn
+            </AnimatedButton>
 
-            <motion.button
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 10px 25px rgba(0,0,0,0.3)",
-                transition: { type: "spring", stiffness: 300 },
-              }}
-              whileTap={{ scale: 0.95 }}
+            <AnimatedButton
+              darkMode={darkMode}
               onClick={handleResumeDownload}
-              className={`group relative px-5 py-2.5 rounded-lg transition-all duration-300 overflow-hidden ${
-                darkMode
-                  ? "bg-gray-800 hover:bg-gray-700"
-                  : "bg-gray-200 hover:bg-gray-300"
-              }`}
+              icon={<Download size={16} />}
             >
-              <motion.div
-                className="absolute inset-0 bg-linear-to-r from-purple-600/20 to-pink-600/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                initial={false}
-              />
-              <span className="relative flex items-center gap-2 text-sm">
-                <Download size={16} />
-                Resume
-              </span>
-            </motion.button>
+              Resume
+            </AnimatedButton>
           </motion.div>
         </motion.div>
 
@@ -297,14 +248,17 @@ const Hero = ({ darkMode = true }) => {
         </motion.div>
       </motion.div>
 
-      <motion.a
+      <AnimatedButton
+        as="a"
+        darkMode={darkMode}
+        variant="ghost"
         href="#services"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.4, duration: 0.6 }}
         whileHover={{ y: 4 }}
         className={`absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-xs tracking-[0.2em] uppercase ${
-          darkMode ? "text-gray-500 hover:text-gray-300" : "text-gray-500 hover:text-gray-700"
+          darkMode ? "text-gray-200 hover:text-white" : "text-gray-500 hover:text-gray-700"
         }`}
       >
         <span>Scroll to explore</span>
@@ -313,7 +267,7 @@ const Hero = ({ darkMode = true }) => {
           transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
           className="h-8 w-px bg-current"
         />
-      </motion.a>
+      </AnimatedButton>
     </section>
   );
 };

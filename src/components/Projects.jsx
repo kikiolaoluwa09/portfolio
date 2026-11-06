@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { ExternalLink, Github } from "lucide-react";
+import AnimatedButton from "./AnimatedButton";
 
 const Projects = ({ darkMode = true }) => {
   const projects = [
@@ -121,8 +122,8 @@ const Projects = ({ darkMode = true }) => {
             Projects
           </motion.h2>
           <motion.p
-            className={`font-hand text-lg ${
-              darkMode ? "text-gray-400" : "text-gray-600"
+            className={`font-hand text-xl lg:text-2xl ${
+              darkMode ? "text-gray-100" : "text-gray-600"
             }`}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -224,7 +225,7 @@ const Projects = ({ darkMode = true }) => {
                 <motion.p
                   className={`font-hand text-sm leading-relaxed mb-4 transition-colors duration-300 ${
                     darkMode
-                      ? "text-gray-400 group-hover:text-gray-300"
+                      ? "text-gray-100 group-hover:text-white"
                       : "text-gray-600 group-hover:text-gray-700"
                   }`}
                   initial={{ opacity: 0.8 }}
@@ -253,7 +254,7 @@ const Projects = ({ darkMode = true }) => {
                       }}
                       className={`px-3 py-1 text-xs rounded-full transition-all duration-300 ${
                         darkMode
-                          ? "bg-gray-800/70 text-gray-300 hover:text-white"
+                          ? "bg-gray-800/70 text-gray-100 hover:text-white"
                           : "bg-gray-200/70 text-gray-700 hover:text-gray-900"
                       }`}
                     >
@@ -268,46 +269,30 @@ const Projects = ({ darkMode = true }) => {
                   whileHover={{ opacity: 1 }}
                 >
                   {project.githubUrl && (
-                    <motion.a
-                      whileHover={{
-                        scale: 1.1,
-                        x: -2,
-                        transition: { type: "spring", stiffness: 400 },
-                      }}
-                      whileTap={{ scale: 0.9 }}
+                    <AnimatedButton
+                      as="a"
+                      darkMode={darkMode}
+                      variant="ghost"
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`flex items-center gap-2 text-sm transition-colors duration-300 ${
-                        darkMode
-                          ? "text-gray-400 hover:text-white"
-                          : "text-gray-600 hover:text-gray-900"
-                      }`}
+                      icon={<Github size={16} />}
                     >
-                      <Github size={16} />
                       Code
-                    </motion.a>
+                    </AnimatedButton>
                   )}
                   {project.liveUrl && (
-                    <motion.a
-                      whileHover={{
-                        scale: 1.1,
-                        x: 2,
-                        transition: { type: "spring", stiffness: 400 },
-                      }}
-                      whileTap={{ scale: 0.9 }}
+                    <AnimatedButton
+                      as="a"
+                      darkMode={darkMode}
+                      variant="ghost"
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`flex items-center gap-2 text-sm transition-colors duration-300 ${
-                        darkMode
-                          ? "text-gray-400 hover:text-white"
-                          : "text-gray-600 hover:text-gray-900"
-                      }`}
+                      icon={<ExternalLink size={16} />}
                     >
-                      <ExternalLink size={16} />
                       Live Demo
-                    </motion.a>
+                    </AnimatedButton>
                   )}
                 </motion.div>
               </motion.div>

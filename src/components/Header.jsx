@@ -1,6 +1,7 @@
 import { motion, useScroll, useMotionValueEvent } from 'framer-motion'
 import { Moon, Sun, Menu, X } from 'lucide-react'
 import { useState, useEffect, useMemo } from 'react'
+import AnimatedButton from './AnimatedButton'
 
 const Header = ({ darkMode, toggleDarkMode }) => {
   const [activeSection, setActiveSection] = useState('home')
@@ -70,7 +71,7 @@ const Header = ({ darkMode, toggleDarkMode }) => {
           <motion.div
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            className={`text-xl font-bold cursor-pointer bg-linear-to-r ${
+            className={`font-heading text-xl font-bold cursor-pointer bg-linear-to-r ${
               darkMode 
                 ? 'from-white to-gray-300' 
                 : 'from-gray-900 to-gray-600'
@@ -83,15 +84,15 @@ const Header = ({ darkMode, toggleDarkMode }) => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-1">
             {navItems.map((item) => (
-              <motion.button
+              <AnimatedButton
                 key={item.id}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                darkMode={darkMode}
+                variant="ghost"
                 onClick={() => scrollToSection(item.id)}
                 className={`relative px-4 py-2 rounded-xl transition-all duration-300 ${
                   activeSection === item.id
                     ? darkMode ? 'text-white' : 'text-gray-900'
-                    : darkMode ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'
+                    : darkMode ? 'text-gray-100 hover:text-white' : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
                 {item.label}
@@ -106,18 +107,15 @@ const Header = ({ darkMode, toggleDarkMode }) => {
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
-              </motion.button>
+              </AnimatedButton>
             ))}
           </div>
 
           <div className="flex items-center gap-4">
-            <motion.button
-              whileHover={{ scale: 1.1, rotate: 180 }}
-              whileTap={{ scale: 0.9 }}
+            <AnimatedButton
+              darkMode={darkMode}
+              variant="icon"
               onClick={toggleDarkMode}
-              className={`p-2 rounded-full transition-colors duration-300 ${
-                darkMode ? 'hover:bg-gray-800/50' : 'hover:bg-gray-200/50'
-              }`}
             >
               <motion.div
                 initial={false}
@@ -126,16 +124,14 @@ const Header = ({ darkMode, toggleDarkMode }) => {
               >
                 {darkMode ? <Sun size={20} /> : <Moon size={20} />}
               </motion.div>
-            </motion.button>
+            </AnimatedButton>
 
             {/* Mobile Menu Button */}
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+            <AnimatedButton
+              darkMode={darkMode}
+              variant="icon"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className={`md:hidden p-2 rounded-full transition-colors duration-300 ${
-                darkMode ? 'hover:bg-gray-800/50' : 'hover:bg-gray-200/50'
-              }`}
+              className="md:hidden"
             >
               <motion.div
                 animate={{ rotate: isMenuOpen ? 180 : 0 }}
@@ -143,7 +139,7 @@ const Header = ({ darkMode, toggleDarkMode }) => {
               >
                 {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
               </motion.div>
-            </motion.button>
+            </AnimatedButton>
           </div>
         </nav>
 
@@ -163,8 +159,10 @@ const Header = ({ darkMode, toggleDarkMode }) => {
         >
           <div className="px-6 py-4 space-y-2">
             {navItems.map((item, index) => (
-              <motion.button
+              <AnimatedButton
                 key={item.id}
+                darkMode={darkMode}
+                variant="ghost"
                 initial={{ opacity: 0, x: -20 }}
                 animate={{
                   opacity: isMenuOpen ? 1 : 0,
@@ -178,12 +176,12 @@ const Header = ({ darkMode, toggleDarkMode }) => {
                       ? 'text-white bg-gray-700/40 backdrop-blur-md'
                       : 'text-gray-900 bg-white/50 backdrop-blur-md'
                     : darkMode
-                      ? 'text-gray-400 hover:text-white hover:bg-gray-800/30'
+                      ? 'text-gray-100 hover:text-white hover:bg-gray-800/30'
                       : 'text-gray-600 hover:text-gray-900 hover:bg-gray-200/30'
                 }`}
               >
                 {item.label}
-              </motion.button>
+              </AnimatedButton>
             ))}
           </div>
         </motion.div>

@@ -83,8 +83,8 @@ const Services = ({ darkMode = true }) => {
             Services
           </motion.h2>
           <motion.p
-            className={`font-hand text-lg ${
-              darkMode ? 'text-gray-400' : 'text-gray-600'
+            className={`font-hand text-xl lg:text-2xl ${
+              darkMode ? 'text-gray-100' : 'text-gray-600'
             }`}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -145,7 +145,7 @@ const Services = ({ darkMode = true }) => {
                   size={32}
                   className={`transition-colors duration-300 ${
                     darkMode 
-                      ? 'text-gray-300 group-hover:text-white'
+                      ? 'text-gray-100 group-hover:text-white'
                       : 'text-gray-600 group-hover:text-gray-900'
                   }`}
                 />
@@ -166,7 +166,7 @@ const Services = ({ darkMode = true }) => {
               <motion.p
                 className={`font-hand leading-relaxed relative z-10 transition-colors duration-300 ${
                   darkMode 
-                    ? 'text-gray-400 group-hover:text-gray-300'
+                    ? 'text-gray-100 group-hover:text-white'
                     : 'text-gray-600 group-hover:text-gray-700'
                 }`}
                 initial={{ opacity: 0.8 }}
@@ -210,7 +210,7 @@ const Services = ({ darkMode = true }) => {
         >
           <h3
             className={`text-lg font-semibold mb-5 ${
-              darkMode ? 'text-gray-200' : 'text-gray-800'
+              darkMode ? 'text-white' : 'text-gray-800'
             }`}
           >
             Tech Stack
@@ -224,7 +224,7 @@ const Services = ({ darkMode = true }) => {
                 transition={{ type: 'spring', stiffness: 300, damping: 20 }}
                 className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border backdrop-blur-sm transition-colors duration-300 ${
                   darkMode
-                    ? 'bg-gray-900/40 border-gray-800/50 text-gray-300 hover:text-white'
+                    ? 'bg-gray-900/40 border-gray-800/50 text-gray-100 hover:text-white'
                     : 'bg-white/50 border-gray-200/60 text-gray-700 hover:text-gray-900'
                 }`}
               >

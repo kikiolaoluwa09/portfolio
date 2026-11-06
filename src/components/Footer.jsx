@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion'
 import { Mail, Github, Linkedin, Heart } from 'lucide-react'
+import AnimatedButton from './AnimatedButton'
 
 const Footer = ({ darkMode = true }) => {
   return (
@@ -18,11 +19,14 @@ const Footer = ({ darkMode = true }) => {
             darkMode ? 'text-white' : 'text-gray-900'
           }`}>Let's Connect</h3>
           <p className={`font-hand mb-8 ${
-            darkMode ? 'text-gray-400' : 'text-gray-600'
+            darkMode ? 'text-gray-100' : 'text-gray-600'
           }`}>I'm always open to discussing new opportunities and interesting projects.</p>
 
           <div className="flex justify-center gap-6 mb-8">
-            <motion.a
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
+              variant="icon"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               href="mailto:kikola0409@gmail.com"
@@ -33,8 +37,11 @@ const Footer = ({ darkMode = true }) => {
               }`}
             >
               <Mail size={20} />
-            </motion.a>
-            <motion.a
+            </AnimatedButton>
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
+              variant="icon"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               href="mailto:adeniran.kikiolaoluwa0409@gmail.com"
@@ -46,9 +53,12 @@ const Footer = ({ darkMode = true }) => {
             >
               
               <Mail size={20} />
-            </motion.a>
+            </AnimatedButton>
 
-            <motion.a
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
+              variant="icon"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               href="https://github.com/kikiolaoluwa09"
@@ -61,9 +71,12 @@ const Footer = ({ darkMode = true }) => {
               }`}
             >
               <Github size={20} />
-            </motion.a>
+            </AnimatedButton>
 
-            <motion.a
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
+              variant="icon"
               whileHover={{ scale: 1.1, y: -2 }}
               whileTap={{ scale: 0.95 }}
               href="https://www.linkedin.com/in/kikiolaoluwa-adeniran-bb1b91336/"
@@ -76,11 +89,11 @@ const Footer = ({ darkMode = true }) => {
               }`}
             >
               <Linkedin size={20} />
-            </motion.a>
+            </AnimatedButton>
           </div>
 
           <div className={`font-hand flex items-center justify-center gap-2 text-sm ${
-            darkMode ? 'text-gray-500' : 'text-gray-400'
+            darkMode ? 'text-gray-200' : 'text-gray-400'
           }`}>
             <span>Made with</span>
             <Heart size={16} className="text-red-500" />
@@ -88,7 +101,7 @@ const Footer = ({ darkMode = true }) => {
           </div>
 
           <p className={`font-hand text-xs mt-4 ${
-            darkMode ? 'text-gray-600' : 'text-gray-500'
+            darkMode ? 'text-gray-200' : 'text-gray-500'
           }`}>
             © {new Date().getFullYear()} All rights reserved.
           </p>
