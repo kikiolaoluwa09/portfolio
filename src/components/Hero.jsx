@@ -15,14 +15,14 @@ const Hero = ({ darkMode = true }) => {
   const [isResumeMenuOpen, setIsResumeMenuOpen] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const pointerX = useSpring(useMotionValue(0), {
-    stiffness: 120,
-    damping: 20,
-    mass: 0.5,
+    stiffness: 90,
+    damping: 24,
+    mass: 0.7,
   });
   const pointerY = useSpring(useMotionValue(0), {
-    stiffness: 120,
-    damping: 20,
-    mass: 0.5,
+    stiffness: 90,
+    damping: 24,
+    mass: 0.7,
   });
   const imageX = useTransform(pointerX, (value) => value * 0.35);
   const imageY = useTransform(pointerY, (value) => value * 0.35);
@@ -60,22 +60,20 @@ const Hero = ({ darkMode = true }) => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1,
+        staggerChildren: 0.14,
+        delayChildren: 0.08,
       },
     },
   };
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 50 },
+    hidden: { opacity: 0, y: 30 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12,
-        duration: 0.8,
+        duration: 0.7,
+        ease: [0.22, 1, 0.36, 1],
       },
     },
   };
@@ -111,9 +109,9 @@ const Hero = ({ darkMode = true }) => {
           className="space-y-6 text-center lg:text-left order-2 lg:order-1"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
           >
             <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
               <motion.span
@@ -175,15 +173,15 @@ const Hero = ({ darkMode = true }) => {
         <motion.div
           variants={itemVariants}
           style={{ x: shouldReduceMotion ? 0 : imageX, y: shouldReduceMotion ? 0 : imageY }}
-          className="flex justify-center order-1 lg:order-2"
+          className="hidden justify-center lg:order-2 lg:flex"
         >
           <motion.div
             whileHover={{
-              scale: 1.05,
-              rotate: [0, -2, 2, 0],
-              transition: { duration: 0.6 },
+              scale: 1.02,
+              rotate: [0, -0.5, 0.5, 0],
+              transition: { duration: 0.8, ease: "easeInOut" },
             }}
-            className={`relative w-72 h-80 sm:w-80 sm:h-96 lg:w-96 lg:h-112 rounded-2xl overflow-hidden shadow-2xl ${
+            className={`relative transform-gpu w-72 h-80 sm:w-80 sm:h-96 lg:w-96 lg:h-112 rounded-2xl overflow-hidden shadow-2xl ${
               darkMode
                 ? "bg-black"
                 : "bg-linear-to-br from-gray-100 to-gray-300"
@@ -200,18 +198,19 @@ const Hero = ({ darkMode = true }) => {
                 backgroundPosition: ["0% 0%", "100% 100%"],
               }}
               transition={{
-                duration: 8,
+                duration: 12,
                 repeat: Infinity,
                 repeatType: "reverse",
+                ease: "easeInOut",
               }}
             />
 
             {/* Image container */}
             <div className="w-full h-full flex items-center justify-center relative z-10 p-2">
               <motion.div
-                initial={{ scale: 0.8, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ delay: 0.5, duration: 0.6 }}
+                initial={{ y: 14, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                transition={{ delay: 0.35, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 className="w-full h-full"
               >
                 <motion.img
@@ -222,7 +221,7 @@ const Hero = ({ darkMode = true }) => {
                     opacity: [0.7, 1, 0.7],
                   }}
                   transition={{
-                    duration: 2,
+                    duration: 4,
                     repeat: Infinity,
                     ease: "easeInOut",
                   }}
@@ -252,29 +251,26 @@ const Hero = ({ darkMode = true }) => {
               initial={{ opacity: 0, y: 16, scale: 0.9 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.9 }}
-              transition={{ type: "spring", stiffness: 320, damping: 22 }}
+              transition={{ type: "spring", stiffness: 190, damping: 25, mass: 0.8 }}
               className="flex flex-col items-end gap-2"
             >
-              <div className="flex flex-col items-end gap-1">
-                <span
-                  className={`font-hand text-sm ${
-                    darkMode ? "text-gray-100" : "text-gray-700"
-                  }`}
-                >
-                  Recommended
+              <AnimatedButton
+                as="a"
+                darkMode={darkMode}
+                href="https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/edit?usp=sharing&ouid=108396963589868374345&rtpof=true&sd=true"
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={<ExternalLink size={17} />}
+                contentClassName="gap-2"
+                className="w-52 px-5 py-2.5 text-base shadow-lg"
+              >
+                <span className="flex flex-col items-start leading-tight">
+                  <span className="font-hand text-xs">
+                    Recommended
+                  </span>
+                  <span>View Live CV</span>
                 </span>
-                <AnimatedButton
-                  as="a"
-                  darkMode={darkMode}
-                  href="https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/edit?usp=sharing&ouid=108396963589868374345&rtpof=true&sd=true"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  icon={<ExternalLink size={17} />}
-                  className="w-52 px-5 py-3 text-base shadow-lg"
-                >
-                  View Live CV
-                </AnimatedButton>
-              </div>
+              </AnimatedButton>
 
               <AnimatedButton
                 darkMode={darkMode}
@@ -303,7 +299,7 @@ const Hero = ({ darkMode = true }) => {
         >
           <motion.span
             animate={{ rotate: isResumeMenuOpen ? 45 : 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ type: "spring", stiffness: 220, damping: 18 }}
           >
             {isResumeMenuOpen ? <FileText size={24} /> : <Download size={24} />}
           </motion.span>

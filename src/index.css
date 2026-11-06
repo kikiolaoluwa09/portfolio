@@ -29,6 +29,8 @@ h6,
 .tech-marquee-track {
   animation: tech-stack-marquee 28s linear infinite;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
 }
 
 @media (max-width: 640px) {

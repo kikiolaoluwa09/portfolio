@@ -39,23 +39,21 @@ const Services = ({ darkMode = true }) => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.2,
-        delayChildren: 0.1
+        staggerChildren: 0.12,
+        delayChildren: 0.16
       }
     }
   }
 
   const itemVariants = {
-    hidden: { opacity: 0, y: 50, scale: 0.9 },
+    hidden: { opacity: 0, y: 24 },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
-        type: "spring",
-        stiffness: 100,
-        damping: 12,
-        duration: 0.6
+        duration: 0.7,
+        ease: [0.22, 1, 0.36, 1]
       }
     }
   }
@@ -66,7 +64,7 @@ const Services = ({ darkMode = true }) => {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12 text-center sm:mb-16"
         >
@@ -76,9 +74,9 @@ const Services = ({ darkMode = true }) => {
                 ? 'from-white to-gray-300'
                 : 'from-gray-900 to-gray-600'
             }`}
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             viewport={{ once: true }}
           >
             Services
@@ -108,9 +106,9 @@ const Services = ({ darkMode = true }) => {
               key={service.title}
               variants={itemVariants}
               whileHover={{
-                y: -8,
-                scale: 1.02,
-                transition: { type: "spring", stiffness: 300, damping: 20 }
+                y: -4,
+                scale: 1.01,
+                transition: { type: "spring", stiffness: 180, damping: 24, mass: 0.8 }
               }}
               whileTap={{ scale: 0.98 }}
               className={`group relative cursor-pointer overflow-hidden rounded-xl border p-6 backdrop-blur-sm transition-all duration-500 sm:p-8 ${
@@ -127,7 +125,7 @@ const Services = ({ darkMode = true }) => {
                     : 'from-gray-200/20 to-transparent'
                 }`}
                 initial={false}
-                whileHover={{ scale: 1.1 }}
+                whileHover={{ scale: 1.03 }}
               />
 
               <motion.div
@@ -137,10 +135,10 @@ const Services = ({ darkMode = true }) => {
                     : 'bg-linear-to-br from-gray-100 to-gray-200 group-hover:shadow-gray-400/50'
                 } group-hover:shadow-lg`}
                 whileHover={{
-                  rotate: [0, -10, 10, 0],
-                  scale: 1.1
+                  rotate: [0, -4, 4, 0],
+                  scale: 1.04
                 }}
-                transition={{ duration: 0.6 }}
+                transition={{ duration: 0.8, ease: "easeInOut" }}
               >
                 <service.icon
                   size={32}

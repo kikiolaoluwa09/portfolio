@@ -27,8 +27,9 @@ const Footer = ({ darkMode = true }) => {
               as="a"
               darkMode={darkMode}
               variant="icon"
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 220, damping: 24 }}
               href="mailto:kikola0409@gmail.com"
               className={`p-3 rounded-full transition-colors ${
                 darkMode 
@@ -42,8 +43,9 @@ const Footer = ({ darkMode = true }) => {
               as="a"
               darkMode={darkMode}
               variant="icon"
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 220, damping: 24 }}
               href="mailto:adeniran.kikiolaoluwa0409@gmail.com"
               className={`p-3 rounded-full transition-colors ${
                 darkMode 
@@ -59,8 +61,9 @@ const Footer = ({ darkMode = true }) => {
               as="a"
               darkMode={darkMode}
               variant="icon"
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 220, damping: 24 }}
               href="https://github.com/kikiolaoluwa09"
               target="_blank"
               rel="noopener noreferrer"
@@ -77,8 +80,9 @@ const Footer = ({ darkMode = true }) => {
               as="a"
               darkMode={darkMode}
               variant="icon"
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.04, y: -1 }}
+              whileTap={{ scale: 0.98 }}
+              transition={{ type: "spring", stiffness: 220, damping: 24 }}
               href="https://www.linkedin.com/in/kikiolaoluwa-adeniran-bb1b91336/"
               target="_blank"
               rel="noopener noreferrer"

@@ -60,7 +60,7 @@ const Experience = ({ darkMode = true }) => {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           viewport={{ once: true }}
           className="mb-12 text-center sm:mb-16"
         >
@@ -83,10 +83,10 @@ const Experience = ({ darkMode = true }) => {
         <div className="space-y-6 sm:space-y-8">
           {experiences.map((exp, index) => (
             <motion.div
-              key={exp.title}
-              initial={{ opacity: 0, x: index % 2 === 0 ? -50 : 50 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.6, delay: index * 0.1 }}
+              key={`${exp.company}-${exp.title}`}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
               viewport={{ once: true }}
               className={`rounded-lg border p-5 sm:p-6 ${
                 darkMode

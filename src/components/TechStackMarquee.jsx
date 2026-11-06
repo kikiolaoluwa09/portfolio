@@ -36,9 +36,9 @@ const TechStackMarquee = ({ items, darkMode = true }) => {
         {repeatedItems.map(({ label, Icon }, index) => (
           <motion.div
             key={`${label}-${index}`}
-            whileHover={shouldReduceMotion ? undefined : { y: -4, scale: 1.06 }}
-            whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 350, damping: 20 }}
+            whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.03 }}
+            whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 24, mass: 0.7 }}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 backdrop-blur-sm transition-colors duration-300 sm:gap-2 sm:px-3 sm:py-2 ${
               darkMode
                 ? 'bg-gray-900/40 border-gray-800/50 text-gray-100 hover:border-gray-600 hover:bg-gray-800/70 hover:text-white'

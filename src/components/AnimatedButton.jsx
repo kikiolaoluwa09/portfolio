@@ -37,11 +37,17 @@ const AnimatedButton = ({
         shouldReduceMotion
           ? undefined
           : isIcon
-            ? { scale: 1.1, rotate: 8 }
-            : { scale: 1.04, y: -2 }
+            ? { scale: 1.05, rotate: 4 }
+            : { scale: 1.02, y: -1 }
       }
-      whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
-      className={`${baseClassName} ${className}`}
+      whileTap={shouldReduceMotion ? undefined : { scale: 0.98 }}
+      transition={{
+        type: "spring",
+        stiffness: 260,
+        damping: 24,
+        mass: 0.7,
+      }}
+      className={`${baseClassName} transform-gpu ${className}`}
       {...props}
     >
       {isSurface && (
@@ -49,7 +55,7 @@ const AnimatedButton = ({
           aria-hidden="true"
           className="absolute inset-0 bg-linear-to-r from-gray-500/10 via-white/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
           initial={false}
-          whileHover={shouldReduceMotion ? undefined : { x: "12%" }}
+          whileHover={shouldReduceMotion ? undefined : { x: "8%" }}
         />
       )}
       <span className={`relative flex items-center justify-center gap-2 ${contentClassName}`}>

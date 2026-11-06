@@ -80,23 +80,23 @@ const Projects = ({ darkMode = true }) => {
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.2,
+        staggerChildren: 0.1,
+        delayChildren: 0.12,
       },
     },
   };
 
   const cardVariants = {
-    hidden: { opacity: 0, y: 60, scale: 0.8 },
+    hidden: { opacity: 0, y: 36, scale: 0.96 },
     visible: {
       opacity: 1,
       y: 0,
       scale: 1,
       transition: {
         type: "spring",
-        stiffness: 100,
-        damping: 15,
-        duration: 0.8,
+        stiffness: 120,
+        damping: 22,
+        mass: 0.8,
       },
     },
   };
@@ -107,7 +107,7 @@ const Projects = ({ darkMode = true }) => {
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
+          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
           viewport={{ once: true, margin: "-100px" }}
           className="mb-12 text-center sm:mb-16"
         >
@@ -115,9 +115,9 @@ const Projects = ({ darkMode = true }) => {
             className={`text-3xl lg:text-4xl font-bold mb-4 bg-linear-to-r bg-clip-text text-transparent ${
               darkMode ? "from-white to-gray-300" : "from-gray-900 to-gray-600"
             }`}
-            initial={{ opacity: 0, scale: 0.8 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
             viewport={{ once: true }}
           >
             Projects
@@ -128,7 +128,7 @@ const Projects = ({ darkMode = true }) => {
             }`}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.4 }}
+            transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
             viewport={{ once: true }}
           >
             Some of my recent work
@@ -165,19 +165,20 @@ const Projects = ({ darkMode = true }) => {
                 shouldReduceMotion
                   ? undefined
                   : {
-                      y: -10,
-                      scale: 1.02,
-                      rotateX: 2,
+                      y: -6,
+                      scale: 1.01,
+                      rotateX: 1,
                       transition: {
                         type: "spring",
-                        stiffness: 280,
-                        damping: 20,
+                        stiffness: 180,
+                        damping: 24,
+                        mass: 0.8,
                       },
                     }
               }
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.985 }}
-              transition={{ type: "spring", stiffness: 280, damping: 20 }}
-              className={`group relative backdrop-blur-sm rounded-xl p-6 border transition-all duration-500 overflow-hidden ${
+              whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
+              transition={{ type: "spring", stiffness: 180, damping: 24, mass: 0.8 }}
+              className={`group relative transform-gpu overflow-hidden rounded-xl border p-6 backdrop-blur-sm transition-all duration-500 ${
                 darkMode
                   ? "bg-gray-900/50 border-gray-800/50 hover:border-gray-700/70"
                   : "bg-white/50 border-gray-200/50 hover:border-gray-300/70"
