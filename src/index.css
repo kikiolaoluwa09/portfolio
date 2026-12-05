@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&family=Gochi+Hand&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&family=DynaPuff:wght@400..700&family=Gochi+Hand&display=swap");
 
 @import "tailwindcss";
 
@@ -12,19 +12,62 @@ body,
 
 body {
   overflow-x: hidden;
-}
-
-.hero-scroll-link {
-  position: absolute !important;
-  transform: translateX(-50%) !important;
-}
-
-.hero-scroll-link:hover {
-  transform: translate(-50%, 4px) !important;
+  font-family: "Commissioner", sans-serif;
 }
 
 .font-hand {
   font-family: "Gochi Hand", cursive;
+}
+
+.font-dynapuff {
+  font-family: "DynaPuff", cursive;
+}
+
+.site-starfield {
+  background-attachment: fixed;
+  background-image:
+    radial-gradient(1px 1px at 28px 44px, rgb(255 255 255 / 0.5) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 142px 116px, rgb(255 255 255 / 0.3) 99%, transparent),
+    radial-gradient(1px 1px at 286px 52px, rgb(255 255 255 / 0.42) 99%, transparent),
+    radial-gradient(1px 1px at 438px 174px, rgb(255 255 255 / 0.36) 99%, transparent),
+    radial-gradient(1.5px 1.5px at 84px 264px, rgb(255 255 255 / 0.28) 99%, transparent),
+    radial-gradient(1px 1px at 348px 326px, rgb(255 255 255 / 0.45) 99%, transparent);
+  background-size: 520px 440px;
+}
+
+.site-dotfield {
+  background-image: radial-gradient(circle, #d1d5db 1px, transparent 1px);
+  background-position: 0 0;
+  background-size: 20px 20px;
+}
+
+@keyframes tech-carousel-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-carousel-track {
+  animation: tech-carousel-scroll 28s linear infinite;
+  will-change: transform;
+}
+
+.tech-carousel:hover .tech-carousel-track,
+.tech-carousel:focus-within .tech-carousel-track {
+  animation-play-state: paused;
+}
+
+@media (max-width: 640px) {
+  .tech-carousel-track {
+    animation-duration: 22s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-carousel-track {
+    animation: none;
+    will-change: auto;
+  }
 }
 
 .liquid-glass {
@@ -36,9 +79,9 @@ body {
   backdrop-filter: blur(20px) saturate(145%);
   -webkit-backdrop-filter: blur(20px) saturate(145%);
   transition:
-    background-color 500ms ease,
-    border-color 500ms ease,
-    box-shadow 500ms ease;
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
 }
 
 .liquid-glass::before {
@@ -99,34 +142,5 @@ h4,
 h5,
 h6,
 .font-heading {
-  font-family: "Commissioner", sans-serif;
-}
-
-@keyframes tech-stack-marquee {
-  from {
-    transform: translateX(0);
-  }
-
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.tech-marquee-track {
-  animation: tech-stack-marquee 28s linear infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-
-@media (max-width: 640px) {
-  .tech-marquee-track {
-    animation-duration: 22s;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .tech-marquee-track {
-    animation: none;
-  }
+  font-family: "DynaPuff", cursive;
 }

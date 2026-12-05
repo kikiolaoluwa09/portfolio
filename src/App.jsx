@@ -1,11 +1,10 @@
 import { useState, useEffect } from 'react'
-import Header from './components/Header'
+import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Services from './components/Services'
 import Projects from './components/Projects'
 import Experience from './components/Experience'
 import Footer from './components/Footer'
-import ResumeFab from './components/ResumeFab'
 
 function App() {
   const [darkMode, setDarkMode] = useState(() => {
@@ -28,17 +27,11 @@ function App() {
 
   return (
     <div className={`min-h-screen w-full max-w-full overflow-x-clip transition-colors duration-300 ${
-      darkMode 
-        ? 'bg-[#18181B] text-white' 
-        : 'bg-white text-gray-900'
-    }`}
-    style={!darkMode ? {
-      backgroundImage: `radial-gradient(circle, #d1d5db 1px, transparent 1px)`,
-      backgroundSize: '20px 20px',
-      backgroundPosition: '0 0'
-    } : undefined}
-    >
-      <Header darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+      darkMode
+        ? 'site-starfield bg-[#111113] text-white'
+        : 'site-dotfield bg-white text-gray-900'
+    }`}>
+      <Navbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
       <main>
         <Hero darkMode={darkMode} />
         <Services darkMode={darkMode} />
@@ -46,7 +39,6 @@ function App() {
         <Experience darkMode={darkMode} />
       </main>
       <Footer darkMode={darkMode} />
-      <ResumeFab darkMode={darkMode} />
     </div>
   )
 }

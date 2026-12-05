@@ -1,6 +1,7 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 
 const Experience = ({ darkMode = true }) => {
+  const shouldReduceMotion = useReducedMotion();
   const experiences = [
     {
       title: "Mobile Engineering Intern",
@@ -58,10 +59,10 @@ const Experience = ({ darkMode = true }) => {
     <section id="experience" className="px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-4xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          viewport={{ once: true }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: "easeOut" }}
+          viewport={{ once: true, amount: 0.2 }}
           className="mb-12 text-center sm:mb-16"
         >
           <h2
@@ -84,13 +85,17 @@ const Experience = ({ darkMode = true }) => {
           {experiences.map((exp, index) => (
             <motion.div
               key={`${exp.company}-${exp.title}`}
-              initial={{ opacity: 0, y: 24 }}
+              initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
-              viewport={{ once: true }}
+              transition={{
+                duration: shouldReduceMotion ? 0 : 0.35,
+                delay: shouldReduceMotion ? 0 : index * 0.05,
+                ease: "easeOut",
+              }}
+              viewport={{ once: true, amount: 0.15 }}
               className={`rounded-lg border p-5 sm:p-6 ${
                 darkMode
-                  ? "bg-gray-900 border-gray-800"
+                  ? "bg-[#18181B] border-gray-800"
                   : "bg-white border-gray-200"
               }`}
             >
@@ -136,21 +141,14 @@ const Experience = ({ darkMode = true }) => {
                 >
                   Key Achievements:
                 </h4>
-                <ul className="space-y-1">
+                <ul className="list-disc space-y-1 pl-5">
                   {exp.achievements.map((achievement) => (
                     <li
                       key={achievement}
-                      className={`font-hand text-sm flex items-start ${
+                      className={`font-hand text-sm ${
                         darkMode ? "text-gray-100" : "text-gray-700"
                       }`}
                     >
-                      <span
-                        className={`mr-2 ${
-                          darkMode ? "text-gray-200" : "text-gray-400"
-                        }`}
-                      >
-                        •
-                      </span>
                       {achievement}
                     </li>
                   ))}

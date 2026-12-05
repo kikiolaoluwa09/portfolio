@@ -1,6 +1,42 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { ExternalLink, Github } from "lucide-react";
+import { FaDatabase, FaFolderOpen, FaReact } from "react-icons/fa";
+import {
+  SiCss3,
+  SiEslint,
+  SiExpo,
+  SiHtml5,
+  SiGithub,
+  SiJavascript,
+  SiSupabase,
+  SiTailwindcss,
+  SiTypescript,
+  SiVite,
+} from "react-icons/si";
+import { TbBrandReactNative } from "react-icons/tb";
 import AnimatedButton from "./AnimatedButton";
+import FlaticonIcon from "./FlaticonIcon";
+
+const technologyLogos = {
+  TypeScript: { Icon: SiTypescript, color: "#3178C6" },
+  "Expo (React Native)": { Icon: SiExpo, color: "expo" },
+  "NativeWind (Tailwind)": { Icon: SiTailwindcss, color: "#06B6D4" },
+  "Zustand/Context": { Icon: FaDatabase, color: "#826E56" },
+  "Expo (Eas)": { Icon: SiExpo, color: "expo" },
+  "React Native": { Icon: TbBrandReactNative, color: "#61DAFB" },
+  "Context-based state management": { Icon: FaReact, color: "#61DAFB" },
+  "Modular folder structure": { Icon: FaFolderOpen, color: "#F59E0B" },
+  Supabase: { Icon: SiSupabase, color: "#3ECF8E" },
+  Nativewind: { Icon: SiTailwindcss, color: "#06B6D4" },
+  "Context/Zustand for state": { Icon: FaDatabase, color: "#826E56" },
+  React: { Icon: FaReact, color: "#61DAFB" },
+  Vite: { Icon: SiVite, color: "#646CFF" },
+  JavaScript: { Icon: SiJavascript, color: "#F7DF1E" },
+  HTML: { Icon: SiHtml5, color: "#E34F26" },
+  CSS: { Icon: SiCss3, color: "#1572B6" },
+  ESLint: { Icon: SiEslint, color: "#4B32C3" },
+  "Tailwind CSS": { Icon: SiTailwindcss, color: "#06B6D4" },
+  "React Libraries": { Icon: FaReact, color: "#61DAFB" },
+};
 
 const Projects = ({ darkMode = true }) => {
   const shouldReduceMotion = useReducedMotion();
@@ -79,25 +115,16 @@ const Projects = ({ darkMode = true }) => {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
-      transition: {
-        staggerChildren: 0.1,
-        delayChildren: 0.12,
-      },
+      transition: { staggerChildren: shouldReduceMotion ? 0 : 0.06 },
     },
   };
 
   const cardVariants = {
-    hidden: { opacity: 0, y: 36, scale: 0.96 },
+    hidden: shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
     visible: {
       opacity: 1,
       y: 0,
-      scale: 1,
-      transition: {
-        type: "spring",
-        stiffness: 120,
-        damping: 22,
-        mass: 0.8,
-      },
+      transition: { duration: shouldReduceMotion ? 0 : 0.35, ease: "easeOut" },
     },
   };
 
@@ -105,34 +132,26 @@ const Projects = ({ darkMode = true }) => {
     <section id="projects" className="px-4 py-16 sm:px-6 sm:py-20">
       <div className="max-w-6xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
-          viewport={{ once: true, margin: "-100px" }}
+          transition={{ duration: shouldReduceMotion ? 0 : 0.35, ease: "easeOut" }}
+          viewport={{ once: true, amount: 0.2 }}
           className="mb-12 text-center sm:mb-16"
         >
-          <motion.h2
+          <h2
             className={`text-3xl lg:text-4xl font-bold mb-4 bg-linear-to-r bg-clip-text text-transparent ${
               darkMode ? "from-white to-gray-300" : "from-gray-900 to-gray-600"
             }`}
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-            viewport={{ once: true }}
           >
             Projects
-          </motion.h2>
-          <motion.p
+          </h2>
+          <p
             className={`font-hand text-xl lg:text-2xl ${
               darkMode ? "text-gray-100" : "text-gray-600"
             }`}
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            viewport={{ once: true }}
           >
             Some of my recent work
-          </motion.p>
+          </p>
         </motion.div>
 
         <motion.div
@@ -140,162 +159,81 @@ const Projects = ({ darkMode = true }) => {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3"
+          className="grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-3"
         >
-          {projects.map((project, _index) => (
-            <motion.div
+          {projects.map((project, index) => (
+            <motion.article
               key={project.title}
               variants={cardVariants}
-              onMouseMove={(event) => {
-                const bounds = event.currentTarget.getBoundingClientRect();
-                event.currentTarget.style.setProperty(
-                  "--spotlight-x",
-                  `${event.clientX - bounds.left}px`,
-                );
-                event.currentTarget.style.setProperty(
-                  "--spotlight-y",
-                  `${event.clientY - bounds.top}px`,
-                );
-              }}
-              onMouseLeave={(event) => {
-                event.currentTarget.style.removeProperty("--spotlight-x");
-                event.currentTarget.style.removeProperty("--spotlight-y");
-              }}
-              whileHover={
-                shouldReduceMotion
-                  ? undefined
-                  : {
-                      y: -6,
-                      scale: 1.01,
-                      rotateX: 1,
-                      transition: {
-                        type: "spring",
-                        stiffness: 180,
-                        damping: 24,
-                        mass: 0.8,
-                      },
-                    }
-              }
-              whileTap={shouldReduceMotion ? undefined : { scale: 0.99 }}
-              transition={{ type: "spring", stiffness: 180, damping: 24, mass: 0.8 }}
-              className={`group relative transform-gpu overflow-hidden rounded-xl border p-6 backdrop-blur-sm transition-all duration-500 ${
+              className={`group relative flex h-full flex-col overflow-hidden rounded-xl border p-3 backdrop-blur-sm transition-colors duration-150 sm:p-6 ${
+                index % 2 === 1 ? "mt-8 md:mt-0" : ""
+              } ${
                 darkMode
-                  ? "bg-gray-900/50 border-gray-800/50 hover:border-gray-700/70"
+                  ? "bg-[#18181B] border-gray-800/50 hover:border-gray-700/70"
                   : "bg-white/50 border-gray-200/50 hover:border-gray-300/70"
               }`}
             >
-              <motion.div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 rounded-xl opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                style={{
-                  background:
-                    "radial-gradient(220px circle at var(--spotlight-x) var(--spotlight-y), rgba(255,255,255,0.2), transparent 68%)",
-                  padding: "1px",
-                }}
-              />
-
               <div
-                className="pointer-events-none absolute inset-0 bg-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-                style={{
-                  background:
-                    "radial-gradient(280px circle at var(--spotlight-x) var(--spotlight-y), rgba(255,255,255,0.1), transparent 70%)",
-                }}
-              />
-
-              {/* Background gradient */}
-              <motion.div
-                className={`absolute inset-0 bg-linear-to-br opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100 ${
                   darkMode
-                    ? "from-gray-800/10 via-transparent to-gray-700/10"
-                    : "from-gray-200/10 via-transparent to-gray-300/10"
+                    ? "bg-linear-to-br from-gray-800/20 via-transparent to-gray-700/10"
+                    : "bg-linear-to-br from-gray-200/20 via-transparent to-gray-300/10"
                 }`}
-                initial={false}
               />
-
-              {/* Hover glow effect */}
-              <motion.div
-                className={`absolute -inset-1 bg-linear-to-r rounded-xl opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-500 -z-10 ${
-                  darkMode
-                    ? "from-gray-700/20 via-gray-600/10 to-gray-700/20"
-                    : "from-gray-300/20 via-gray-400/10 to-gray-300/20"
-                }`}
-                initial={false}
-              />
-
-              <motion.div
-                className="relative z-10"
-                initial={{ opacity: 0.92 }}
-                whileHover={{ opacity: 1, y: shouldReduceMotion ? 0 : -2 }}
-                transition={{ duration: 0.25 }}
-              >
-                <motion.h3
-                  className={`relative mb-4 text-xl font-semibold transition-colors duration-300 ${
+              <div className="relative z-10 flex h-full flex-col">
+                <h3
+                  className={`relative mb-3 text-base font-semibold leading-snug sm:mb-4 sm:text-xl ${
                     darkMode
                       ? "group-hover:text-white"
                       : "group-hover:text-gray-900"
                   }`}
-                  whileHover={shouldReduceMotion ? undefined : { x: 2 }}
                 >
                   {project.title}
-                  <motion.span
-                    aria-hidden="true"
-                    className={`absolute -bottom-1 left-0 h-px bg-current ${
-                      darkMode ? "text-gray-300" : "text-gray-700"
-                    }`}
-                    initial={{ width: "0%" }}
-                    whileHover={{ width: "34%" }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
-                  />
-                </motion.h3>
+                </h3>
 
-                <motion.p
-                  className={`font-hand text-sm leading-relaxed mb-4 transition-colors duration-300 ${
+                <p
+                  className={`mb-3 text-xs leading-relaxed sm:mb-4 sm:text-sm ${
                     darkMode
-                      ? "text-gray-100 group-hover:text-white"
+                      ? "text-gray-200 group-hover:text-white"
                       : "text-gray-600 group-hover:text-gray-700"
                   }`}
-                  initial={{ opacity: 0.8 }}
-                  whileHover={{ opacity: 1 }}
                 >
                   {project.description}
-                </motion.p>
+                </p>
 
-                <motion.div
-                  className="flex flex-wrap gap-2 mb-6"
-                  initial={{ opacity: 0.7 }}
-                  whileHover={{ opacity: 1 }}
-                >
-                  {project.technologies.map((tech, techIndex) => (
-                    <motion.span
-                      key={tech}
-                      initial={{ scale: 0.8, opacity: 0 }}
-                      whileInView={{
-                        scale: 1,
-                        opacity: 1,
-                        transition: { delay: techIndex * 0.1 },
-                      }}
-                      whileHover={{
-                        y: -3,
-                        scale: 1.06,
-                        backgroundColor: "rgba(75, 85, 99, 0.8)",
-                      }}
-                      whileTap={shouldReduceMotion ? undefined : { scale: 0.94 }}
-                      transition={{ type: "spring", stiffness: 350, damping: 18 }}
-                      className={`px-3 py-1 text-xs rounded-full transition-all duration-300 ${
-                        darkMode
-                          ? "bg-gray-800/70 text-gray-100 hover:text-white"
-                          : "bg-gray-200/70 text-gray-700 hover:text-gray-900"
-                      }`}
-                    >
-                      {tech}
-                    </motion.span>
-                  ))}
-                </motion.div>
+                <div className="mb-3 flex flex-wrap gap-1.5 sm:mb-4 sm:gap-2">
+                  {project.technologies.map((tech) => {
+                    const logo = technologyLogos[tech];
+                    const Logo = logo?.Icon;
+                    const color = logo?.color === "expo"
+                      ? darkMode ? "#FFFFFF" : "#000020"
+                      : logo?.color;
 
-                <motion.div
-                  className="flex flex-wrap gap-2 sm:gap-4"
-                  initial={{ opacity: 0.8 }}
-                  whileHover={{ opacity: 1, x: shouldReduceMotion ? 0 : 2 }}
+                    return (
+                      <span
+                        key={tech}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] transition-colors duration-150 sm:gap-1.5 sm:px-3 sm:text-xs ${
+                          darkMode
+                            ? "bg-gray-800/70 text-gray-100 hover:text-white"
+                            : "bg-gray-200/70 text-gray-700 hover:text-gray-900"
+                        }`}
+                      >
+                        {Logo ? (
+                          <Logo aria-hidden="true" className="shrink-0 text-xs sm:text-sm" style={{ color }} />
+                        ) : (
+                          <FlaticonIcon name="folder" className="shrink-0 text-xs sm:text-sm" />
+                        )}
+                        {tech}
+                      </span>
+                    );
+                  })}
+                </div>
+
+                <div
+                  className={`mt-auto flex flex-wrap gap-1 border-t pt-3 sm:gap-4 sm:pt-4 ${
+                    darkMode ? "border-white/10" : "border-gray-900/10"
+                  }`}
                 >
                   {project.githubUrl && (
                     <AnimatedButton
@@ -305,7 +243,13 @@ const Projects = ({ darkMode = true }) => {
                       href={project.githubUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      icon={<Github size={16} />}
+                      className="whitespace-nowrap !px-2 !py-1.5 text-xs sm:!px-4 sm:!py-2 sm:text-sm"
+                      icon={
+                        <SiGithub
+                          size={16}
+                          style={{ color: darkMode ? "#F0F6FC" : "#181717" }}
+                        />
+                      }
                     >
                       Code
                     </AnimatedButton>
@@ -318,14 +262,15 @@ const Projects = ({ darkMode = true }) => {
                       href={project.liveUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      icon={<ExternalLink size={16} />}
+                      className="whitespace-nowrap !px-2 !py-1.5 text-xs sm:!px-4 sm:!py-2 sm:text-sm"
+                      icon={<FlaticonIcon name="arrow-up-right-from-square" />}
                     >
                       Live Demo
                     </AnimatedButton>
                   )}
-                </motion.div>
-              </motion.div>
-            </motion.div>
+                </div>
+              </div>
+            </motion.article>
           ))}
         </motion.div>
       </div>

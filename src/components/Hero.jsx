@@ -1,138 +1,70 @@
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from "framer-motion";
-import { Linkedin, Mail } from "lucide-react";
-import image from "../assets/profile.jpg";
-import AnimatedButton from "./AnimatedButton";
+import { motion, useReducedMotion } from 'framer-motion'
+import { SiGmail, SiLinkedin } from 'react-icons/si'
+import image from '../assets/profile.jpg'
+import AnimatedButton from './AnimatedButton'
+import FlaticonIcon from './FlaticonIcon'
 
 const Hero = ({ darkMode = true }) => {
-  const shouldReduceMotion = useReducedMotion();
-  const pointerX = useSpring(useMotionValue(0), {
-    stiffness: 90,
-    damping: 24,
-    mass: 0.7,
-  });
-  const pointerY = useSpring(useMotionValue(0), {
-    stiffness: 90,
-    damping: 24,
-    mass: 0.7,
-  });
-  const imageX = useTransform(pointerX, (value) => value * 0.35);
-  const imageY = useTransform(pointerY, (value) => value * 0.35);
-
-  const handlePointerMove = (event) => {
-    if (shouldReduceMotion) return;
-
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerX.set(event.clientX - bounds.left - bounds.width / 2);
-    pointerY.set(event.clientY - bounds.top - bounds.height / 2);
-  };
-
-  const resetPointer = () => {
-    pointerX.set(0);
-    pointerY.set(0);
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.14,
-        delayChildren: 0.08,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.7,
-        ease: [0.22, 1, 0.36, 1],
-      },
-    },
-  };
+  const shouldReduceMotion = useReducedMotion()
 
   return (
     <section
       id="home"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={resetPointer}
+      className="relative flex min-h-screen items-center justify-center overflow-hidden px-4 py-16 sm:px-6 sm:py-20 lg:min-h-[85vh]"
     >
-      {/* Background gradient */}
-      <motion.div
+      <div
+        aria-hidden="true"
         className={`absolute inset-0 bg-linear-to-br ${
           darkMode
-            ? "from-gray-900/20 via-transparent to-gray-800/20"
-            : "from-gray-100/20 via-transparent to-gray-200/20"
+            ? 'from-gray-900/20 via-transparent to-gray-800/20'
+            : 'from-gray-100/20 via-transparent to-gray-200/20'
         }`}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 2 }}
       />
 
       <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
+        initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 0.4, ease: 'easeOut' }}
         className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-16"
       >
-        {/* Left content section */}
-        <motion.div
-          variants={itemVariants}
-          className="space-y-6 text-center lg:text-left order-2 lg:order-1"
-        >
-          <motion.div
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <h1 className="text-4xl lg:text-5xl xl:text-6xl font-bold leading-tight">
-              <motion.span
-                className={`bg-linear-to-r bg-clip-text text-transparent inline-block ${
-                  darkMode
-                    ? "from-white via-gray-200 to-gray-400"
-                    : "from-gray-900 via-gray-700 to-gray-500"
-                }`}
-                whileHover={{
-                  backgroundPosition: ["0%", "100%"],
-                  transition: { duration: 1 },
-                }}
-                style={{ backgroundSize: "200%" }}
-              >
-                Hi, I’m Kikiolaoluwa Adeniran
-              </motion.span>
-            </h1>
-          </motion.div>
+        <div className="order-2 space-y-6 text-center lg:order-1 lg:text-left">
+          <h1 className="text-4xl font-bold leading-tight lg:text-5xl xl:text-6xl">
+            <span
+              className={`inline-block bg-linear-to-r bg-clip-text text-transparent ${
+                darkMode
+                  ? 'from-white via-gray-200 to-gray-400'
+                  : 'from-gray-900 via-gray-700 to-gray-500'
+              }`}
+            >
+              Hi, I’m Kikiolaoluwa Adeniran
+            </span>
+          </h1>
 
-          <motion.p
-            variants={itemVariants}
-            className={`font-hand text-lg lg:text-xl leading-relaxed mx-auto lg:mx-0 max-w-xl ${
-              darkMode ? "text-gray-100" : "text-gray-600"
+          <p
+            className={`font-hand mx-auto max-w-xl text-lg leading-relaxed lg:mx-0 lg:text-xl ${
+              darkMode ? 'text-gray-100' : 'text-gray-600'
             }`}
           >
             Mobile Engineer, i build cool things for fun.
-          </motion.p>
+          </p>
 
-          <motion.div
-            variants={itemVariants}
-            className="flex flex-wrap gap-3 justify-center lg:justify-start"
-          >
-
+          <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
+            <AnimatedButton
+              as="a"
+              darkMode={darkMode}
+              href="https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/edit?usp=sharing&ouid=108396963589868374345&rtpof=true&sd=true"
+              target="_blank"
+              rel="noopener noreferrer"
+              icon={<FlaticonIcon name="download" />}
+            >
+              View Live CV
+            </AnimatedButton>
 
             <AnimatedButton
               as="a"
               darkMode={darkMode}
               href="mailto:adeniran.kikiolaoluwa0409@gmail.com"
-              icon={<Mail size={16} />}
+              icon={<SiGmail size={16} color="#EA4335" />}
             >
               Email
             </AnimatedButton>
@@ -143,109 +75,39 @@ const Hero = ({ darkMode = true }) => {
               href="https://www.linkedin.com/in/kikiolaoluwa-adeniran-bb1b91336/"
               target="_blank"
               rel="noopener noreferrer"
-              icon={<Linkedin size={16} />}
+              icon={<SiLinkedin size={16} color="#0A66C2" />}
             >
               LinkedIn
             </AnimatedButton>
+          </div>
+        </div>
 
-          </motion.div>
-        </motion.div>
-
-        {/* Right image section */}
-        <motion.div
-          variants={itemVariants}
-          style={{ x: shouldReduceMotion ? 0 : imageX, y: shouldReduceMotion ? 0 : imageY }}
-          className="hidden justify-center lg:order-2 lg:flex"
-        >
-          <motion.div
-            whileHover={{
-              scale: 1.02,
-              rotate: [0, -0.5, 0.5, 0],
-              transition: { duration: 0.8, ease: "easeInOut" },
-            }}
-            className={`relative transform-gpu w-72 h-80 sm:w-80 sm:h-96 lg:w-96 lg:h-112 rounded-2xl overflow-hidden shadow-2xl ${
-              darkMode
-                ? "bg-black"
-                : "bg-linear-to-br from-gray-100 to-gray-300"
+        <div className="hidden justify-center lg:order-2 lg:flex">
+          <div
+            className={`relative h-80 w-72 overflow-hidden rounded-2xl shadow-2xl sm:h-96 sm:w-80 lg:h-112 lg:w-96 ${
+              darkMode ? 'bg-black' : 'bg-linear-to-br from-gray-100 to-gray-300'
             }`}
           >
-            {/* Animated background */}
-            <motion.div
+            <div
+              aria-hidden="true"
               className={`absolute inset-0 ${
                 darkMode
-                  ? "bg-linear-to-br from-gray-600/20 to-gray-800/20"
-                  : "bg-linear-to-br from-gray-200/20 to-gray-400/20"
+                  ? 'bg-linear-to-br from-gray-600/20 to-gray-800/20'
+                  : 'bg-linear-to-br from-gray-200/20 to-gray-400/20'
               }`}
-              animate={{
-                backgroundPosition: ["0% 0%", "100% 100%"],
-              }}
-              transition={{
-                duration: 12,
-                repeat: Infinity,
-                repeatType: "reverse",
-                ease: "easeInOut",
-              }}
             />
-
-            {/* Image container */}
-            <div className="w-full h-full flex items-center justify-center relative z-10 p-2">
-              <motion.div
-                initial={{ y: 14, opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.35, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                className="w-full h-full"
-              >
-                <motion.img
-                  src={image}
-                  alt="Kikiolaoluwa Adeniran"
-                  animate={{
-                    scale: [1, 1.02, 1],
-                    opacity: [0.7, 1, 0.7],
-                  }}
-                  transition={{
-                    duration: 4,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                  className="w-full h-full object-cover rounded-lg"
-                />
-              </motion.div>
+            <div className="relative z-10 flex h-full w-full items-center justify-center p-2">
+              <img
+                src={image}
+                alt="Kikiolaoluwa Adeniran"
+                className="h-full w-full rounded-lg object-cover"
+              />
             </div>
-
-            {/* Subtle glow effect */}
-            <motion.div
-              className={`absolute -inset-2 rounded-2xl blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 ${
-                darkMode
-                  ? "bg-linear-to-r from-gray-700/30 to-gray-600/30"
-                  : "bg-linear-to-r from-gray-300/30 to-gray-400/30"
-              }`}
-              initial={false}
-            />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </motion.div>
-
-      <AnimatedButton
-        as="a"
-        darkMode={darkMode}
-        variant="ghost"
-        href="#services"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
-        className={`hero-scroll-link absolute bottom-8 left-1/2 flex flex-col items-center gap-2 text-xs tracking-[0.2em] uppercase ${
-          darkMode ? "text-gray-200 hover:text-white" : "text-gray-500 hover:text-gray-700"
-        }`}
-      >
-        <span>Scroll to explore</span>
-        <motion.span
-          animate={shouldReduceMotion ? undefined : { y: [0, 6, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
-          className="h-8 w-px bg-current"
-        />
-      </AnimatedButton>
     </section>
-  );
-};
+  )
+}
 
-export default Hero;
+export default Hero
