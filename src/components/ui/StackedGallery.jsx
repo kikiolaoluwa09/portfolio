@@ -1,25 +1,48 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const DECK_CARDS = [
-  { rotate: -14, x: -92, y: 20 },
-  { rotate: -8.5, x: -56, y: 7 },
-  { rotate: -3, x: -18, y: 0 },
-  { rotate: 3, x: 18, y: 0 },
-  { rotate: 8.5, x: 56, y: 7 },
-  { rotate: 14, x: 92, y: 20 },
+  { rotate: -14, x: -64, y: 20 },
+  { rotate: -8.5, x: -38, y: 7 },
+  { rotate: -3, x: -12, y: 0 },
+  { rotate: 3, x: 12, y: 0 },
+  { rotate: 8.5, x: 38, y: 7 },
+  { rotate: 14, x: 64, y: 20 },
 ]
 
 /** Interactive fanned photo deck that pops the hovered photo into an iOS bezel preview. */
 export default function StackedGallery({ images }) {
   const [activeIndex, setActiveIndex] = useState(null)
+  const deckRef = useRef(null)
   const shouldReduceMotion = useReducedMotion()
   const activeImage = activeIndex !== null ? images[activeIndex] : null
+
+  useEffect(() => {
+    if (activeIndex === null) return undefined
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setActiveIndex(null)
+    }
+
+    const handlePointerDown = (event) => {
+      if (deckRef.current && !deckRef.current.contains(event.target)) {
+        setActiveIndex(null)
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [activeIndex])
 
   return (
     <div className="relative flex flex-col items-center">
       {/* Fanned & angled photo deck */}
       <div
+        ref={deckRef}
         className="relative flex h-72 w-full max-w-lg items-center justify-center sm:h-88 sm:max-w-2xl"
         onMouseLeave={() => setActiveIndex(null)}
       >
@@ -27,7 +50,7 @@ export default function StackedGallery({ images }) {
           const base = DECK_CARDS[index % DECK_CARDS.length]
           const isActive = activeIndex === index
           const hasSelection = activeIndex !== null
-          const spreadOffset = hasSelection && !isActive ? (index < activeIndex ? -18 : 18) : 0
+          const spreadOffset = hasSelection && !isActive ? (index < activeIndex ? -12 : 12) : 0
 
           return (
             <motion.button
@@ -90,17 +113,17 @@ export default function StackedGallery({ images }) {
             animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, y: 14, rotate: 1.5 }}
             transition={{ type: 'spring', stiffness: 300, damping: 24, mass: 0.8 }}
-            className="pointer-events-none fixed inset-x-0 bottom-6 z-50 mx-auto w-56 sm:bottom-8 sm:w-64 md:w-72"
+            className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4"
           >
             {/* Outer iPhone titanium bezel */}
-            <div className="relative rounded-[2.6rem] border-[3px] border-zinc-600/80 bg-zinc-950 p-2.5 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] ring-1 ring-white/15 dark:border-zinc-700">
+            <div className="relative w-60 rounded-[2.6rem] border-[3px] border-zinc-600/80 bg-zinc-950 p-2.5 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.65)] ring-1 ring-white/15 sm:w-68 md:w-76 dark:border-zinc-700">
               {/* Side hardware buttons */}
               <span aria-hidden="true" className="absolute top-20 -left-1 h-7 w-0.5 rounded-l bg-zinc-600" />
               <span aria-hidden="true" className="absolute top-30 -left-1 h-10 w-0.5 rounded-l bg-zinc-600" />
               <span aria-hidden="true" className="absolute top-24 -right-1 h-12 w-0.5 rounded-r bg-zinc-600" />
 
               {/* Inner screen */}
-              <div className="relative overflow-hidden rounded-[2rem] bg-black">
+              <div className="relative flex aspect-[9/16] items-center justify-center overflow-hidden rounded-[2rem] bg-black">
                 {/* Dynamic Island */}
                 <div
                   aria-hidden="true"
@@ -112,7 +135,7 @@ export default function StackedGallery({ images }) {
                 <img
                   src={activeImage.src}
                   alt={activeImage.alt}
-                  className="aspect-[9/16] w-full object-cover"
+                  className="max-h-full w-full object-contain"
                 />
 
                 {/* Home indicator */}

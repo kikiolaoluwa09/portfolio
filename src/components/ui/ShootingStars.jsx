@@ -82,16 +82,16 @@ function drawStars(ctx, stars, width, height, dtSec, elapsedSec, scrollY, static
 
     const drawY = wrap(star.y - scrollY * star.depth * 0.06, height)
     const twinkle = staticOnly ? 1 : 0.68 + 0.32 * Math.sin(elapsedSec * star.twinkleSpeed + star.twinklePhase)
-    const alpha = (star.alpha * twinkle).toFixed(3)
+    const alpha = star.alpha * twinkle
 
-    ctx.fillStyle = `rgba(${star.tint}, ${alpha})`
+    ctx.fillStyle = `rgba(${star.tint}, ${alpha.toFixed(3)})`
     ctx.beginPath()
     ctx.arc(star.x, drawY, star.radius, 0, Math.PI * 2)
     ctx.fill()
 
     if (star.sparkle && twinkle > 0.85) {
       const flare = star.radius * 3.1
-      ctx.strokeStyle = `rgba(${star.tint}, ${(Number(alpha) * 0.45).toFixed(3)})`
+      ctx.strokeStyle = `rgba(${star.tint}, ${(alpha * 0.45).toFixed(3)})`
       ctx.lineWidth = 0.75
       ctx.beginPath()
       ctx.moveTo(star.x - flare, drawY)
