@@ -54,7 +54,7 @@ export default function Footer() {
 
       <Reveal
         amount={0.1}
-        className="relative z-10 mx-auto flex min-h-[20rem] max-w-6xl flex-col justify-between gap-12 sm:min-h-[21rem]"
+        className="relative z-10 mx-auto flex max-w-6xl flex-col justify-between gap-10 sm:min-h-[19rem] sm:gap-12"
       >
         <div className="grid gap-10 md:grid-cols-[minmax(0,0.9fr)_minmax(0,2fr)] md:gap-12">
           <div className="min-w-0">

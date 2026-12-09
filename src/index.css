@@ -21,18 +21,6 @@
   background-size: 20px 20px;
 }
 
-@utility pattern-stars {
-  background-attachment: fixed;
-  background-image:
-    radial-gradient(1px 1px at 28px 44px, rgb(255 255 255 / 0.5) 99%, transparent),
-    radial-gradient(1.5px 1.5px at 142px 116px, rgb(255 255 255 / 0.3) 99%, transparent),
-    radial-gradient(1px 1px at 286px 52px, rgb(255 255 255 / 0.42) 99%, transparent),
-    radial-gradient(1px 1px at 438px 174px, rgb(255 255 255 / 0.36) 99%, transparent),
-    radial-gradient(1.5px 1.5px at 84px 264px, rgb(255 255 255 / 0.28) 99%, transparent),
-    radial-gradient(1px 1px at 348px 326px, rgb(255 255 255 / 0.45) 99%, transparent);
-  background-size: 520px 440px;
-}
-
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -46,7 +34,7 @@
 
   body {
     @apply min-h-screen overflow-x-hidden bg-white font-sans text-gray-900 pattern-dots transition-colors duration-300;
-    @apply dark:bg-canvas dark:text-white dark:pattern-stars;
+    @apply dark:bg-canvas dark:bg-none dark:text-white;
   }
 
   h1,

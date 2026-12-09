@@ -2,7 +2,7 @@
 
 // Files in /public are served under Vite's `base` (e.g. /portfolio/), so they
 // must be resolved against BASE_URL rather than referenced from the root.
-const publicAsset = (path) => `${import.meta.env.BASE_URL}${path}`
+const publicAsset = (path) => `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}${path}`
 
 export const site = {
   name: 'Kikiolaoluwa Adeniran',

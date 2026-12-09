@@ -16,9 +16,9 @@ function ProjectCard({ project, index }) {
       amount={0.15}
       delay={(index % 3) * 0.06}
       className={cn(
-        'card card-interactive group relative flex h-full flex-col overflow-hidden p-3 backdrop-blur-sm sm:p-6',
-        // Offset alternate cards in the 2-column mobile grid for a staggered look.
-        index % 2 === 1 && 'mt-8 md:mt-0',
+        'card card-interactive group relative flex h-full flex-col overflow-hidden p-3 backdrop-blur-sm sm:p-5 lg:p-6',
+        // Offset alternate cards in the 2-column mobile grid so one column sits slightly above the other.
+        index % 2 === 1 && 'mt-6 md:mt-0',
       )}
     >
       <div
@@ -81,7 +81,7 @@ function ProjectCard({ project, index }) {
 export default function Projects() {
   return (
     <Section id="projects" title="Projects" subtitle="Some of my recent work">
-      <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-6 md:gap-8 lg:grid-cols-3">
+      <div className="grid grid-cols-2 items-stretch gap-3 sm:gap-5 md:gap-6 lg:grid-cols-3 lg:gap-8">
         {projects.map((project, index) => (
           <ProjectCard key={project.title} project={project} index={index} />
         ))}

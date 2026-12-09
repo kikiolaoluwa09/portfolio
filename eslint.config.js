@@ -40,4 +40,8 @@ export default defineConfig([
       'react/no-unescaped-entities': 'off',
     },
   },
+  {
+    files: ['*.config.js'],
+    languageOptions: { globals: globals.node },
+  },
 ])
