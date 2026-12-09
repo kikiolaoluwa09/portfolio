@@ -1,24 +1,22 @@
-const TechStackCarousel = ({ items, darkMode = true }) => {
-  const renderItems = (duplicate = false) =>
-    items.map(({ label, Icon, color }) => (
-      <div
-        key={`${label}-${duplicate ? 'duplicate' : 'original'}`}
-        className={`inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-2 ${
-          darkMode
-            ? 'border-gray-800/50 bg-[#18181B] text-gray-100'
-            : 'border-gray-200/60 bg-white/70 text-gray-700'
-        }`}
-        role={duplicate ? undefined : 'listitem'}
-      >
-        <Icon
-          className="shrink-0 text-[18px]"
-          style={{ color: label === 'GitHub' && darkMode ? '#F0F6FC' : color }}
-          aria-hidden="true"
-        />
-        <span className="text-xs font-medium sm:text-sm">{label}</span>
-      </div>
-    ))
+import { tech } from '../data/tech'
+import TechIcon from './ui/TechIcon'
 
+function TechChip({ id }) {
+  return (
+    <div className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200/60 bg-white/70 px-3 py-2 text-gray-700 dark:border-gray-800/50 dark:bg-surface dark:text-gray-100">
+      <TechIcon id={id} className="text-[18px]" />
+      <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
+    </div>
+  )
+}
+
+const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-white to-transparent sm:w-16 dark:from-canvas'
+
+/**
+ * Infinite marquee of technologies. The list is rendered twice so the CSS
+ * animation can loop seamlessly; the duplicate is hidden from assistive tech.
+ */
+export default function TechStackCarousel({ ids }) {
   return (
     <div
       aria-label="Technology stack"
@@ -27,33 +25,23 @@ const TechStackCarousel = ({ items, darkMode = true }) => {
       role="region"
       tabIndex={0}
     >
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-linear-to-r sm:w-16 ${
-          darkMode ? 'from-[#111113] to-transparent' : 'from-white to-transparent'
-        }`}
-      />
-      <div
-        aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-linear-to-l sm:w-16 ${
-          darkMode ? 'from-[#111113] to-transparent' : 'from-white to-transparent'
-        }`}
-      />
+      <div aria-hidden="true" className={`${edgeFade} left-0 bg-linear-to-r`} />
+      <div aria-hidden="true" className={`${edgeFade} right-0 bg-linear-to-l`} />
 
-      <div className="tech-carousel-track flex w-max" aria-live="off">
-        <div
-          aria-label="Technologies"
-          className="flex shrink-0 gap-3 pr-3"
-          role="list"
-        >
-          {renderItems()}
-        </div>
+      <div className="tech-carousel-track flex w-max">
+        <ul aria-label="Technologies" className="flex shrink-0 gap-3 pr-3">
+          {ids.map((id) => (
+            <li key={id}>
+              <TechChip id={id} />
+            </li>
+          ))}
+        </ul>
         <div aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
-          {renderItems(true)}
+          {ids.map((id) => (
+            <TechChip key={id} id={id} />
+          ))}
         </div>
       </div>
     </div>
   )
 }
-
-export default TechStackCarousel

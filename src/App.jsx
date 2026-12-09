@@ -1,46 +1,21 @@
-import { useState, useEffect } from 'react'
-import Navbar from './components/Navbar'
-import Hero from './components/Hero'
-import Services from './components/Services'
-import Projects from './components/Projects'
-import Experience from './components/Experience'
-import Footer from './components/Footer'
+import Footer from './components/layout/Footer'
+import Navbar from './components/layout/Navbar'
+import Experience from './sections/Experience'
+import Hero from './sections/Hero'
+import Projects from './sections/Projects'
+import Services from './sections/Services'
 
-function App() {
-  const [darkMode, setDarkMode] = useState(() => {
-    const saved = localStorage.getItem('darkMode')
-    return saved !== null ? JSON.parse(saved) : true
-  })
-
-  useEffect(() => {
-    localStorage.setItem('darkMode', JSON.stringify(darkMode))
-    if (darkMode) {
-      document.documentElement.classList.add('dark')
-    } else {
-      document.documentElement.classList.remove('dark')
-    }
-  }, [darkMode])
-
-  const toggleDarkMode = () => {
-    setDarkMode(!darkMode)
-  }
-
+export default function App() {
   return (
-    <div className={`min-h-screen w-full max-w-full overflow-x-clip transition-colors duration-300 ${
-      darkMode
-        ? 'site-starfield bg-[#111113] text-white'
-        : 'site-dotfield bg-white text-gray-900'
-    }`}>
-      <Navbar darkMode={darkMode} toggleDarkMode={toggleDarkMode} />
+    <div className="w-full overflow-x-clip">
+      <Navbar />
       <main>
-        <Hero darkMode={darkMode} />
-        <Services darkMode={darkMode} />
-        <Projects darkMode={darkMode} />
-        <Experience darkMode={darkMode} />
+        <Hero />
+        <Services />
+        <Projects />
+        <Experience />
       </main>
-      <Footer darkMode={darkMode} />
+      <Footer />
     </div>
   )
 }
-
-export default App

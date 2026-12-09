@@ -1,0 +1,23 @@
+import { cn } from '../../lib/cn'
+import Reveal from './Reveal'
+
+/** Standard page section: anchor id, spacing, and an animated title block. */
+export default function Section({ id, title, subtitle, className = 'max-w-6xl', children }) {
+  return (
+    <section id={id} className="scroll-mt-20 px-4 py-16 sm:px-6 sm:py-20">
+      <div className={cn('mx-auto', className)}>
+        <Reveal className="mb-12 text-center sm:mb-16">
+          <h2 className="mb-4 bg-linear-to-r from-gray-900 to-gray-600 bg-clip-text text-3xl font-bold text-transparent lg:text-4xl dark:from-white dark:to-gray-300">
+            {title}
+          </h2>
+          {subtitle && (
+            <p className="font-hand text-xl text-gray-600 lg:text-2xl dark:text-gray-100">
+              {subtitle}
+            </p>
+          )}
+        </Reveal>
+        {children}
+      </div>
+    </section>
+  )
+}

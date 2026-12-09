@@ -1,15 +1,35 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Kikiolaoluwa Adeniran — Mobile Engineer building with React Native, Expo and React."
+    />
     <title>Adeniran Kikiolaoluwa Victor</title>
+
+    <!-- Apply the saved theme before first paint to avoid a light/dark flash.
+         Keep the storage key in sync with src/theme/ThemeProvider.jsx. -->
+    <script>
+      try {
+        var saved = localStorage.getItem('darkMode')
+        if (saved !== null && !JSON.parse(saved)) {
+          document.documentElement.classList.remove('dark')
+        }
+      } catch (_) {
+        /* storage unavailable: fall back to the dark default */
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://cdn-uicons.flaticon.com/2.6.0/uicons-regular-rounded/css/uicons-regular-rounded.css"
+      href="https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&family=DynaPuff:wght@400..700&family=Gochi+Hand&display=swap"
     />
   </head>
-  <body class="overflow-x-hidden">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -1,29 +1,27 @@
-@import url("https://fonts.googleapis.com/css2?family=Commissioner:wght@100..900&family=DynaPuff:wght@400..700&family=Gochi+Hand&display=swap");
-
 @import "tailwindcss";
 
-html,
-body,
-#root {
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
+/* Theme is class-driven (`.dark` on <html>), toggled by ThemeProvider and
+   applied pre-paint by the inline script in index.html. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Commissioner", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "DynaPuff", cursive;
+  --font-hand: "Gochi Hand", cursive;
+
+  --color-canvas: #111113;
+  --color-surface: #18181b;
+  --color-surface-hover: #232327;
 }
 
-body {
-  overflow-x: hidden;
-  font-family: "Commissioner", sans-serif;
+@utility pattern-dots {
+  background-image: radial-gradient(circle, #d1d5db 1px, transparent 1px);
+  background-attachment: scroll;
+  background-position: 0 0;
+  background-size: 20px 20px;
 }
 
-.font-hand {
-  font-family: "Gochi Hand", cursive;
-}
-
-.font-dynapuff {
-  font-family: "DynaPuff", cursive;
-}
-
-.site-starfield {
+@utility pattern-stars {
   background-attachment: fixed;
   background-image:
     radial-gradient(1px 1px at 28px 44px, rgb(255 255 255 / 0.5) 99%, transparent),
@@ -35,12 +33,44 @@ body {
   background-size: 520px 440px;
 }
 
-.site-dotfield {
-  background-image: radial-gradient(circle, #d1d5db 1px, transparent 1px);
-  background-position: 0 0;
-  background-size: 20px 20px;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    @apply min-h-screen overflow-x-hidden bg-white font-sans text-gray-900 pattern-dots transition-colors duration-300;
+    @apply dark:bg-canvas dark:text-white dark:pattern-stars;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading);
+  }
 }
 
+@layer components {
+  .card {
+    @apply rounded-xl border border-gray-200/50 bg-white/50 transition-colors duration-150;
+    @apply dark:border-gray-800/50 dark:bg-surface;
+  }
+
+  .card-interactive {
+    @apply hover:border-gray-300/70 dark:hover:border-gray-700/70;
+  }
+}
+
+/* Tech stack marquee */
 @keyframes tech-carousel-scroll {
   to {
     transform: translateX(-50%);
@@ -68,79 +98,4 @@ body {
     animation: none;
     will-change: auto;
   }
-}
-
-.liquid-glass {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border-radius: 1rem;
-  border: 1px solid;
-  backdrop-filter: blur(20px) saturate(145%);
-  -webkit-backdrop-filter: blur(20px) saturate(145%);
-  transition:
-    background-color 150ms ease-out,
-    border-color 150ms ease-out,
-    box-shadow 150ms ease-out;
-}
-
-.liquid-glass::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  content: "";
-  background:
-    radial-gradient(90% 100% at 12% 0%, var(--glass-highlight), transparent 58%),
-    radial-gradient(80% 100% at 92% 0%, var(--glass-tint), transparent 62%);
-}
-
-.liquid-glass-dark {
-  --glass-highlight: rgb(255 255 255 / 0.12);
-  --glass-tint: rgb(167 139 250 / 0.1);
-  background-color: rgb(24 24 27 / 0.62);
-  border-color: rgb(255 255 255 / 0.08);
-  box-shadow: 0 14px 32px -24px rgb(0 0 0 / 0.65);
-}
-
-.liquid-glass-light {
-  --glass-highlight: rgb(255 255 255 / 0.78);
-  --glass-tint: rgb(216 180 254 / 0.3);
-  background-color: rgb(255 255 255 / 0.62);
-  border-color: rgb(255 255 255 / 0.55);
-  box-shadow: 0 14px 32px -24px rgb(17 24 39 / 0.2);
-}
-
-.liquid-glass-elevated {
-  box-shadow: 0 18px 40px -24px rgb(0 0 0 / 0.8);
-}
-
-.liquid-glass-light.liquid-glass-elevated {
-  box-shadow: 0 18px 40px -24px rgb(17 24 39 / 0.28);
-}
-
-@supports not ((backdrop-filter: blur(1px))) {
-  .liquid-glass-dark {
-    background-color: rgb(24 24 27 / 0.94);
-  }
-
-  .liquid-glass-light {
-    background-color: rgb(255 255 255 / 0.94);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .liquid-glass {
-    transition: none;
-  }
-}
-
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-.font-heading {
-  font-family: "DynaPuff", cursive;
 }
