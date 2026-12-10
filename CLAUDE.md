@@ -1,0 +1,126 @@
+# CLAUDE.md
+
+Personal portfolio of Kikiolaoluwa Adeniran ("Kuks"): a single-page React site with sections for Hero, Services, Projects, Experience and a Snapshots gallery.
+
+## Stack
+
+- React 19 + Vite (`rolldown-vite`), **plain JavaScript (JSX), ES modules. Do not add TypeScript** (`.ts`/`.tsx`, `tsconfig`). Document shapes with JSDoc `@typedef` instead (see `data/projects.js`).
+- Tailwind CSS v4 via `@tailwindcss/postcss`. **There is no `tailwind.config.js`**: theme tokens live in `src/index.css` (`@theme`)
+- framer-motion for animation
+- Icons: `lucide-react` (UI icons), `react-icons` (brand logos: `si`, `fa`, `tb`)
+- `@onlymoein/liquidglass` for the navbar glass effect
+
+## Commands
+
+```bash
+npm run dev       # dev server
+npm run build     # production build -> dist/
+npm run lint      # ESLint (flat config, eslint.config.js)
+npm run preview   # serve dist/
+```
+
+There is no test suite.
+
+**Claude must not run any of these commands** (no lint, build, dev or preview servers, and no tests) unless the user explicitly asks in that conversation. Make the edits and say what the user should run to verify them.
+
+## Deployment / base path
+
+The site is deployed on Vercel/Netlify, served from the domain root. `vite.config.js` sets `base` to `process.env.VITE_BASE_PATH || "/portfolio"`, so the hosting environment must set `VITE_BASE_PATH=/`. Write code that works under any base path:
+
+- Never reference `/public` files with a root-absolute path (`/file.pdf`). Resolve them against `import.meta.env.BASE_URL` (see `publicAsset()` in `src/config/site.js`).
+- Assets under `src/assets` are imported (`import img from '../assets/x.jpg'`), which handles the base path automatically.
+
+## Project structure
+
+```
+src/
+  main.jsx              # entry: StrictMode + ThemeProvider
+  App.jsx               # page composition (section order lives here)
+  index.css             # Tailwind import, @theme tokens, base styles, .card classes, marquee keyframes
+  config/site.js        # identity, emails, social links, resume URLs, navItems
+  data/                 # all page content (projects, experience, services, tech registry, gallery)
+  sections/             # one component per page section (Hero, Services, Projects, Experience, Gallery)
+  components/
+    layout/             # Navbar, Footer
+    ui/                 # reusable primitives (Button, Section, Reveal, TechIcon, ShootingStars, illustrations)
+    gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
+    TechStackCarousel.jsx
+  hooks/                # custom hooks (useActiveSection)
+  theme/                # ThemeContext, ThemeProvider, useTheme
+  lib/cn.js             # className joiner
+```
+
+### Where things go
+
+- **Content changes** (new project, job, tech, link, photo) go in `src/data/*` or `src/config/site.js`. They never go in components. Components render data; they do not own it.
+- **A new page section** goes in `src/sections/`, wrapped in `<Section id title subtitle>`, and is added to `App.jsx`. If it should appear in the navbar, add it to `navItems` in `config/site.js`.
+- **A reusable primitive** used by 2+ places goes in `components/ui/`.
+- **A self-contained feature with several parts** gets its own folder under `components/` (like `components/gallery/`).
+- **Pure logic or math** (no JSX) goes in a plain `.js` file next to the feature (e.g. `gallery/fan.js`) or in `lib/`.
+
+## Rules
+
+### Theming (dark / light)
+
+- The theme is class-based: `.dark` on `<html>`, wired through `@custom-variant dark` in `index.css`.
+- **Style both themes with Tailwind `dark:` variants.** Do not pass `darkMode`/`isDark` props to components for styling, and do not write `isDark ? 'a' : 'b'` class ternaries.
+- Use `useTheme()` only when JS genuinely needs the value (e.g. the Glass `data-theme` attribute, or the `ShootingStars` canvas).
+- The pre-paint script in `index.html` and `ThemeProvider` share the localStorage key `darkMode`. Keep them in sync. Default theme is dark.
+- Use the theme tokens instead of raw hex: `bg-canvas` (#111113), `bg-surface` (#18181b), `bg-surface-hover` (#232327), and fonts `font-sans` (Commissioner), `font-heading` (DynaPuff), `font-hand` (Gochi Hand). Add new tokens to `@theme` rather than repeating arbitrary values.
+
+### Styling
+
+- Tailwind utility classes only. Add CSS to `index.css` only for things utilities can't express (keyframes, `@utility`, shared component classes like `.card` / `.card-interactive`).
+- Compose conditional classes with `cn()` from `lib/cn.js`, not template-string ternaries.
+- Class strings must be **literal** so Tailwind can detect them (e.g. brand colors in `data/tech.js` are full class names like `'text-[#3178C6]'`, never built dynamically).
+- Use Tailwind v4 syntax: `bg-linear-to-r` (not `bg-gradient-to-r`), `shrink-0`, the `aspect-9/16` style, and so on.
+- Mobile first: base classes target small screens, and `sm:` / `md:` / `lg:` layer on top.
+- Interactive elements (cards, buttons, links) get `cursor-pointer` and visible hover, press and `focus-visible` states.
+
+### Components
+
+- Function components declared as `export default function Name()`. Data, hooks and utilities use named exports.
+- React 19: pass `ref` as a normal prop (no `forwardRef`), render context as `<Context value>`, and read it with `use(Context)`.
+- Use `Button` (`components/ui/Button.jsx`) for buttons and button-styled links: `href` renders an `<a>`, `external` adds `target="_blank" rel="noopener noreferrer"`. Pick a `variant` (`surface` | `ghost` | `icon`) and `size` (`sm` | `md` | `lg` | `icon`) instead of overriding padding with `!` classes.
+- Use `TechIcon` with an id from the `tech` registry for any technology logo. Add new technologies to `data/tech.js` and reference them by id.
+- Build lists with semantic `<ul>/<li>`. Each page section is a `<section>`. Navigation uses real `<a href="#id">` links (smooth scroll and `scroll-mt-20` handle the offset).
+- Keep components small: if a file grows past ~150 lines or mixes concerns, extract sub-components or helpers.
+
+### Animation (framer-motion)
+
+- **Always respect reduced motion.** Read `useReducedMotion()` and either skip the animation (`initial={false}`) or set the duration to 0. CSS animations need a `prefers-reduced-motion` override.
+- For "fade up on scroll", use `<Reveal>` (`as`, `delay`, `amount`) instead of repeating `initial` / `whileInView` / `viewport` props.
+- Animate only `transform` and `opacity`. Do not animate layout properties (width, height, top, left).
+- Use springs for interactive motion (hover, drag, pose changes) and short eased tweens for fades. Exits should be faster than entrances.
+- Gate hover-only effects to `pointerType === 'mouse'` so touch taps don't trigger a hover state followed by a click.
+- Pull magic numbers (spring configs, offsets, durations) into named constants at the top of the file.
+
+### Accessibility
+
+- Decorative icons and SVGs: `aria-hidden="true"`. Icon-only buttons need an `aria-label`.
+- Modals and overlays: `role="dialog"`, `aria-modal`, close on Esc and backdrop click, keep focus trapped inside, restore focus to the opener when closed, lock page scroll, and render through a portal to `document.body` (see `components/gallery/GalleryPreview.jsx`).
+- Every meaningful image needs a descriptive `alt`. Duplicated or decorative images get `alt=""`.
+- Never remove focus outlines without a `focus-visible:` replacement.
+
+### Assets
+
+- New images added to `src/assets` should be optimised: resized to roughly 2x the displayed size and compressed, preferably `.webp`/`.avif`, never multi-MB camera originals. Don't convert, resize or replace existing images unless asked.
+- Use `loading="lazy"` and `decoding="async"` on below-the-fold images.
+
+### Code style
+
+- No semicolons, single quotes, 2-space indent, trailing commas in multi-line literals.
+- Import order: third-party packages, then local modules (assets, components, config/data, lib, theme).
+- Comments explain **why**, not what. Use JSDoc on exported components and helpers whose purpose isn't obvious.
+- No dead code: delete unused components, files and CSS rather than commenting them out. Git keeps the history.
+- Code must pass `npm run lint` with no errors. Write it to the ESLint config (`eslint.config.js`), but don't run lint yourself (see Commands).
+
+### Content & copy
+
+- Personal details (name, emails, links, resume URLs) live only in `config/site.js`. Never hard-code them elsewhere.
+- Don't rewrite the owner's copy (bios, job descriptions, taglines) unless asked.
+
+## Git
+
+- Work on `main` unless told otherwise. Commit only when asked.
+- Write descriptive commit messages (e.g. `feat(gallery): add keyboard navigation to preview`), not `features` or `fixed`.

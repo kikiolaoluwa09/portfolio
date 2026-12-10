@@ -24,6 +24,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -33,7 +34,7 @@
   }
 
   body {
-    @apply min-h-screen overflow-x-hidden bg-white font-sans text-gray-900 pattern-dots transition-colors duration-300;
+    @apply min-h-screen overflow-x-clip bg-white font-sans text-gray-900 pattern-dots transition-colors duration-300;
     @apply dark:bg-canvas dark:bg-none dark:text-white;
   }
 

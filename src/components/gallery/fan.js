@@ -1,0 +1,51 @@
+// Geometry for the fanned photo deck. Offsets are in px / degrees.
+const MAX_ROTATE = 14
+const MAX_SPREAD_X = 64
+const MAX_DROP_Y = 20
+
+// Hover choreography
+const LIFT_Y = 22
+const LIFT_SCALE = 1.07
+const LIFT_ROTATE_FACTOR = 0.35
+const NEIGHBOUR_PUSH_X = 16
+const NEIGHBOUR_TILT = 1.5
+const NEIGHBOUR_SCALE = 0.98
+
+/** Resting pose of card `index` in a deck of `count`, spread evenly along an arc. */
+export function restingPose(index, count) {
+  // t runs from -1 (left edge) to 1 (right edge); a single card sits centred.
+  const t = count > 1 ? (index / (count - 1)) * 2 - 1 : 0
+  return {
+    x: t * MAX_SPREAD_X,
+    y: t * t * MAX_DROP_Y,
+    rotate: t * MAX_ROTATE,
+    scale: 1,
+  }
+}
+
+/**
+ * Pose of a card given which card (if any) is lifted: the lifted card rises and
+ * straightens, and its neighbours part around it (closer ones move further).
+ */
+export function cardPose(index, count, liftedIndex, reduceMotion) {
+  const rest = restingPose(index, count)
+  if (reduceMotion || liftedIndex === null) return rest
+
+  if (index === liftedIndex) {
+    return {
+      x: rest.x,
+      y: rest.y - LIFT_Y,
+      rotate: rest.rotate * LIFT_ROTATE_FACTOR,
+      scale: LIFT_SCALE,
+    }
+  }
+
+  const direction = index < liftedIndex ? -1 : 1
+  const distance = Math.abs(index - liftedIndex)
+  return {
+    x: rest.x + (direction * NEIGHBOUR_PUSH_X) / distance,
+    y: rest.y,
+    rotate: rest.rotate + direction * NEIGHBOUR_TILT,
+    scale: NEIGHBOUR_SCALE,
+  }
+}
