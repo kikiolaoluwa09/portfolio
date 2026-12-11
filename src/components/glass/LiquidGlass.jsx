@@ -12,12 +12,21 @@ const LIGHT_SPRING = { stiffness: 140, damping: 22 }
 // Kept tiny so the glass reads as clear, not frosted.
 const CLARITY_BLUR = 0.4
 
-// Each colour channel bends slightly more than the last → faint dispersion fringe.
-const CHANNELS = [
-  { key: 'r', factor: 1, matrix: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0' },
-  { key: 'g', factor: 1.03, matrix: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0' },
-  { key: 'b', factor: 1.06, matrix: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0' },
-]
+/**
+ * Optical presets. bezel/thickness are px but get capped by the element's size
+ * in refraction.js; `dispersion` is how much more each of R/G/B bends.
+ */
+const PRESETS = {
+  subtle: { profile: 'squircle', bezel: 14, thickness: 12, ior: 1.5, magnify: 0, dispersion: [1, 1.03, 1.06] },
+  strong: { profile: 'circle', bezel: 24, thickness: 28, ior: 1.5, magnify: 0.06, dispersion: [1, 1.08, 1.16] },
+}
+
+// Isolates one colour channel so each can be displaced by a different amount.
+const CHANNEL_MATRICES = {
+  r: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  g: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0',
+  b: '0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0',
+}
 
 /** Shortest-path target so the spring never spins the long way round (e.g. 170° → -170°). */
 function nearestAngle(current, target) {
@@ -25,8 +34,10 @@ function nearestAngle(current, target) {
   return current + delta
 }
 
-function RefractionFilter({ id, size, map, aberration }) {
+/** `dispersion` is [r, g, b] scale factors, or null for a single (colour-neutral) pass. */
+function RefractionFilter({ id, size, map, dispersion }) {
   const { width, height } = size
+  const channels = dispersion && ['r', 'g', 'b'].map((key, index) => ({ key, factor: dispersion[index] }))
 
   return (
     <svg aria-hidden="true" focusable="false" width="0" height="0" className="pointer-events-none absolute">
@@ -41,9 +52,9 @@ function RefractionFilter({ id, size, map, aberration }) {
       >
         <feImage href={map.url} x="0" y="0" width={width} height={height} preserveAspectRatio="none" result="map" />
         <feGaussianBlur in="SourceGraphic" stdDeviation={CLARITY_BLUR} result="source" />
-        {aberration ? (
+        {channels ? (
           <>
-            {CHANNELS.map(({ key, factor, matrix }) => (
+            {channels.map(({ key, factor }) => (
               <Fragment key={key}>
                 <feDisplacementMap
                   in="source"
@@ -53,7 +64,12 @@ function RefractionFilter({ id, size, map, aberration }) {
                   yChannelSelector="G"
                   result={`displaced-${key}`}
                 />
-                <feColorMatrix in={`displaced-${key}`} type="matrix" values={matrix} result={`channel-${key}`} />
+                <feColorMatrix
+                  in={`displaced-${key}`}
+                  type="matrix"
+                  values={CHANNEL_MATRICES[key]}
+                  result={`channel-${key}`}
+                />
               </Fragment>
             ))}
             <feBlend in="channel-r" in2="channel-g" mode="screen" result="channel-rg" />
@@ -70,26 +86,33 @@ function RefractionFilter({ id, size, map, aberration }) {
 /**
  * Clear, refractive, glossy glass surface.
  *
- * - Refraction (Chromium): the backdrop is bent at the rim by an SVG displacement
- *   map generated for this element's exact size, with slight chromatic aberration.
+ * - Refraction (Chromium): the backdrop is bent across the rim and slightly
+ *   magnified by an SVG displacement map generated for this element's exact
+ *   size, with chromatic aberration (a faint rainbow fringe).
  * - Reflection (all browsers): a specular rim ring, glossy top sheen, inner edge
  *   shading and drop shadow (see `.liquid-glass*` in index.css).
  * - The rim highlight turns toward the mouse; it rests top-left otherwise.
  *
+ * `strength` picks an optical preset; any explicit optical prop overrides it.
+ * Use `aberration={false}` for many or moving elements (1 filter pass instead of 3).
  * Theme is handled by CSS (`.dark`). Avoid putting it on elements that resize
  * every frame: each new size generates a new map.
  *
  * @param {{ as?: 'div' | 'button' | 'a' | 'span', radius?: number | 'pill',
- *   bezel?: number, thickness?: number, ior?: number, aberration?: boolean,
+ *   strength?: 'strong' | 'subtle', profile?: 'circle' | 'squircle', bezel?: number,
+ *   thickness?: number, ior?: number, magnify?: number, aberration?: boolean,
  *   interactive?: boolean }} props
  */
 export default function LiquidGlass({
   as: Component = 'div',
   ref,
   radius = 'pill',
-  bezel = 14,
-  thickness = 12,
-  ior = 1.5,
+  strength = 'strong',
+  profile,
+  bezel,
+  thickness,
+  ior,
+  magnify,
   aberration = true,
   interactive = true,
   className,
@@ -103,13 +126,16 @@ export default function LiquidGlass({
   const [node, setNode] = useState(null)
   const mergedRef = useMemo(() => mergeRefs(ref, setNode), [ref])
 
+  const preset = PRESETS[strength] ?? PRESETS.strong
   const canRefract = supportsRefraction()
   const { filterId, size, map } = useGlassFilter(node, {
     enabled: canRefract,
     radius,
-    bezel,
-    thickness,
-    ior,
+    profile: profile ?? preset.profile,
+    bezel: bezel ?? preset.bezel,
+    thickness: thickness ?? preset.thickness,
+    ior: ior ?? preset.ior,
+    magnify: magnify ?? preset.magnify,
   })
   const isRefracting = Boolean(canRefract && map && size)
 
@@ -137,6 +163,7 @@ export default function LiquidGlass({
   return (
     <Component
       ref={mergedRef}
+      data-glass={isRefracting ? 'refract' : 'fallback'}
       className={cn('liquid-glass', !isRefracting && 'liquid-glass-fallback', className)}
       style={{
         borderRadius: radius === 'pill' ? 9999 : radius,
@@ -150,7 +177,9 @@ export default function LiquidGlass({
       {children}
       <span aria-hidden="true" className="liquid-glass__sheen" />
       <span aria-hidden="true" className="liquid-glass__rim" />
-      {isRefracting && <RefractionFilter id={filterId} size={size} map={map} aberration={aberration} />}
+      {isRefracting && (
+        <RefractionFilter id={filterId} size={size} map={map} dispersion={aberration ? preset.dispersion : null} />
+      )}
     </Component>
   )
 }

@@ -1,45 +1,47 @@
 // Physically-inspired refraction map for the LiquidGlass component.
 //
-// The glass is modelled as a slab whose edge (the "bezel") curves down like a
-// squircle. A ray looking straight through the glass is bent by Snell's law
-// where the surface is sloped; the bend becomes a 2D offset, encoded into the
-// R (x) and G (y) channels of an image that an SVG <feDisplacementMap> reads.
-// The flat centre has no slope, so it stays perfectly clear.
+// The glass is modelled as a slab whose edge (the "bezel") curves down to the
+// rim. A ray looking straight through the glass is bent by Snell's law where
+// the surface is sloped; the bend becomes a 2D offset. On top of that, the
+// whole surface acts as a weak lens (magnification). Offsets are encoded into
+// the R (x) and G (y) channels of an image read by an SVG <feDisplacementMap>.
 
 const PROFILE_SAMPLES = 128
 const NEUTRAL = 128 // channel value meaning "no displacement"
 
-// Keeps the derivative finite exactly at the edge, where the profile is vertical.
+// Keeps derivatives finite exactly at the rim, where both profiles are vertical.
 const EDGE_EPSILON = 1e-3
+
+// Caps relative to the element's shorter side, so small buttons never bend past their own centre.
+const MAX_BEZEL_RATIO = 0.42
+const MAX_THICKNESS_RATIO = 0.35
+
+/**
+ * Surface slope dh/dx for each profile, x ∈ (0, 1] measured inward from the rim.
+ * - squircle: h = (1 − (1 − x)⁴)^¼ — flat quickly, bends only the outer rim.
+ * - circle:   h = √(1 − (1 − x)²)  — rounded cap, bends across the whole bezel.
+ */
+const SLOPES = {
+  squircle: (x) => Math.pow(1 - x, 3) / Math.pow(1 - Math.pow(1 - x, 4), 0.75),
+  circle: (x) => (1 - x) / Math.sqrt(1 - Math.pow(1 - x, 2)),
+}
 
 const mapCache = new Map()
 
-/** Convex squircle height profile: 0 at the outer edge, 1 where the bezel meets the flat top. */
-export function surfaceProfile(x) {
-  return Math.pow(1 - Math.pow(1 - x, 4), 0.25)
-}
-
-/** d/dx of surfaceProfile. */
-function surfaceSlope(x) {
-  const t = Math.max(x, EDGE_EPSILON)
-  const inner = 1 - Math.pow(1 - t, 4)
-  return Math.pow(1 - t, 3) / Math.pow(inner, 0.75)
-}
-
 /**
- * Lateral displacement (px) for each sampled distance from the edge, 0..bezel.
- * Index 0 is the outer edge; the last index is the flat region (≈0).
+ * Lateral displacement (px) for each sampled distance from the rim, 0..bezel.
+ * Index 0 is the rim; the last index is where the bezel meets the flat top (≈0).
  */
-export function refractionProfile({ bezel, thickness, ior }) {
-  const profile = new Float32Array(PROFILE_SAMPLES)
+export function refractionProfile({ bezel, thickness, ior, profile }) {
+  const slopeAt = SLOPES[profile] ?? SLOPES.circle
+  const table = new Float32Array(PROFILE_SAMPLES)
   for (let i = 0; i < PROFILE_SAMPLES; i += 1) {
-    const x = i / (PROFILE_SAMPLES - 1)
-    const slope = (thickness / bezel) * surfaceSlope(x)
-    const normalAngle = Math.atan(slope)
+    const x = Math.max(i / (PROFILE_SAMPLES - 1), EDGE_EPSILON)
+    const normalAngle = Math.atan((thickness / bezel) * slopeAt(x))
     const refractedAngle = Math.asin(Math.sin(normalAngle) / ior)
-    profile[i] = thickness * Math.tan(normalAngle - refractedAngle)
+    table[i] = thickness * Math.tan(normalAngle - refractedAngle)
   }
-  return profile
+  return table
 }
 
 /**
@@ -75,52 +77,70 @@ export function roundedRectSdf(px, py, w, h, r) {
  * Builds (and caches) the displacement map for one glass shape.
  * Sizes are in CSS px, which is what feDisplacementMap expects in user space.
  *
+ * @param {{ width: number, height: number, radius: number | 'pill', bezel: number,
+ *   thickness: number, ior: number, profile: 'circle' | 'squircle', magnify: number }} options
  * @returns {{ url: string, scale: number }} `url` is a PNG data URL; `scale` is
  *   the feDisplacementMap scale that maps the encoded range back to pixels.
  */
-export function createDisplacementMap({ width, height, radius, bezel, thickness, ior }) {
+export function createDisplacementMap({ width, height, radius, bezel, thickness, ior, profile, magnify }) {
+  const minSide = Math.min(width, height)
   const r = Math.min(radius === 'pill' ? Infinity : radius, width / 2, height / 2)
-  const b = Math.max(1, Math.min(bezel, Math.min(width, height) / 2 - 1))
-  const key = [width, height, r, b, thickness, ior].join('x')
+  const b = Math.max(1, Math.min(bezel, minSide * MAX_BEZEL_RATIO, minSide / 2 - 1))
+  const t = Math.max(1, Math.min(thickness, minSide * MAX_THICKNESS_RATIO))
+  const key = [width, height, r, b, t, ior, profile, magnify].join('x')
   const cached = mapCache.get(key)
   if (cached) return cached
 
-  const profile = refractionProfile({ bezel: b, thickness, ior })
-  const maxDisplacement = profile[0] || 1
+  const table = refractionProfile({ bezel: b, thickness: t, ior, profile })
+  // Magnification m: sample at c + (p − c)/(1 + m), i.e. offset −(p − c)·m/(1 + m).
+  const lens = magnify > 0 ? magnify / (1 + magnify) : 0
+  const centerX = width / 2
+  const centerY = height / 2
 
+  // Pass 1: float offsets (px). Every offset points inward, so samples stay
+  // inside the filter region and the rim never shows an empty fringe.
+  const offsets = new Float32Array(width * height * 2)
+  let maxOffset = 0
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const px = x + 0.5
+      const py = y + 0.5
+      const { distance, nx, ny } = roundedRectSdf(px, py, width, height, r)
+      const depth = -distance
+      if (depth < 0) continue
+
+      let dx = -(px - centerX) * lens
+      let dy = -(py - centerY) * lens
+      if (depth < b) {
+        const index = Math.min(PROFILE_SAMPLES - 1, Math.round((depth / b) * (PROFILE_SAMPLES - 1)))
+        dx -= nx * table[index]
+        dy -= ny * table[index]
+      }
+
+      const i = (y * width + x) * 2
+      offsets[i] = dx
+      offsets[i + 1] = dy
+      maxOffset = Math.max(maxOffset, Math.abs(dx), Math.abs(dy))
+    }
+  }
+
+  // Pass 2: encode relative to the true maximum for full 8-bit precision.
+  const range = maxOffset || 1
   const canvas = document.createElement('canvas')
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d')
   const image = context.createImageData(width, height)
   const { data } = image
-
-  for (let y = 0; y < height; y += 1) {
-    for (let x = 0; x < width; x += 1) {
-      const offset = (y * width + x) * 4
-      const { distance, nx, ny } = roundedRectSdf(x + 0.5, y + 0.5, width, height, r)
-      const depth = -distance // px inside the edge
-
-      let dx = 0
-      let dy = 0
-      if (depth >= 0 && depth < b) {
-        const index = Math.min(PROFILE_SAMPLES - 1, Math.round((depth / b) * (PROFILE_SAMPLES - 1)))
-        const magnitude = profile[index] / maxDisplacement
-        // Sample inward: the rim shows background pulled from inside the glass,
-        // which also keeps every sample within the filter region (no empty fringes).
-        dx = -nx * magnitude
-        dy = -ny * magnitude
-      }
-
-      data[offset] = NEUTRAL + Math.round(dx * 127)
-      data[offset + 1] = NEUTRAL + Math.round(dy * 127)
-      data[offset + 2] = NEUTRAL
-      data[offset + 3] = 255
-    }
+  for (let p = 0; p < width * height; p += 1) {
+    data[p * 4] = NEUTRAL + Math.round((offsets[p * 2] / range) * 127)
+    data[p * 4 + 1] = NEUTRAL + Math.round((offsets[p * 2 + 1] / range) * 127)
+    data[p * 4 + 2] = NEUTRAL
+    data[p * 4 + 3] = 255
   }
-
   context.putImageData(image, 0, 0)
-  const result = { url: canvas.toDataURL('image/png'), scale: maxDisplacement * 2 }
+
+  const result = { url: canvas.toDataURL('image/png'), scale: range * 2 }
   mapCache.set(key, result)
   return result
 }

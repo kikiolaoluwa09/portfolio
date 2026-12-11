@@ -115,11 +115,15 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 
 ### Glass
 
-- For glass surfaces use `LiquidGlass` (`components/glass/LiquidGlass.jsx`); for glass buttons and links use `Button variant="glass"` (add `size="icon"` for a round lens). Never build glass from ad-hoc `backdrop-blur` + border stacks.
-- **Clear, not frosted:** refraction comes from an SVG displacement map that bends the backdrop only at the rim (`refraction.js`). Gloss and reflections come from the `.liquid-glass*` CSS layers in `index.css`. Keep blur at 2px or less, including in the fallback.
+- For glass surfaces use `LiquidGlass` (`components/glass/LiquidGlass.jsx`); for glass buttons use `Button variant="glass"` (`size="icon"` gives a round lens). Never build glass from ad-hoc `backdrop-blur` + border stacks.
+- **Glass is reserved for floating chrome**: the navbar, theme toggle, gallery preview controls and loader Continue button. The owner decided content buttons (Hero, Footer, project cards) and the tech-stack pills stay flat (`surface` / `ghost`). Don't add glass to them.
+- **Strength presets:** `strength="strong"` (default) has a circular-cap bezel, lens magnification and a visible rainbow fringe. `strength="subtle"` is a thin rim bend only. Explicit `bezel`, `thickness`, `ior`, `magnify` and `profile` props override the preset. Bezel and thickness are automatically capped by the element's size.
+- **Performance:** use `aberration={false}` (one filter pass instead of three) when there are many glass elements or they move.
+- **Clear, not frosted:** refraction comes from an SVG displacement map (`refraction.js`). Gloss and reflections come from the `.liquid-glass*` CSS layers in `index.css`. Keep blur at 2px or less, including in the fallback.
+- **Refraction needs detail behind it.** Over a flat colour (such as a dark card's opaque surface) the glass bends nothing visible and shows only its gloss. Debug with the `data-glass="refract" | "fallback"` attribute in DevTools.
 - **Chromium only for refraction, by design.** Safari and Firefox get the `.liquid-glass-fallback` look (same rim, sheen and shadow, with no bending). Don't try to force refraction there.
 - **One map per element size.** It regenerates on resize through ResizeObserver. Don't put glass on elements whose size animates every frame; animate `transform` instead.
-- **Don't break the backdrop:** ancestors of a glass element must not have `filter`, `mask` or `opacity < 1` in their resting state. Each of those cuts off what the glass can see and refract.
+- **Don't break the backdrop:** ancestors of a glass element must not have `backdrop-blur`/`backdrop-filter`, `filter`, `mask` or `opacity < 1` in their resting state. Each of those cuts off what the glass can see and refract.
 - Text on glass sets its own colour (e.g. `text-gray-900 dark:text-white`). Over photos, add a light tint such as `bg-black/20` for legibility.
 - The rim light follows the mouse through the `--glass-light` CSS variable. It stays fixed for touch and reduced motion.
 

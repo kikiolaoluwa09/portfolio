@@ -165,7 +165,8 @@
 }
 
 .tech-carousel:hover .tech-carousel-track,
-.tech-carousel:focus-within .tech-carousel-track {
+.tech-carousel:focus-within .tech-carousel-track,
+.tech-carousel[data-paused] .tech-carousel-track {
   animation-play-state: paused;
 }
 

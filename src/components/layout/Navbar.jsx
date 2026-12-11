@@ -15,7 +15,7 @@ export default function Navbar() {
   return (
     <header className="fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-4">
       <nav aria-label="Main navigation" className="mx-auto w-fit max-w-[calc(100vw-1.5rem)]">
-        <LiquidGlass radius="pill" bezel={16} className="w-full px-1.5 py-1.5 sm:px-3">
+        <LiquidGlass radius="pill" className="w-full px-1.5 py-1.5 sm:px-3">
           <div className="relative z-10 flex min-w-0 items-center gap-0.5 sm:gap-2">
             <ul className="flex min-w-0 flex-1 items-center justify-center gap-0.5 sm:gap-1">
               {navItems.map(({ id, label }) => {

@@ -1,3 +1,5 @@
+import { useInView } from 'framer-motion'
+import { useRef } from 'react'
 import { tech } from '../data/tech'
 import TechIcon from './ui/TechIcon'
 
@@ -15,12 +17,18 @@ const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-white to-
 /**
  * Infinite marquee of technologies. The list is rendered twice so the CSS
  * animation can loop seamlessly; the duplicate is hidden from assistive tech.
+ * The animation pauses while offscreen.
  */
 export default function TechStackCarousel({ ids }) {
+  const ref = useRef(null)
+  const isInView = useInView(ref, { margin: '100px 0px' })
+
   return (
     <div
+      ref={ref}
       aria-label="Technology stack"
       aria-roledescription="carousel"
+      data-paused={isInView ? undefined : ''}
       className="tech-carousel relative w-full overflow-hidden py-3"
       role="region"
       tabIndex={0}

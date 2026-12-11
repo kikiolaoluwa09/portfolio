@@ -9,7 +9,7 @@ import { createDisplacementMap } from './refraction'
  * @returns {{ filterId: string, size: { width: number, height: number } | null,
  *   map: { url: string, scale: number } | null }}
  */
-export function useGlassFilter(node, { enabled, radius, bezel, thickness, ior }) {
+export function useGlassFilter(node, { enabled, radius, bezel, thickness, ior, profile, magnify }) {
   const reactId = useId()
   const filterId = `glass-${reactId.replace(/[^a-zA-Z0-9_-]/g, '')}`
   const [size, setSize] = useState(null)
@@ -41,8 +41,8 @@ export function useGlassFilter(node, { enabled, radius, bezel, thickness, ior })
 
   const map = useMemo(() => {
     if (!enabled || !size || size.width < 2 || size.height < 2) return null
-    return createDisplacementMap({ ...size, radius, bezel, thickness, ior })
-  }, [enabled, size, radius, bezel, thickness, ior])
+    return createDisplacementMap({ ...size, radius, bezel, thickness, ior, profile, magnify })
+  }, [enabled, size, radius, bezel, thickness, ior, profile, magnify])
 
   return { filterId, size, map }
 }
