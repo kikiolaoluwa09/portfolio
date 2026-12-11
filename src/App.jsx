@@ -1,6 +1,10 @@
+import { AnimatePresence } from 'framer-motion'
 import Footer from './components/layout/Footer'
 import Navbar from './components/layout/Navbar'
+import LoadingScreen from './components/loader/LoadingScreen'
 import ShootingStars from './components/ui/ShootingStars'
+import { useIntro } from './intro/useIntro'
+import { cn } from './lib/cn'
 import Experience from './sections/Experience'
 import Gallery from './sections/Gallery'
 import Hero from './sections/Hero'
@@ -8,10 +12,21 @@ import Projects from './sections/Projects'
 import Services from './sections/Services'
 
 export default function App() {
+  const { hasEntered } = useIntro()
+
   return (
     <div className="relative w-full overflow-x-clip">
       <ShootingStars />
-      <div className="relative z-10">
+
+      {/* The site renders immediately (so its images/fonts load and paint) but stays
+          invisible and non-interactive until the visitor continues past the loader. */}
+      <div
+        inert={!hasEntered}
+        className={cn(
+          'relative z-10 transition-opacity duration-700 ease-out motion-reduce:transition-none',
+          hasEntered ? 'opacity-100 delay-300' : 'opacity-0',
+        )}
+      >
         <Navbar />
         <main>
           <Hero />
@@ -22,6 +37,8 @@ export default function App() {
         </main>
         <Footer />
       </div>
+
+      <AnimatePresence>{!hasEntered && <LoadingScreen key="loading-screen" />}</AnimatePresence>
     </div>
   )
 }

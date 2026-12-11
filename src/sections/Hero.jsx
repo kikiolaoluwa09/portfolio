@@ -3,9 +3,12 @@ import { ExternalLink } from 'lucide-react'
 import { SiGmail, SiLinkedin } from 'react-icons/si'
 import Button from '../components/ui/Button'
 import { site } from '../config/site'
+import { useIntro } from '../intro/useIntro'
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion()
+  // Hold the entrance until the loader is dismissed, otherwise it plays unseen behind it.
+  const { hasEntered } = useIntro()
 
   return (
     <section
@@ -19,8 +22,8 @@ export default function Hero() {
 
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' }}
+        animate={hasEntered ? { opacity: 1, y: 0 } : undefined}
+        transition={{ duration: 0.5, delay: 0.3, ease: 'easeOut' }}
         className="relative z-10 mx-auto w-full max-w-3xl space-y-5 pt-16 text-center sm:space-y-6 sm:pt-20"
       >
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl xl:text-6xl">

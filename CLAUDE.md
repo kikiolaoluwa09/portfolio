@@ -44,10 +44,13 @@ src/
     layout/             # Navbar, Footer
     ui/                 # reusable primitives (Button, Section, Reveal, TechIcon, ShootingStars, illustrations)
     gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
+    loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
     TechStackCarousel.jsx
-  hooks/                # custom hooks (useActiveSection)
+  hooks/                # custom hooks (useActiveSection, useAssetPreloader)
+  intro/                # IntroContext, IntroProvider, useIntro: "has the visitor passed the loader"
   theme/                # ThemeContext, ThemeProvider, useTheme
   lib/cn.js             # className joiner
+  lib/preload.js        # byte-tracked image preloading, font/page/paint readiness
 ```
 
 ### Where things go
@@ -94,6 +97,20 @@ src/
 - Use springs for interactive motion (hover, drag, pose changes) and short eased tweens for fades. Exits should be faster than entrances.
 - Gate hover-only effects to `pointerType === 'mouse'` so touch taps don't trigger a hover state followed by a click.
 - Pull magic numbers (spring configs, offsets, durations) into named constants at the top of the file.
+
+### Intro loader
+
+Before the site is shown, a full-screen loader tracks real loading progress and then waits for the visitor to click **Continue**. It uses a rocket over the starfield in dark mode and a paper plane on a dashed line in light mode.
+
+- **Two stages.** `#boot-loader` in `index.html` (plain HTML/CSS) shows while the JS bundle downloads. `IntroProvider` removes it once React's `LoadingScreen` takes over. Both keep the track at the exact viewport centre, `w-[min(28rem,80vw)]`; change them together.
+- **Once per tab session.** Continue sets `sessionStorage.introSeen = '1'`. The inline script in `index.html` then adds `intro-seen` to `<html>` before paint, which hides the boot loader and makes `IntroProvider` start with `hasEntered = true`.
+- **The site renders behind the loader**, invisible and `inert`, so its images and fonts load and paint. Don't conditionally mount the site on `hasEntered`.
+- **What progress means** (`useAssetPreloader`): every `<img>` inside `#root` is downloaded with byte-level progress, then decoded. Fonts, the window `load` event and a final paint come after that. Progress never decreases and holds at 99% until everything has settled. A failed resource counts as settled.
+- **New images are tracked automatically** as long as they render as an `<img>` inside `#root` on first render. Images added later (on click, from CSS backgrounds or external URLs) are not tracked. If one must be waited on, render it in the initial tree.
+- **Fonts:** if you add or rename a web font, update `FONT_FACES` in `lib/preload.js`.
+- **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. After 15 s, Continue appears anyway with a "still loading" note. These are constants at the top of `useAssetPreloader.js`.
+- **Entrance animations that play on mount** (like Hero's) must wait for `hasEntered` from `useIntro()`, or they play unseen behind the loader.
+- **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the vehicle (rocket turns nose-up and launches, plane swoops away). Then the screen fades and the site fades in.
 
 ### Accessibility
 

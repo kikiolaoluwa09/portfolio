@@ -9,8 +9,10 @@
     />
     <title>Adeniran Kikiolaoluwa Victor</title>
 
-    <!-- Apply the saved theme before first paint to avoid a light/dark flash.
-         Keep the storage key in sync with src/theme/ThemeProvider.jsx. -->
+    <!-- Runs before first paint:
+         1. Apply the saved theme (key shared with src/theme/ThemeProvider.jsx).
+         2. Skip the intro loader if it was already passed this session
+            (key shared with src/intro/IntroProvider.jsx). -->
     <script>
       try {
         var saved = localStorage.getItem('darkMode')
@@ -20,7 +22,69 @@
       } catch (_) {
         /* storage unavailable: fall back to the dark default */
       }
+      try {
+        if (sessionStorage.getItem('introSeen') === '1') {
+          document.documentElement.classList.add('intro-seen')
+        }
+      } catch (_) {
+        /* storage unavailable: show the intro */
+      }
     </script>
+
+    <!-- Boot loader: visible while the JS bundle downloads, removed by IntroProvider
+         once React's LoadingScreen takes over. The track sits at the viewport centre,
+         exactly where LoadingScreen draws its own. -->
+    <style>
+      #boot-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #1f2937;
+        background: #fff radial-gradient(circle, #d1d5db 1px, transparent 1px) 0 0 / 20px 20px;
+      }
+      .dark #boot-loader {
+        color: #fff;
+        background: #111113;
+      }
+      .intro-seen #boot-loader {
+        display: none;
+      }
+      #boot-loader .boot-track {
+        position: relative;
+        width: min(28rem, 80vw);
+        height: 4px;
+        overflow: hidden;
+        border-radius: 9999px;
+        background: rgb(17 24 39 / 0.1);
+      }
+      .dark #boot-loader .boot-track {
+        background: rgb(255 255 255 / 0.1);
+      }
+      #boot-loader .boot-track::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        width: 30%;
+        border-radius: inherit;
+        background: currentColor;
+        opacity: 0.5;
+        animation: boot-slide 1.2s ease-in-out infinite;
+      }
+      @keyframes boot-slide {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(340%); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #boot-loader .boot-track::after {
+          width: 100%;
+          opacity: 0.2;
+          animation: none;
+        }
+      }
+    </style>
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -30,6 +94,7 @@
     />
   </head>
   <body>
+    <div id="boot-loader" aria-hidden="true"><div class="boot-track"></div></div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
