@@ -15,13 +15,13 @@ const METEOR_TINTS = [
 ]
 
 const CONFIG = {
-  starDensity: 1 / 9500,
-  minStars: 55,
-  maxStars: 190,
-  maxMeteors: 7,
-  initialMeteors: 3,
-  spawnMinMs: 260,
-  spawnMaxMs: 820,
+  starDensity: 1 / 12000,
+  minStars: 45,
+  maxStars: 120,
+  maxMeteors: 5,
+  initialMeteors: 2,
+  spawnMinMs: 360,
+  spawnMaxMs: 950,
 }
 
 const rand = (min, max) => min + Math.random() * (max - min)
@@ -133,16 +133,15 @@ function drawMeteor(ctx, meteor) {
   ctx.closePath()
   ctx.fill()
 
-  // Soft radial glow around the meteor head
-  const glowRadius = meteor.radius * 4.5
-  const glow = ctx.createRadialGradient(meteor.x, meteor.y, 0, meteor.x, meteor.y, glowRadius)
-  glow.addColorStop(0, `rgba(${meteor.tint.head}, ${(alpha * 0.85).toFixed(3)})`)
-  glow.addColorStop(0.35, `rgba(${meteor.tint.tail}, ${(alpha * 0.3).toFixed(3)})`)
-  glow.addColorStop(1, `rgba(${meteor.tint.tail}, 0)`)
-
-  ctx.fillStyle = glow
+  // Lightweight head glow (avoids per-frame radial gradient allocation)
+  ctx.fillStyle = `rgba(${meteor.tint.tail}, ${(alpha * 0.25).toFixed(3)})`
   ctx.beginPath()
-  ctx.arc(meteor.x, meteor.y, glowRadius, 0, Math.PI * 2)
+  ctx.arc(meteor.x, meteor.y, meteor.radius * 3.2, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.fillStyle = `rgba(${meteor.tint.head}, ${(alpha * 0.9).toFixed(3)})`
+  ctx.beginPath()
+  ctx.arc(meteor.x, meteor.y, meteor.radius * 1.15, 0, Math.PI * 2)
   ctx.fill()
 }
 
@@ -174,7 +173,7 @@ export default function ShootingStars() {
     const resize = () => {
       width = window.innerWidth
       height = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       canvas.style.width = `${width}px`

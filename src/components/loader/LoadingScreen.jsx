@@ -9,6 +9,7 @@ import Button from '../ui/Button'
 import { Destination, PaperPlane } from './PaperPlane'
 import ProgressTrack from './ProgressTrack'
 import { Planet, Rocket } from './Rocket'
+import { useFlightPath } from './useFlightPath'
 
 // Status line by progress threshold; the last entry shows only once complete.
 const STATUS_LINES = {
@@ -33,18 +34,20 @@ function statusText(lines, progress, isComplete) {
 
 /**
  * Full-screen intro over the site's own background. Tracks real loading
- * progress and offers Continue once everything is ready (or after a timeout).
+ * progress and offers Continue once everything is ready.
  * Render it inside AnimatePresence so its exit choreography can play.
  */
 export default function LoadingScreen() {
   const { isDark } = useTheme()
   const { enter } = useIntro()
   const shouldReduceMotion = useReducedMotion()
-  const { progress, isComplete, isTimedOut } = useAssetPreloader()
+  const { progress, isComplete } = useAssetPreloader()
   const continueRef = useRef(null)
 
   const tone = isDark ? 'space' : 'paper'
-  const canContinue = isComplete || isTimedOut
+  const canContinue = isComplete
+  // A short glide while loading; once complete it settles, ready to launch.
+  const flight = useFlightPath({ enabled: !shouldReduceMotion, active: !isComplete })
   const smoothProgress = useSpring(0, PROGRESS_SPRING)
   const percentLabel = useTransform(smoothProgress, (value) => `${Math.round(value * 100)}%`)
 
@@ -67,7 +70,8 @@ export default function LoadingScreen() {
     >
       {/* The track is centred exactly like the boot loader in index.html; everything else hangs off it. */}
       <div className="relative w-[min(28rem,80vw)]">
-        <p className="absolute inset-x-0 bottom-full mb-16 text-center font-heading text-3xl font-bold text-gray-900 sm:text-4xl dark:text-white">
+        {/* Extra space above/below the bar leaves room for the gentle glides. */}
+        <p className="absolute inset-x-0 bottom-full mb-24 text-center font-heading text-3xl font-bold text-gray-900 sm:text-4xl dark:text-white">
           {site.brand}
         </p>
 
@@ -77,9 +81,10 @@ export default function LoadingScreen() {
           tone={tone}
           vehicle={isDark ? <Rocket /> : <PaperPlane />}
           destination={isDark ? <Planet /> : <Destination />}
+          flight={flight}
         />
 
-        <div className="absolute inset-x-0 top-full mt-6 flex flex-col items-center gap-6">
+        <div className="absolute inset-x-0 top-full mt-14 flex flex-col items-center gap-6">
           <div className="flex w-full items-baseline justify-between gap-4 text-gray-600 dark:text-gray-300">
             <p aria-live="polite" className="font-hand text-base sm:text-lg">
               {statusText(STATUS_LINES[tone], progress, isComplete)}
@@ -110,11 +115,6 @@ export default function LoadingScreen() {
                     className="transition-transform duration-150 group-hover:translate-x-0.5"
                   />
                 </Button>
-                {!isComplete && (
-                  <p className="max-w-xs text-xs text-gray-500 dark:text-gray-400">
-                    Some photos are still loading. They’ll finish in the background.
-                  </p>
-                )}
               </motion.div>
             )}
           </AnimatePresence>

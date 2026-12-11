@@ -16,7 +16,7 @@ function ProjectCard({ project, index }) {
       amount={0.15}
       delay={(index % 3) * 0.06}
       className={cn(
-        'card card-interactive group relative flex h-full flex-col overflow-hidden p-3 backdrop-blur-sm sm:p-5 lg:p-6',
+        'card card-interactive group relative flex h-full flex-col overflow-hidden p-3 sm:p-5 lg:p-6',
         // Offset alternate cards in the 2-column mobile grid so one column sits slightly above the other.
         index % 2 === 1 && 'mt-6 md:mt-0',
       )}

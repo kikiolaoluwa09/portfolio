@@ -21,7 +21,7 @@ function RoleCard({ role, index, isLatest }) {
         />
       </span>
 
-      <Reveal as="article" amount={0.15} delay={index * 0.05} className="card card-interactive p-4 backdrop-blur-sm sm:p-6">
+      <Reveal as="article" amount={0.15} delay={index * 0.05} className="card card-interactive p-4 sm:p-6">
         <div className="mb-4 flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 className="text-lg font-semibold sm:text-xl">{title}</h3>

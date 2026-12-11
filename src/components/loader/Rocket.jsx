@@ -49,7 +49,7 @@ export function Rocket() {
         <svg
           viewBox="0 0 64 32"
           aria-hidden="true"
-          className="relative h-8 w-16 drop-shadow-[0_0_10px_rgba(251,191,36,0.35)]"
+          className="relative h-8 w-16"
         >
           <path d="M18 10 L12 3 H21 L29 10 Z" className="fill-rose-500" />
           <path d="M18 22 L12 29 H21 L29 22 Z" className="fill-rose-500" />

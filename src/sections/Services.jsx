@@ -15,7 +15,7 @@ function ServiceCard({ service, index }) {
       as="article"
       delay={index * 0.08}
       className={cn(
-        'card card-interactive group relative flex h-full flex-col overflow-hidden p-3 backdrop-blur-sm sm:p-6 lg:p-7',
+        'card card-interactive group relative flex h-full flex-col overflow-hidden p-3 sm:p-6 lg:p-7',
         index % 2 === 1 && 'mt-6 md:mt-0',
       )}
     >

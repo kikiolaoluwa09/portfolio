@@ -47,7 +47,7 @@ export function PaperPlane() {
           strokeWidth="1.5"
           strokeLinejoin="round"
           strokeLinecap="round"
-          className="relative h-8 w-12 drop-shadow-[0_4px_6px_rgba(17,24,39,0.12)]"
+          className="relative h-8 w-12"
         >
           <path d="M2 15 L46 5 L17 21 Z" className="fill-white stroke-gray-800" />
           <path d="M17 21 L46 5 L25 29 Z" className="fill-gray-100 stroke-gray-800" />

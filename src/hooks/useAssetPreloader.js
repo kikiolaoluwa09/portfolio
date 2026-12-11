@@ -14,9 +14,6 @@ const WEIGHTS = { images: 0.9, fonts: 0.05, page: 0.05 }
 // Keeps the loader from flashing past on cached visits.
 const MIN_DURATION_MS = 1200
 
-// After this, visitors may continue even if downloads are still running.
-const TIMEOUT_MS = 15_000
-
 // Held below 100% until every task has settled and the page has painted.
 const MAX_PARTIAL_PROGRESS = 0.99
 
@@ -26,11 +23,11 @@ const MAX_PARTIAL_PROGRESS = 0.99
  * paint. Call it from a component rendered in the same tree as the page, so the
  * page's images are already in the DOM when the effect runs.
  *
- * @returns {{ progress: number, isComplete: boolean, isTimedOut: boolean }}
+ * @returns {{ progress: number, isComplete: boolean }}
  *   `progress` is 0..1 and never decreases.
  */
 export function useAssetPreloader() {
-  const [state, setState] = useState({ progress: 0, isComplete: false, isTimedOut: false })
+  const [state, setState] = useState({ progress: 0, isComplete: false })
 
   useEffect(() => {
     let cancelled = false
@@ -71,14 +68,9 @@ export function useAssetPreloader() {
         schedule()
       })
 
-    const timeout = setTimeout(() => {
-      if (!cancelled) setState((previous) => ({ ...previous, isTimedOut: true }))
-    }, TIMEOUT_MS)
-
     return () => {
       cancelled = true
       cancelAnimationFrame(frame)
-      clearTimeout(timeout)
       // Downloads keep running so they still warm the cache; we just stop listening.
       images.stop()
     }

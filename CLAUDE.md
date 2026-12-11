@@ -112,6 +112,7 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **Fonts:** if you add or rename a web font, update `FONT_FACES` in `lib/preload.js`.
 - **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. After 15 s, Continue appears anyway with a "still loading" note. These are constants at the top of `useAssetPreloader.js`.
 - **Entrance animations that play on mount** (like Hero's) must wait for `hasEntered` from `useIntro()`, or they play unseen behind the loader.
+- **Flight:** while loading, the vehicle improvises around the bar's leading edge. `useFlightPath` alternates short cruises with a random manoeuvre from `flightPaths.js` (loop, corkscrew, figure-eight, dive, hops), never the same one twice in a row. A depth value `z < 0` sends it behind the bar (the bar is `z-2`, the vehicle's carrier is `z-1` or `z-3`). Every path must start and end at `(0, 0)` with `z = 1`. Keep amplitudes within the space reserved above (`mb-24`) and below (`mt-14`) the bar. Once loading completes the vehicle settles into a cruise; reduced motion disables flight.
 - **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the vehicle (rocket turns nose-up and launches, plane swoops away). Then the screen fades and the site fades in.
 
 ### Glass
