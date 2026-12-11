@@ -1,4 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
+import CustomCursor from './components/cursor/CustomCursor'
 import Footer from './components/layout/Footer'
 import Navbar from './components/layout/Navbar'
 import LoadingScreen from './components/loader/LoadingScreen'
@@ -39,6 +40,9 @@ export default function App() {
       </div>
 
       <AnimatePresence>{!hasEntered && <LoadingScreen key="loading-screen" />}</AnimatePresence>
+
+      {/* Above everything, including the loader and the gallery preview. */}
+      <CustomCursor />
     </div>
   )
 }

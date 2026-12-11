@@ -46,8 +46,9 @@ src/
     gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
     loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
     glass/              # LiquidGlass: refraction map math, filter hook, browser support check
+    cursor/             # CustomCursor: astronaut (dark) / paper plane (light) art + canvas trail engine
     TechStackCarousel.jsx
-  hooks/                # custom hooks (useActiveSection, useAssetPreloader)
+  hooks/                # custom hooks (useActiveSection, useAssetPreloader, useFinePointer)
   intro/                # IntroContext, IntroProvider, useIntro: "has the visitor passed the loader"
   theme/                # ThemeContext, ThemeProvider, useTheme
   lib/cn.js             # className joiner
@@ -126,6 +127,16 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **Don't break the backdrop:** ancestors of a glass element must not have `backdrop-blur`/`backdrop-filter`, `filter`, `mask` or `opacity < 1` in their resting state. Each of those cuts off what the glass can see and refract.
 - Text on glass sets its own colour (e.g. `text-gray-900 dark:text-white`). Over photos, add a light tint such as `bg-black/20` for legibility.
 - The rim light follows the mouse through the `--glass-light` CSS variable. It stays fixed for touch and reduced motion.
+
+### Custom cursor
+
+- On mouse/trackpad devices (`useFinePointer`), `CustomCursor` replaces the system cursor. Dark mode shows a mini astronaut whose jetpack puffs air wisps; light mode shows a paper plane trailing a fading dashed pencil line. Touch devices get nothing extra.
+- The system cursor is hidden through `html.custom-cursor * { cursor: none !important }`. `cursor-pointer` classes stay in the code anyway, since they're the fallback whenever the custom cursor isn't active.
+- **Click precision comes first:** the art's `hotspot` (in `CursorArt.jsx`) sits exactly on the pointer with no lag. Only tilt, scale, idle bob and the trail add motion. If you redraw the art, update its `hotspot` and `emitter` coordinates.
+- **The trail is a plain-JS canvas engine** (`cursor/trail.js`) that runs only while there's something to draw. Don't move it into React state.
+- Hovering anything matching `INTERACTIVE` (links, enabled buttons, `[role="button"]` and so on) grows the cursor and shows a glow; pressing squishes it.
+- Reduced motion keeps the custom art but drops the trail, tilt and bob.
+- It's rendered last in `App.jsx` at `z-999` (trail) and `z-1000` (cursor), so it sits above the loader (`z-150`) and the gallery preview (`z-100`). Keep new overlays below `z-999`.
 
 ### Accessibility
 

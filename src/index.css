@@ -145,6 +145,15 @@
   }
 }
 
+/* Custom cursor (components/cursor/CustomCursor.jsx) replaces the system one on
+   mouse/trackpad devices. !important beats utilities like cursor-pointer. */
+@media (hover: hover) and (pointer: fine) {
+  html.custom-cursor,
+  html.custom-cursor * {
+    cursor: none !important;
+  }
+}
+
 /* Lets the rim's light angle be animated/inherited as a real angle. */
 @property --glass-light {
   syntax: '<angle>';
