@@ -97,7 +97,12 @@ export default function LoadingScreen() {
                 transition={{ duration: 0.35, ease: 'easeOut' }}
                 className="flex flex-col items-center gap-3 text-center"
               >
-                <Button ref={continueRef} onClick={enter} className="group cursor-pointer px-6 font-semibold">
+                <Button
+                  ref={continueRef}
+                  variant="glass"
+                  onClick={enter}
+                  className="group px-7 font-semibold text-gray-900 dark:text-white"
+                >
                   Continue
                   <ArrowRight
                     aria-hidden="true"

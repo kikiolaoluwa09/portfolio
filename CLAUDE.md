@@ -8,7 +8,7 @@ Personal portfolio of Kikiolaoluwa Adeniran ("Kuks"): a single-page React site w
 - Tailwind CSS v4 via `@tailwindcss/postcss`. **There is no `tailwind.config.js`**: theme tokens live in `src/index.css` (`@theme`)
 - framer-motion for animation
 - Icons: `lucide-react` (UI icons), `react-icons` (brand logos: `si`, `fa`, `tb`)
-- `@onlymoein/liquidglass` for the navbar glass effect
+- Glass effects use our own `LiquidGlass` (`src/components/glass/`). `@onlymoein/liquidglass` is still installed but unused; don't import it.
 
 ## Commands
 
@@ -45,6 +45,7 @@ src/
     ui/                 # reusable primitives (Button, Section, Reveal, TechIcon, ShootingStars, illustrations)
     gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
     loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
+    glass/              # LiquidGlass: refraction map math, filter hook, browser support check
     TechStackCarousel.jsx
   hooks/                # custom hooks (useActiveSection, useAssetPreloader)
   intro/                # IntroContext, IntroProvider, useIntro: "has the visitor passed the loader"
@@ -111,6 +112,16 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. After 15 s, Continue appears anyway with a "still loading" note. These are constants at the top of `useAssetPreloader.js`.
 - **Entrance animations that play on mount** (like Hero's) must wait for `hasEntered` from `useIntro()`, or they play unseen behind the loader.
 - **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the vehicle (rocket turns nose-up and launches, plane swoops away). Then the screen fades and the site fades in.
+
+### Glass
+
+- For glass surfaces use `LiquidGlass` (`components/glass/LiquidGlass.jsx`); for glass buttons and links use `Button variant="glass"` (add `size="icon"` for a round lens). Never build glass from ad-hoc `backdrop-blur` + border stacks.
+- **Clear, not frosted:** refraction comes from an SVG displacement map that bends the backdrop only at the rim (`refraction.js`). Gloss and reflections come from the `.liquid-glass*` CSS layers in `index.css`. Keep blur at 2px or less, including in the fallback.
+- **Chromium only for refraction, by design.** Safari and Firefox get the `.liquid-glass-fallback` look (same rim, sheen and shadow, with no bending). Don't try to force refraction there.
+- **One map per element size.** It regenerates on resize through ResizeObserver. Don't put glass on elements whose size animates every frame; animate `transform` instead.
+- **Don't break the backdrop:** ancestors of a glass element must not have `filter`, `mask` or `opacity < 1` in their resting state. Each of those cuts off what the glass can see and refract.
+- Text on glass sets its own colour (e.g. `text-gray-900 dark:text-white`). Over photos, add a light tint such as `bg-black/20` for legibility.
+- The rim light follows the mouse through the `--glass-light` CSS variable. It stays fixed for touch and reduced motion.
 
 ### Accessibility
 

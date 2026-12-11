@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { cn } from '../../lib/cn'
+import Button from '../ui/Button'
 import PhoneFrame from './PhoneFrame'
 
 const SWIPE_OFFSET_PX = 60
@@ -19,8 +20,8 @@ const slideVariants = {
   exit: (direction) => ({ opacity: 0, x: direction * -48 }),
 }
 
-const controlClass =
-  'inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/15 backdrop-blur transition-[background-color,transform] duration-150 hover:bg-white/20 active:scale-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400'
+// Glass lenses over the photo; the faint dark tint keeps white icons legible on bright images.
+const controlClass = 'h-10 w-10 bg-black/20 text-white'
 
 /** Keeps Tab / Shift+Tab cycling inside `container`. */
 function trapFocus(event, container) {
@@ -131,27 +132,40 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
           </AnimatePresence>
         </PhoneFrame>
 
-        <button
+        <Button
           ref={closeButtonRef}
-          type="button"
+          variant="glass"
+          size="icon"
           onClick={onClose}
           aria-label="Close preview"
-          className={`${controlClass} absolute -top-3 -right-3`}
+          className={cn(controlClass, 'absolute -top-3 -right-3')}
         >
           <X aria-hidden="true" size={18} />
-        </button>
+        </Button>
 
         {canBrowse && (
           <div className="flex items-center gap-4">
-            <button type="button" onClick={() => onNavigate(-1)} aria-label="Previous photo" className={controlClass}>
+            <Button
+              variant="glass"
+              size="icon"
+              onClick={() => onNavigate(-1)}
+              aria-label="Previous photo"
+              className={controlClass}
+            >
               <ChevronLeft aria-hidden="true" size={18} />
-            </button>
+            </Button>
             <p aria-live="polite" className="min-w-14 text-center text-sm tabular-nums text-white/80">
               {index + 1} / {images.length}
             </p>
-            <button type="button" onClick={() => onNavigate(1)} aria-label="Next photo" className={controlClass}>
+            <Button
+              variant="glass"
+              size="icon"
+              onClick={() => onNavigate(1)}
+              aria-label="Next photo"
+              className={controlClass}
+            >
               <ChevronRight aria-hidden="true" size={18} />
-            </button>
+            </Button>
           </div>
         )}
       </motion.div>
