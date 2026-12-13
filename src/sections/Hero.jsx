@@ -121,7 +121,7 @@ export default function Hero() {
               className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               aria-describedby="x-preview"
             >
-              X
+              Twitter
             </Button>
           </HoverPreview>
         </div>

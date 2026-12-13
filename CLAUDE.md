@@ -130,7 +130,7 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 
 ### Glass
 
-- Use `LiquidGlass` (`components/glass/LiquidGlass.jsx`) for standalone glass surfaces, not buttons or tech-stack chips. `Button` variants (`surface`, `ghost`, `icon`) stay flat; do not wrap them in LiquidGlass or add a glass variant. Tech-stack chips stay flat and static.
+- Use `LiquidGlass` (`components/glass/LiquidGlass.jsx`) for glass surfaces, not buttons or tech-stack chips. `Button` variants (`surface`, `ghost`, `icon`) stay flat; do not wrap them in LiquidGlass or add a glass variant. Tech-stack chips stay flat and static.
 - Reserve glass for standalone chrome where it improves hierarchy. Keep buttons readable and visually distinct, and keep photo-first gallery cards photographic rather than adding glass overlays that obscure images or multiply refraction work.
 - **Strength presets:** `strength="strong"` (default) has a circular-cap bezel, lens magnification and a visible rainbow fringe. `strength="subtle"` is a thin rim bend only. Explicit `bezel`, `thickness`, `ior`, `magnify` and `profile` props override the preset. Bezel and thickness are automatically capped by the element's size.
 - **Performance:** use `aberration={false}` (one filter pass instead of three) when there are many glass elements or they move.
