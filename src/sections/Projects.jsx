@@ -23,7 +23,7 @@ function ProjectCard({ project, index }) {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-linear-to-br from-gray-200/20 via-transparent to-gray-300/10 opacity-0 transition-opacity duration-150 group-hover:opacity-100 dark:from-gray-800/20 dark:to-gray-700/10"
+        className="pointer-events-none absolute inset-0 bg-linear-to-br from-gray-200/20 via-transparent to-gray-300/10 opacity-0 transition-opacity duration-150 group-hover:opacity-100 dark:from-gray-800/20 dark:to-gray-700/10 motion-reduce:transition-none"
       />
 
       <div className="relative z-10 flex h-full flex-col">

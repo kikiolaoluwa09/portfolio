@@ -15,7 +15,7 @@ const launchVariants = {
 
 const fadeVariants = {
   visible: { opacity: 1 },
-  exit: { opacity: 0, transition: { duration: 0.2 } },
+  exit: { opacity: 0, transition: { duration: 0 } },
 }
 
 /** Rocket pointing right, with a flickering flame and exhaust sparks. Dark-mode loader vehicle. */

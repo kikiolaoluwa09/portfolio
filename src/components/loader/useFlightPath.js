@@ -1,4 +1,4 @@
-import { useAnimationFrame, useMotionValue, useSpring, useTransform } from 'framer-motion'
+import { useMotionValue, useSpring, useTransform } from 'framer-motion'
 import { useEffect, useRef } from 'react'
 import { CRUISE_POSE, evaluateFlightPath, FLIGHT_PATHS } from './flightPaths'
 
@@ -11,11 +11,12 @@ function selectFlightPathForLoad() {
   let index = 0
   try {
     const stored = Number.parseInt(localStorage.getItem(STORAGE_KEY) ?? '', 10)
-    if (!Number.isNaN(stored)) {
+    if (Number.isInteger(stored) && stored >= 0 && stored < FLIGHT_PATHS.length) {
       index = (stored + 1) % FLIGHT_PATHS.length
     }
     localStorage.setItem(STORAGE_KEY, String(index))
-  } catch {
+  } catch (error) {
+    if (import.meta.env.DEV) console.warn('[flight-path] Could not persist the flight path choice', error)
     index = Math.floor(Math.random() * FLIGHT_PATHS.length)
   }
   return FLIGHT_PATHS[index]
@@ -24,7 +25,7 @@ function selectFlightPathForLoad() {
 /**
  * Drives the loader vehicle for a single page load:
  * brief initial cruise → one chosen glide (once) → settled cruise.
- * Once settled, frame updates stop mutating motion values to avoid idle CPU/GPU work.
+ * Once settled, animation-frame scheduling stops to avoid idle CPU/GPU work.
  */
 export function useFlightPath({ enabled, active }) {
   const x = useMotionValue(0)
@@ -48,48 +49,53 @@ export function useFlightPath({ enabled, active }) {
     activeRef.current = active
   }, [active])
 
-  useAnimationFrame((time) => {
-    if (!enabled) return
-    const state = flight.current
-    if (state.phase === 'settled') return
+  useEffect(() => {
+    if (!enabled) return undefined
 
-    const now = time / 1000
+    let frame = 0
+    const update = (time) => {
+      const state = flight.current
+      if (state.phase === 'settled') return
 
-    if (state.phase === 'init') {
-      state.flightPath = selectFlightPathForLoad()
-      state.phase = 'cruise'
-      state.start = now
-      return
-    }
+      const now = time / 1000
 
-    if (state.phase === 'cruise') {
-      if (now - state.start >= INITIAL_CRUISE_SECONDS) {
-        if (!activeRef.current) {
+      if (state.phase === 'init') {
+        state.flightPath = selectFlightPathForLoad()
+        state.phase = 'cruise'
+        state.start = now
+      } else if (state.phase === 'cruise') {
+        if (now - state.start >= INITIAL_CRUISE_SECONDS) {
+          if (!activeRef.current) {
+            state.phase = 'settled'
+            return
+          }
+          state.phase = 'glide'
+          state.start = now
+        }
+      } else {
+        const t = (now - state.start) / state.flightPath.duration
+        if (t >= 1) {
+          x.set(CRUISE_POSE.x)
+          y.set(CRUISE_POSE.y)
+          z.set(CRUISE_POSE.z)
+          heading.set(CRUISE_POSE.heading)
           state.phase = 'settled'
           return
         }
-        state.phase = 'glide'
-        state.start = now
+
+        const pose = evaluateFlightPath(state.flightPath, t)
+        x.set(pose.x)
+        y.set(pose.y)
+        z.set(pose.z)
+        heading.set(pose.heading)
       }
-      return
+
+      frame = requestAnimationFrame(update)
     }
 
-    const t = (now - state.start) / state.flightPath.duration
-    if (t >= 1) {
-      x.set(CRUISE_POSE.x)
-      y.set(CRUISE_POSE.y)
-      z.set(CRUISE_POSE.z)
-      heading.set(CRUISE_POSE.heading)
-      state.phase = 'settled'
-      return
-    }
-
-    const pose = evaluateFlightPath(state.flightPath, t)
-    x.set(pose.x)
-    y.set(pose.y)
-    z.set(pose.z)
-    heading.set(pose.heading)
-  })
+    frame = requestAnimationFrame(update)
+    return () => cancelAnimationFrame(frame)
+  }, [enabled, heading, x, y, z])
 
   return { x, y, rotate, scale, opacity, zIndex }
 }

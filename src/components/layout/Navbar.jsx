@@ -46,7 +46,7 @@ export default function Navbar() {
               size="icon"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="h-10 w-10 shrink-0 text-gray-900 sm:h-11 sm:w-11 dark:text-white"
+              className="h-10 w-10 shrink-0 text-gray-900 hover:bg-gray-200 sm:h-11 sm:w-11 dark:text-white dark:hover:bg-white/10"
             >
               {isDark ? <Moon aria-hidden="true" size={16} /> : <Sun aria-hidden="true" size={16} />}
             </Button>

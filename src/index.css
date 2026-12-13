@@ -38,6 +38,10 @@
     html {
       scroll-behavior: auto;
     }
+
+    body {
+      transition: none;
+    }
   }
 
   body {
@@ -149,6 +153,12 @@
   .liquid-glass-fallback {
     -webkit-backdrop-filter: blur(2px) saturate(150%) brightness(1.05);
     backdrop-filter: blur(2px) saturate(150%) brightness(1.05);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .liquid-glass__rim {
+      transition: none;
+    }
   }
 }
 

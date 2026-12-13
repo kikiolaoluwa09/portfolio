@@ -33,7 +33,8 @@ export function IntroProvider({ children }) {
   const enter = useCallback(() => {
     try {
       sessionStorage.setItem(STORAGE_KEY, '1')
-    } catch {
+    } catch (error) {
+      if (import.meta.env.DEV) console.warn('[intro] Could not persist the intro state', error)
       // Storage unavailable: the intro will simply show again next load.
     }
     setHasEntered(true)

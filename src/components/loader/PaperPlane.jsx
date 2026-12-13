@@ -17,7 +17,7 @@ const flyAwayVariants = {
 
 const fadeVariants = {
   visible: { opacity: 1 },
-  exit: { opacity: 0, transition: { duration: 0.2 } },
+  exit: { opacity: 0, transition: { duration: 0 } },
 }
 
 /** Paper plane pointing right, gently bobbing on the breeze. Light-mode loader vehicle. */

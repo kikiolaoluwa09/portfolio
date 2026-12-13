@@ -61,6 +61,8 @@ function CursorLayer() {
   useEffect(() => {
     if (shouldReduceMotion || !canvasRef.current) return undefined
     const trail = createTrail(canvasRef.current, isDark ? 'air' : 'pencil')
+    if (!trail) return undefined
+
     trailRef.current = trail
     return () => {
       trail.destroy()
@@ -111,6 +113,7 @@ function CursorLayer() {
     const handleUp = () => setIsPressed(false)
     const handleLeave = () => {
       setIsVisible(false)
+      setIsPressed(false)
       last = null
     }
     const handleEnter = () => setIsVisible(true)
@@ -119,6 +122,7 @@ function CursorLayer() {
     window.addEventListener('pointermove', handleMove, { passive: true })
     window.addEventListener('pointerdown', handleDown, { passive: true })
     window.addEventListener('pointerup', handleUp, { passive: true })
+    window.addEventListener('pointercancel', handleUp, { passive: true })
     root.addEventListener('mouseleave', handleLeave)
     root.addEventListener('mouseenter', handleEnter)
     window.addEventListener('blur', handleLeave)
@@ -128,6 +132,7 @@ function CursorLayer() {
       window.removeEventListener('pointermove', handleMove)
       window.removeEventListener('pointerdown', handleDown)
       window.removeEventListener('pointerup', handleUp)
+      window.removeEventListener('pointercancel', handleUp)
       root.removeEventListener('mouseleave', handleLeave)
       root.removeEventListener('mouseenter', handleEnter)
       window.removeEventListener('blur', handleLeave)
@@ -145,7 +150,7 @@ function CursorLayer() {
         aria-hidden="true"
         style={{ x, y }}
         className={cn(
-          'pointer-events-none fixed top-0 left-0 z-1000 transition-opacity duration-200',
+          'pointer-events-none fixed top-0 left-0 z-1000 transition-opacity duration-200 motion-reduce:transition-none',
           isVisible ? 'opacity-100' : 'opacity-0',
         )}
       >

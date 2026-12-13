@@ -89,7 +89,7 @@ src/
 ### Styling
 
 - Tailwind utility classes only. Add CSS to `index.css` only for things utilities can't express (keyframes, `@utility`, shared component classes like `.card` / `.card-interactive`).
-- Compose conditional classes with `cn()` from `lib/cn.js`, not template-string ternaries.
+- Compose conditional classes with `cn()` from `lib/cn.js`, not template-string ternaries. `cn()` only joins classes; avoid conflicting utilities between a component variant and caller-provided classes.
 - Class strings must be **literal** so Tailwind can detect them (e.g. brand colors in `data/tech.js` are full class names like `'text-[#3178C6]'`, never built dynamically).
 - Use Tailwind v4 syntax: `bg-linear-to-r` (not `bg-gradient-to-r`), `shrink-0`, the `aspect-9/16` style, and so on.
 - Mobile first: base classes target small screens, and `sm:` / `md:` / `lg:` layer on top.
@@ -125,7 +125,7 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **Fonts:** if you add or rename a web font, update `FONT_FACES` in `lib/preload.js`.
 - **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. Continue appears only after tracked resources, fonts, page load and paint have settled; a failed resource counts as settled.
 - **Entrance animations that play on mount** (like Hero's) must wait for `hasEntered` from `useIntro()`, or they play unseen behind the loader.
-- **Flight:** while loading, the vehicle improvises around the bar's leading edge. `useFlightPath` alternates short cruises with a random manoeuvre from `flightPaths.js` (loop, corkscrew, figure-eight, dive, hops), never the same one twice in a row. A depth value `z < 0` sends it behind the bar (the bar is `z-2`, the vehicle's carrier is `z-1` or `z-3`). Every path must start and end at `(0, 0)` with `z = 1`. Keep amplitudes within the space reserved above (`mb-24`) and below (`mt-14`) the bar. Once loading completes the vehicle settles into a cruise; reduced motion disables flight.
+- **Flight:** `useFlightPath` runs an initial cruise, one gentle glide selected from `flightPaths.js`, then settles and stops scheduling frames. Available paths are `lift`, `breeze`, and `settle`; each begins and ends at `(0, 0)` with `z = 1`, within the space reserved above (`mb-24`) and below (`mt-14`) the bar. Selection rotates across page loads when storage is available and falls back to a random path otherwise. Light mode clouds drift aside as the plane passes them. Reduced motion disables vehicle flight.
 - **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the vehicle (rocket turns nose-up and launches, plane swoops away). Then the screen fades and the site fades in.
 
 ### Glass

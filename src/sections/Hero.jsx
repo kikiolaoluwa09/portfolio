@@ -30,7 +30,7 @@ export default function Hero() {
       <motion.div
         initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
         animate={hasEntered ? { opacity: 1, y: 0 } : undefined}
-        transition={{ duration: 0.5, delay: 0.3, ease: 'easeOut' }}
+        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay: 0.3, ease: 'easeOut' }}
         className="relative z-10 mx-auto w-full max-w-3xl space-y-5 pt-16 text-center sm:space-y-6 sm:pt-20"
       >
         <h1 className="text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl xl:text-6xl">

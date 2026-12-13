@@ -14,7 +14,7 @@ export default function Reveal({ as = 'div', delay = 0, amount = 0.2, children, 
     <Component
       initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, delay, ease: 'easeOut' }}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.35, delay, ease: 'easeOut' }}
       viewport={{ once: true, amount }}
       {...props}
     >

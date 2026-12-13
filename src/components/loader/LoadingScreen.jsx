@@ -65,7 +65,7 @@ export default function LoadingScreen() {
       variants={screenVariants}
       initial={false}
       animate="visible"
-      exit="exit"
+      exit={shouldReduceMotion ? { opacity: 0, transition: { duration: 0 } } : 'exit'}
       className="fixed inset-0 z-150 flex items-center justify-center px-6"
     >
       {/* The track is centred exactly like the boot loader in index.html; everything else hangs off it. */}
@@ -99,7 +99,7 @@ export default function LoadingScreen() {
               <motion.div
                 initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: 'easeOut' }}
+                transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.35, ease: 'easeOut' }}
                 className="flex flex-col items-center gap-3 text-center"
               >
                 <Button
@@ -112,7 +112,7 @@ export default function LoadingScreen() {
                   <ArrowRight
                     aria-hidden="true"
                     size={16}
-                    className="transition-transform duration-150 group-hover:translate-x-0.5"
+                    className="transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"
                   />
                 </Button>
               </motion.div>

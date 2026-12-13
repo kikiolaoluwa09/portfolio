@@ -6,7 +6,7 @@ const variantClasses = {
   ghost:
     'rounded-xl text-gray-600 transition-colors duration-150 hover:text-gray-900 dark:text-gray-100 dark:hover:text-white',
   icon:
-    'items-center justify-center rounded-full transition-colors duration-150 hover:bg-gray-200 dark:hover:bg-white/10',
+    'items-center justify-center rounded-full transition-colors duration-150',
 }
 
 const sizeClasses = {
@@ -33,7 +33,7 @@ export default function Button({
   ...props
 }) {
   const classes = cn(
-    'inline-flex cursor-pointer transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80',
+    'inline-flex cursor-pointer transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 motion-reduce:transition-none motion-reduce:active:scale-100',
     variantClasses[variant],
     sizeClasses[size],
     className,

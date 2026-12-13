@@ -15,7 +15,8 @@ export function ThemeProvider({ children }) {
     document.documentElement.classList.toggle('dark', isDark)
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(isDark))
-    } catch {
+    } catch (error) {
+      if (import.meta.env.DEV) console.warn('[theme] Could not persist the theme preference', error)
       // Storage can be unavailable (e.g. private mode); the theme still applies for this visit.
     }
   }, [isDark])

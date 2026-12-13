@@ -37,7 +37,9 @@ function BrandWatermark({ text }) {
           <motion.span
             initial={shouldReduceMotion ? false : { opacity: 0, y: '110%' }}
             animate={inView ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.45, delay: index * 0.09, ease: 'easeOut' }}
+            transition={
+              shouldReduceMotion ? { duration: 0 } : { duration: 0.45, delay: index * 0.09, ease: 'easeOut' }
+            }
             className="inline-block"
           >
             {letter}

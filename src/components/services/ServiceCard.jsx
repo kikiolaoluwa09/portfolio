@@ -20,7 +20,7 @@ export default function ServiceCard({ service, index }) {
       <div
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute inset-0 bg-linear-to-br opacity-0 transition-opacity duration-200 group-hover:opacity-100',
+          'pointer-events-none absolute inset-0 bg-linear-to-br opacity-0 transition-opacity duration-200 group-hover:opacity-100 motion-reduce:transition-none',
           glow,
         )}
       />
@@ -34,7 +34,7 @@ export default function ServiceCard({ service, index }) {
 
         <ServiceIllustration
           illustration={illustration}
-          className="mx-auto mb-3 max-w-sm transition-transform duration-300 group-hover:scale-[1.03] sm:mb-6"
+          className="mx-auto mb-3 max-w-sm transition-transform duration-300 group-hover:scale-[1.03] sm:mb-6 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
 
         <h3 className="mb-2 text-base font-semibold sm:mb-3 sm:text-xl lg:text-2xl">{title}</h3>

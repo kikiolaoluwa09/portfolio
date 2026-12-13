@@ -32,10 +32,15 @@ const rand = (min, max) => min + Math.random() * (max - min)
  * @param {HTMLCanvasElement} canvas  full-viewport, pointer-events: none
  * @param {'air' | 'pencil'} mode
  * @returns {{ move: (x: number, y: number, vx: number, vy: number) => void,
- *   setVisible: (visible: boolean) => void, destroy: () => void }}
+ *   setVisible: (visible: boolean) => void, destroy: () => void } | null}
  */
 export function createTrail(canvas, mode) {
   const ctx = canvas.getContext('2d')
+  if (!ctx) {
+    console.warn('[cursor] 2D canvas is unavailable; disabling the cursor trail')
+    return null
+  }
+
   let width = 0
   let height = 0
 

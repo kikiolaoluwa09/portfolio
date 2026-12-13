@@ -86,7 +86,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.2 }}
+      transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.2 }}
       className="fixed inset-0 z-100 flex items-center justify-center p-4"
     >
       <div aria-hidden="true" onClick={onClose} className="absolute inset-0 bg-black/60 backdrop-blur-md" />
@@ -103,7 +103,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
             ? { opacity: 0 }
             : { opacity: 0, scale: 0.94, y: 16, transition: { duration: 0.16, ease: 'easeIn' } }
         }
-        transition={DIALOG_SPRING}
+        transition={shouldReduceMotion ? { duration: 0 } : DIALOG_SPRING}
         className="relative flex flex-col items-center gap-4"
       >
         <PhoneFrame>
@@ -117,7 +117,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
               initial={shouldReduceMotion ? false : 'enter'}
               animate="center"
               exit={shouldReduceMotion ? { opacity: 0 } : 'exit'}
-              transition={SLIDE_TRANSITION}
+              transition={shouldReduceMotion ? { duration: 0 } : SLIDE_TRANSITION}
               drag={canBrowse && !shouldReduceMotion ? 'x' : false}
               dragConstraints={{ left: 0, right: 0 }}
               dragElastic={0.5}

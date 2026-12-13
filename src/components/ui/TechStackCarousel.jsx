@@ -5,7 +5,7 @@ import TechIcon from './TechIcon'
 
 function TechChip({ id }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 shadow-sm dark:border-gray-800 dark:bg-surface dark:text-gray-100">
+    <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-gray-700 dark:border-gray-800 dark:bg-surface dark:text-gray-100">
       <TechIcon id={id} className="text-[18px]" />
       <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
     </span>
@@ -18,6 +18,8 @@ const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-white to-
  * Infinite marquee of technologies. The list is rendered twice so the CSS
  * animation can loop seamlessly; the duplicate is hidden from assistive tech.
  * The animation pauses while offscreen.
+ *
+ * @param {{ ids: Array<keyof typeof tech> }} props
  */
 export default function TechStackCarousel({ ids }) {
   const ref = useRef(null)
