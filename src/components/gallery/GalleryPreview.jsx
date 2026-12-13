@@ -20,8 +20,7 @@ const slideVariants = {
   exit: (direction) => ({ opacity: 0, x: direction * -48 }),
 }
 
-// Glass lenses over the photo; the faint dark tint keeps white icons legible on bright images.
-const controlClass = 'h-10 w-10 bg-black/20 text-white'
+const controlClass = 'h-10 w-10 bg-black/20 text-white hover:bg-black/35'
 
 /** Keeps Tab / Shift+Tab cycling inside `container`. */
 function trapFocus(event, container) {
@@ -134,7 +133,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
 
         <Button
           ref={closeButtonRef}
-          variant="glass"
+          variant="icon"
           size="icon"
           onClick={onClose}
           aria-label="Close preview"
@@ -146,7 +145,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
         {canBrowse && (
           <div className="flex items-center gap-4">
             <Button
-              variant="glass"
+              variant="icon"
               size="icon"
               onClick={() => onNavigate(-1)}
               aria-label="Previous photo"
@@ -158,7 +157,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
               {index + 1} / {images.length}
             </p>
             <Button
-              variant="glass"
+              variant="icon"
               size="icon"
               onClick={() => onNavigate(1)}
               aria-label="Next photo"

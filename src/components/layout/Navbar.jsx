@@ -42,7 +42,7 @@ export default function Navbar() {
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-gray-900/10 sm:mx-2 dark:bg-white/10" />
 
             <Button
-              variant="glass"
+              variant="icon"
               size="icon"
               onClick={toggleTheme}
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}

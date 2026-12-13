@@ -5,10 +5,10 @@ import TechIcon from './TechIcon'
 
 function TechChip({ id }) {
   return (
-    <div className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200/60 bg-white/70 px-3 py-2 text-gray-700 dark:border-gray-800/50 dark:bg-surface dark:text-gray-100">
+    <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-gray-700 shadow-sm dark:border-gray-800 dark:bg-surface dark:text-gray-100">
       <TechIcon id={id} className="text-[18px]" />
       <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
-    </div>
+    </span>
   )
 }
 

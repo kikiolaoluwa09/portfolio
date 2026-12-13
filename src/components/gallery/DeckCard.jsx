@@ -11,13 +11,32 @@ import { cn } from '../../lib/cn'
 const POSE_SPRING = { type: 'spring', stiffness: 320, damping: 26, mass: 0.8 }
 const TILT_SPRING = { stiffness: 260, damping: 22 }
 const MAX_TILT_DEG = 10
+const INTRO_STAGGER_SECONDS = 0.035
+const INTRO_POSE = { x: 0, y: 12, rotate: 0, scale: 0.88, opacity: 1 }
 
 /**
  * One photo in the deck. The outer button carries the fan pose; the inner face
  * tilts in 3D toward the cursor with a glare that follows it (mouse only).
  */
-export default function DeckCard({ ref, image, pose, zIndex, isLifted, onLift, onDrop, onOpen }) {
+export default function DeckCard({
+  ref,
+  index,
+  count,
+  image,
+  pose,
+  zIndex,
+  isLifted,
+  hasEnteredView,
+  introComplete,
+  onIntroComplete,
+  onLift,
+  onDrop,
+  onOpen,
+}) {
   const shouldReduceMotion = useReducedMotion()
+  const targetPose = { ...pose, opacity: 1 }
+  const animatePose = hasEnteredView || shouldReduceMotion ? targetPose : INTRO_POSE
+  const introDelay = hasEnteredView && !introComplete ? index * INTRO_STAGGER_SECONDS : 0
 
   // Cursor position over the card, normalised to 0..1 (0.5 = centre).
   const pointerX = useMotionValue(0.5)
@@ -57,10 +76,11 @@ export default function DeckCard({ ref, image, pose, zIndex, isLifted, onLift, o
       onFocus={onLift}
       onBlur={onDrop}
       onClick={onOpen}
-      initial={false}
-      animate={pose}
+      initial={shouldReduceMotion ? false : INTRO_POSE}
+      animate={animatePose}
+      onAnimationComplete={index === count - 1 && hasEnteredView ? onIntroComplete : undefined}
       whileTap={shouldReduceMotion ? undefined : { scale: pose.scale * 0.96 }}
-      transition={shouldReduceMotion ? { duration: 0 } : POSE_SPRING}
+      transition={shouldReduceMotion ? { duration: 0 } : { ...POSE_SPRING, delay: introDelay }}
       style={{ zIndex }}
       className="absolute h-48 w-34 origin-bottom cursor-pointer rounded-2xl outline-none perspective-[900px] focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:h-64 sm:w-44 md:h-72 md:w-48 dark:focus-visible:ring-offset-canvas"
     >

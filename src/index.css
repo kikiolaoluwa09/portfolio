@@ -129,7 +129,7 @@
     transition: opacity 200ms ease-out;
   }
 
-  .liquid-glass:is(:hover, :focus-visible) > .liquid-glass__rim {
+  .liquid-glass:not(.liquid-glass-static):is(:hover, :focus-visible) > .liquid-glass__rim {
     opacity: 1;
   }
 

@@ -104,7 +104,7 @@ export default function LoadingScreen() {
               >
                 <Button
                   ref={continueRef}
-                  variant="glass"
+                  variant="surface"
                   onClick={enter}
                   className="group px-7 font-semibold text-gray-900 dark:text-white"
                 >

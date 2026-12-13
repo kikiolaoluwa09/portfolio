@@ -1,15 +1,12 @@
 import { cn } from '../../lib/cn'
-import LiquidGlass from '../glass/LiquidGlass'
 
 const variantClasses = {
   surface:
-    'relative rounded-lg bg-gray-200 text-gray-900 transition-colors duration-150 hover:bg-gray-300 dark:bg-surface dark:text-gray-100 dark:hover:bg-surface-hover',
+    'rounded-lg bg-gray-200 text-gray-900 transition-colors duration-150 hover:bg-gray-300 dark:bg-surface dark:text-gray-100 dark:hover:bg-surface-hover',
   ghost:
-    'relative rounded-xl text-gray-600 transition-colors duration-150 hover:text-gray-900 dark:text-gray-100 dark:hover:text-white',
-  icon: 'relative items-center justify-center rounded-full transition-colors duration-150',
-  // Positioning comes from .liquid-glass; text colour is inherited or set by the caller.
-  glass:
-    'cursor-pointer items-center justify-center transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80',
+    'rounded-xl text-gray-600 transition-colors duration-150 hover:text-gray-900 dark:text-gray-100 dark:hover:text-white',
+  icon:
+    'items-center justify-center rounded-full transition-colors duration-150 hover:bg-gray-200 dark:hover:bg-white/10',
 }
 
 const sizeClasses = {
@@ -19,12 +16,11 @@ const sizeClasses = {
   icon: 'p-2',
 }
 
-const defaultSize = { surface: 'lg', ghost: 'md', icon: 'icon', glass: 'lg' }
+const defaultSize = { surface: 'lg', ghost: 'md', icon: 'icon' }
 
 /**
  * Renders an <a> when `href` is given, otherwise a <button>.
  * `external` opens links in a new tab with safe rel attributes.
- * `variant="glass"` renders through LiquidGlass (pill-shaped; round with size="icon").
  */
 export default function Button({
   href,
@@ -36,26 +32,24 @@ export default function Button({
   children,
   ...props
 }) {
-  const classes = cn('inline-flex', variantClasses[variant], sizeClasses[size], className)
+  const classes = cn(
+    'inline-flex cursor-pointer transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80',
+    variantClasses[variant],
+    sizeClasses[size],
+    className,
+  )
   const externalProps = href && external ? { target: '_blank', rel: 'noopener noreferrer' } : {}
   const elementProps = href ? { href, ...externalProps } : { type: 'button' }
 
   const content = (
-    <span className="relative z-10 flex items-center justify-center gap-2">
+    <span className="flex items-center justify-center gap-2">
       {icon}
       {children}
     </span>
   )
 
-  if (variant === 'glass') {
-    return (
-      <LiquidGlass as={href ? 'a' : 'button'} radius="pill" className={classes} {...elementProps} {...props}>
-        {content}
-      </LiquidGlass>
-    )
-  }
-
   const Element = href ? 'a' : 'button'
+
   return (
     <Element className={classes} {...elementProps} {...props}>
       {content}

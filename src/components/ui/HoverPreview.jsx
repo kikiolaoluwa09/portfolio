@@ -5,21 +5,21 @@ import LiquidGlass from '../glass/LiquidGlass'
 // A short open delay stops the card flashing when the cursor just passes over the button.
 const OPEN_DELAY_MS = 150
 const CLOSE_DELAY_MS = 100
-const ENTER_SPRING = { type: 'spring', stiffness: 420, damping: 30, mass: 0.8 }
+const ENTER_SPRING = { type: 'spring', stiffness: 340, damping: 24, mass: 0.75 }
 const EXIT_TWEEN = { duration: 0.12, ease: 'easeIn' }
-const HIDDEN = { opacity: 0, y: 8, scale: 0.96 }
-const SHOWN = { opacity: 1, y: 0, scale: 1 }
+const HIDDEN = { opacity: 0, y: 18, scale: 0.72, borderRadius: 9999 }
+const SHOWN = { opacity: 1, y: 0, scale: 1, borderRadius: 16 }
 
 /**
- * Wraps a social link button and pops a profile-header card above it on mouse hover or
+ * Wraps a button and pops a glass card above it on mouse hover or
  * keyboard focus. Touch taps just follow the link. The card itself is mouse-only chrome
  * (aria-hidden); screen readers get `description` through `aria-describedby={id}`, which the
  * trigger must set.
  *
- * @param {{ id: string, href: string, description: string, images?: (string | null)[],
+ * @param {{ id: string, href: string, description: string, external?: boolean, images?: (string | null)[],
  *   card: import('react').ReactNode, children: import('react').ReactNode }} props
  */
-export default function SocialPreview({ id, href, description, images = [], card, children }) {
+export default function HoverPreview({ id, href, description, external = true, images = [], card, children }) {
   const [isOpen, setIsOpen] = useState(false)
   const timerRef = useRef(undefined)
   const hasWarmedRef = useRef(false)
@@ -86,30 +86,25 @@ export default function SocialPreview({ id, href, description, images = [], card
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <LiquidGlass
+            as={motion.a}
             aria-hidden="true"
+            href={href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            tabIndex={-1}
+            radius={16}
+            strength="strong"
+            aberration={false}
             initial={shouldReduceMotion ? { opacity: 0 } : HIDDEN}
             animate={shouldReduceMotion ? { opacity: 1 } : SHOWN}
             exit={shouldReduceMotion ? { opacity: 0 } : { ...HIDDEN, transition: EXIT_TWEEN }}
             transition={shouldReduceMotion ? { duration: 0 } : ENTER_SPRING}
             style={{ x: '-50%', transformOrigin: 'bottom center' }}
-            // pb-3 bridges the gap so the cursor can travel from the button onto the card.
-            className="absolute bottom-full left-1/2 z-30 w-80 max-w-[calc(100vw-2rem)] pb-3"
+            className="group absolute bottom-full left-1/2 z-30 block w-80 max-w-[calc(100vw-2rem)] cursor-pointer overflow-hidden rounded-2xl shadow-2xl"
           >
-            <LiquidGlass
-              as="a"
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              tabIndex={-1}
-              radius={16}
-              strength="strong"
-              aberration={false}
-              className="group block cursor-pointer overflow-hidden rounded-2xl shadow-2xl transition-transform duration-150 hover:-translate-y-0.5 active:scale-[0.99]"
-            >
-              {card}
-            </LiquidGlass>
-          </motion.div>
+            {card}
+          </LiquidGlass>
         )}
       </AnimatePresence>
     </div>

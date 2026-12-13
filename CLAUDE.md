@@ -42,10 +42,10 @@ src/
   sections/             # one component per page section (Hero, Services, Projects, Experience, Gallery)
   components/
     layout/             # Navbar, Footer
-    ui/                 # reusable primitives (Button, Section, Reveal, TechIcon, ShootingStars, illustrations)
+    ui/                 # reusable primitives (Button, HoverPreview, Section, Reveal, TechIcon, ShootingStars)
     services/           # service cards and theme-aware service illustrations
     gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
-    social/             # Hero LinkedIn / X hover previews: SocialPreview shell + platform header replicas
+    social/             # LinkedIn / X hover-preview headers and shared profile pieces
     loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
     glass/              # LiquidGlass: refraction map math, filter hook, browser support check
     cursor/             # CustomCursor: astronaut (dark) / paper plane (light) art + canvas trail engine
@@ -66,6 +66,17 @@ src/
 - **Pure logic or math** (no JSX) goes in a plain `.js` file next to the feature (e.g. `gallery/fan.js`) or in `lib/`.
 
 ## Rules
+
+### Engineering principles
+
+- Make small, cohesive changes that address a concrete requirement. Preserve existing behavior and avoid speculative rewrites or unrelated cleanup.
+- Trace shared components and their call sites before changing behavior. Keep content, rendering, and pure logic in their established layers; extract shared code only when it removes real duplication.
+- Keep components focused and data contracts explicit. Prefer composition and clear names over clever indirection, oversized components, or unnecessary abstractions.
+- Validate inputs at system boundaries and surface failures through established UI or logging patterns. Avoid silent catches, success-shaped fallbacks, and hidden invalid states.
+- Treat accessibility, keyboard interaction, responsive layouts, reduced motion, and secure defaults as core correctness requirements.
+- Be mindful of performance and resource lifecycles: avoid unnecessary render-time work, clean up effects and listeners, and optimize large assets.
+- Prefer existing dependencies and project conventions. Add a dependency or change an architecture only when the requirement justifies the cost.
+- Run the narrowest relevant verification when permitted; report exactly what was and was not checked.
 
 ### Theming (dark / light)
 
@@ -112,15 +123,15 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **What progress means** (`useAssetPreloader`): every `<img>` inside `#root` is downloaded with byte-level progress, then decoded. Fonts, the window `load` event and a final paint come after that. Progress never decreases and holds at 99% until everything has settled. A failed resource counts as settled.
 - **New images are tracked automatically** as long as they render as an `<img>` inside `#root` on first render. Images added later (on click, from CSS backgrounds or external URLs) are not tracked. If one must be waited on, render it in the initial tree.
 - **Fonts:** if you add or rename a web font, update `FONT_FACES` in `lib/preload.js`.
-- **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. After 15 s, Continue appears anyway with a "still loading" note. These are constants at the top of `useAssetPreloader.js`.
+- **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. Continue appears only after tracked resources, fonts, page load and paint have settled; a failed resource counts as settled.
 - **Entrance animations that play on mount** (like Hero's) must wait for `hasEntered` from `useIntro()`, or they play unseen behind the loader.
 - **Flight:** while loading, the vehicle improvises around the bar's leading edge. `useFlightPath` alternates short cruises with a random manoeuvre from `flightPaths.js` (loop, corkscrew, figure-eight, dive, hops), never the same one twice in a row. A depth value `z < 0` sends it behind the bar (the bar is `z-2`, the vehicle's carrier is `z-1` or `z-3`). Every path must start and end at `(0, 0)` with `z = 1`. Keep amplitudes within the space reserved above (`mb-24`) and below (`mt-14`) the bar. Once loading completes the vehicle settles into a cruise; reduced motion disables flight.
 - **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the vehicle (rocket turns nose-up and launches, plane swoops away). Then the screen fades and the site fades in.
 
 ### Glass
 
-- For glass surfaces use `LiquidGlass` (`components/glass/LiquidGlass.jsx`); for glass buttons use `Button variant="glass"` (`size="icon"` gives a round lens). Never build glass from ad-hoc `backdrop-blur` + border stacks.
-- **Glass is reserved for floating chrome**: the navbar, theme toggle, gallery preview controls and loader Continue button. The owner decided content buttons (Hero, Footer, project cards) and the tech-stack pills stay flat (`surface` / `ghost`). Don't add glass to them.
+- Use `LiquidGlass` (`components/glass/LiquidGlass.jsx`) for standalone glass surfaces, not buttons or tech-stack chips. `Button` variants (`surface`, `ghost`, `icon`) stay flat; do not wrap them in LiquidGlass or add a glass variant. Tech-stack chips stay flat and static.
+- Reserve glass for standalone chrome where it improves hierarchy. Keep buttons readable and visually distinct, and keep photo-first gallery cards photographic rather than adding glass overlays that obscure images or multiply refraction work.
 - **Strength presets:** `strength="strong"` (default) has a circular-cap bezel, lens magnification and a visible rainbow fringe. `strength="subtle"` is a thin rim bend only. Explicit `bezel`, `thickness`, `ior`, `magnify` and `profile` props override the preset. Bezel and thickness are automatically capped by the element's size.
 - **Performance:** use `aberration={false}` (one filter pass instead of three) when there are many glass elements or they move.
 - **Clear, not frosted:** refraction comes from an SVG displacement map (`refraction.js`). Gloss and reflections come from the `.liquid-glass*` CSS layers in `index.css`. Keep blur at 2px or less, including in the fallback.
@@ -129,7 +140,7 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **One map per element size.** It regenerates on resize through ResizeObserver. Don't put glass on elements whose size animates every frame; animate `transform` instead.
 - **Don't break the backdrop:** ancestors of a glass element must not have `backdrop-blur`/`backdrop-filter`, `filter`, `mask` or `opacity < 1` in their resting state. Each of those cuts off what the glass can see and refract.
 - Text on glass sets its own colour (e.g. `text-gray-900 dark:text-white`). Over photos, add a light tint such as `bg-black/20` for legibility.
-- The rim light follows the mouse through the `--glass-light` CSS variable. It stays fixed for touch and reduced motion.
+- The rim light follows the mouse through the `--glass-light` CSS variable. It stays fixed for touch and reduced motion. `interactive={false}` disables both pointer tracking and hover/focus rim emphasis.
 
 ### Custom cursor
 

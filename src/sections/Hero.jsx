@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, FileText, Send } from 'lucide-react'
 import { SiGmail, SiLinkedin, SiX } from 'react-icons/si'
 import LinkedInHeader from '../components/social/LinkedInHeader'
-import SocialPreview from '../components/social/SocialPreview'
 import XHeader from '../components/social/XHeader'
+import ActionPreviewCard from '../components/ui/ActionPreviewCard'
 import Button from '../components/ui/Button'
+import HoverPreview from '../components/ui/HoverPreview'
 import { site } from '../config/site'
 import { socialPreviews } from '../data/social'
 import { useIntro } from '../intro/useIntro'
@@ -43,16 +44,53 @@ export default function Hero() {
         </p>
 
         <div className="flex flex-wrap justify-center gap-3">
-          <Button href={site.resume.liveUrl} external icon={<ExternalLink aria-hidden="true" size={16} />}>
-            View Live CV
-          </Button>
-          <Button
-            href={`mailto:${site.emails.primary}`}
-            icon={<SiGmail aria-hidden="true" size={16} color="#EA4335" />}
+          <HoverPreview
+            id="cv-preview"
+            href={site.resume.liveUrl}
+            description="Open my live CV"
+            card={
+              <ActionPreviewCard
+                icon={<FileText aria-hidden="true" size={18} />}
+                title="My CV"
+                description="Explore my experience, projects, and skills."
+                action="Open live CV"
+                actionIcon={<ExternalLink aria-hidden="true" size={14} />}
+              />
+            }
           >
-            Email
-          </Button>
-          <SocialPreview
+            <Button
+              href={site.resume.liveUrl}
+              external
+              icon={<ExternalLink aria-hidden="true" size={16} />}
+              aria-describedby="cv-preview"
+            >
+              View Live CV
+            </Button>
+          </HoverPreview>
+          <HoverPreview
+            id="email-preview"
+            href={`mailto:${site.emails.primary}`}
+            external={false}
+            description={`Send an email to ${site.emails.primary}`}
+            card={
+              <ActionPreviewCard
+                icon={<SiGmail aria-hidden="true" size={18} color="#EA4335" />}
+                title="Get in touch"
+                description={site.emails.primary}
+                action="Send an email"
+                actionIcon={<Send aria-hidden="true" size={14} />}
+              />
+            }
+          >
+            <Button
+              href={`mailto:${site.emails.primary}`}
+              icon={<SiGmail aria-hidden="true" size={16} color="#EA4335" />}
+              aria-describedby="email-preview"
+            >
+              Email
+            </Button>
+          </HoverPreview>
+          <HoverPreview
             id="linkedin-preview"
             href={site.social.linkedin}
             description={`LinkedIn: ${linkedin.name}, ${linkedin.headline}`}
@@ -68,8 +106,8 @@ export default function Hero() {
             >
               LinkedIn
             </Button>
-          </SocialPreview>
-          <SocialPreview
+          </HoverPreview>
+          <HoverPreview
             id="x-preview"
             href={site.social.x}
             description={`X: ${x.name} ${x.handle}, ${x.headline}`}
@@ -85,7 +123,7 @@ export default function Hero() {
             >
               X
             </Button>
-          </SocialPreview>
+          </HoverPreview>
         </div>
       </motion.div>
     </section>

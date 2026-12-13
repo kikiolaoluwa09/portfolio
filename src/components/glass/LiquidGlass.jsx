@@ -98,10 +98,10 @@ function RefractionFilter({ id, size, map, dispersion }) {
  * Theme is handled by CSS (`.dark`). Avoid putting it on elements that resize
  * every frame: each new size generates a new map.
  *
- * @param {{ as?: 'div' | 'button' | 'a' | 'span', radius?: number | 'pill',
+ * @param {{ as?: import('react').ElementType, radius?: number | 'pill',
  *   strength?: 'strong' | 'subtle', profile?: 'circle' | 'squircle', bezel?: number,
  *   thickness?: number, ior?: number, magnify?: number, aberration?: boolean,
- *   interactive?: boolean }} props
+ *   interactive?: boolean }} props. Set `interactive={false}` for a static surface with no pointer or hover response.
  */
 export default function LiquidGlass({
   as: Component = 'div',
@@ -164,7 +164,12 @@ export default function LiquidGlass({
     <Component
       ref={mergedRef}
       data-glass={isRefracting ? 'refract' : 'fallback'}
-      className={cn('liquid-glass', !isRefracting && 'liquid-glass-fallback', className)}
+      className={cn(
+        'liquid-glass',
+        !isRefracting && 'liquid-glass-fallback',
+        !interactive && 'liquid-glass-static',
+        className,
+      )}
       style={{
         borderRadius: radius === 'pill' ? 9999 : radius,
         ...(isRefracting && { backdropFilter: `url(#${filterId}) saturate(1.4) brightness(1.06)` }),
