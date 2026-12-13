@@ -1,7 +1,7 @@
 import { useInView } from 'framer-motion'
 import { useRef } from 'react'
-import { tech } from '../data/tech'
-import TechIcon from './ui/TechIcon'
+import { tech } from '../../data/tech'
+import TechIcon from './TechIcon'
 
 function TechChip({ id }) {
   return (

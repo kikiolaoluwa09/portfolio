@@ -1,7 +1,7 @@
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { Download, Heart } from 'lucide-react'
 import { useRef } from 'react'
-import { SiGmail, SiLinkedin } from 'react-icons/si'
+import { SiGmail, SiLinkedin, SiX } from 'react-icons/si'
 import { site } from '../../config/site'
 import Button from '../ui/Button'
 import Reveal from '../ui/Reveal'
@@ -18,6 +18,7 @@ const contactEmails = [site.emails.secondary, site.emails.primary]
 const socialLinks = [
   { label: 'GitHub', href: site.social.github, icon: <TechIcon id="github" className="text-base" /> },
   { label: 'LinkedIn', href: site.social.linkedin, icon: <SiLinkedin aria-hidden="true" size={16} color="#0A66C2" /> },
+  { label: 'X', href: site.social.x, icon: <SiX aria-hidden="true" size={16} /> },
 ]
 
 function BrandWatermark({ text }) {

@@ -1,5 +1,7 @@
 // Geometry for the fanned photo deck. Offsets are in px / degrees.
-const MAX_ROTATE = 14
+const MIN_DECK_ROTATE = 14
+const MAX_DECK_ROTATE = 42
+const ROTATE_PER_CARD = 5
 const MAX_SPREAD_X = 64
 const MAX_DROP_Y = 20
 
@@ -15,10 +17,14 @@ const NEIGHBOUR_SCALE = 0.98
 export function restingPose(index, count) {
   // t runs from -1 (left edge) to 1 (right edge); a single card sits centred.
   const t = count > 1 ? (index / (count - 1)) * 2 - 1 : 0
+  const maxRotate = Math.min(
+    MAX_DECK_ROTATE,
+    Math.max(MIN_DECK_ROTATE, ((count - 1) * ROTATE_PER_CARD) / 2),
+  )
   return {
     x: t * MAX_SPREAD_X,
     y: t * t * MAX_DROP_Y,
-    rotate: t * MAX_ROTATE,
+    rotate: t * maxRotate,
     scale: 1,
   }
 }

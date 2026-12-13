@@ -1,9 +1,15 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { ExternalLink } from 'lucide-react'
-import { SiGmail, SiLinkedin } from 'react-icons/si'
+import { SiGmail, SiLinkedin, SiX } from 'react-icons/si'
+import LinkedInHeader from '../components/social/LinkedInHeader'
+import SocialPreview from '../components/social/SocialPreview'
+import XHeader from '../components/social/XHeader'
 import Button from '../components/ui/Button'
 import { site } from '../config/site'
+import { socialPreviews } from '../data/social'
 import { useIntro } from '../intro/useIntro'
+
+const { linkedin, x } = socialPreviews
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion()
@@ -46,13 +52,40 @@ export default function Hero() {
           >
             Email
           </Button>
-          <Button
+          <SocialPreview
+            id="linkedin-preview"
             href={site.social.linkedin}
-            external
-            icon={<SiLinkedin aria-hidden="true" size={16} color="#0A66C2" />}
+            description={`LinkedIn: ${linkedin.name}, ${linkedin.headline}`}
+            images={[linkedin.banner, linkedin.avatar]}
+            card={<LinkedInHeader profile={linkedin} />}
           >
-            LinkedIn
-          </Button>
+            <Button
+              href={site.social.linkedin}
+              external
+              icon={<SiLinkedin aria-hidden="true" size={16} color="#0A66C2" />}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+              aria-describedby="linkedin-preview"
+            >
+              LinkedIn
+            </Button>
+          </SocialPreview>
+          <SocialPreview
+            id="x-preview"
+            href={site.social.x}
+            description={`X: ${x.name} ${x.handle}, ${x.headline}`}
+            images={[x.banner, x.avatar]}
+            card={<XHeader profile={x} />}
+          >
+            <Button
+              href={site.social.x}
+              external
+              icon={<SiX aria-hidden="true" size={16} />}
+              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
+              aria-describedby="x-preview"
+            >
+              X
+            </Button>
+          </SocialPreview>
         </div>
       </motion.div>
     </section>

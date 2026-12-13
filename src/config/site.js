@@ -17,6 +17,7 @@ export const site = {
   social: {
     github: 'https://github.com/kikiolaoluwa09',
     linkedin: 'https://www.linkedin.com/in/kikiolaoluwa-adeniran-bb1b91336/',
+    x: 'https://x.com/pontiacMadeKuks',
   },
 
   resume: {

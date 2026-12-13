@@ -12,6 +12,13 @@
   --color-canvas: #111113;
   --color-surface: #18181b;
   --color-surface-hover: #232327;
+
+  --color-linkedin: #0a66c2;
+  --color-linkedin-hover: #004182;
+  --color-linkedin-surface: #1b1f23;
+  --color-x-ink: #0f1419;
+  --color-x-light: #e7e9ea;
+  --color-x-muted: #71767b;
 }
 
 @utility pattern-dots {

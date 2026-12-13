@@ -43,7 +43,9 @@ src/
   components/
     layout/             # Navbar, Footer
     ui/                 # reusable primitives (Button, Section, Reveal, TechIcon, ShootingStars, illustrations)
+    services/           # service cards and theme-aware service illustrations
     gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
+    social/             # Hero LinkedIn / X hover previews: SocialPreview shell + platform header replicas
     loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
     glass/              # LiquidGlass: refraction map math, filter hook, browser support check
     cursor/             # CustomCursor: astronaut (dark) / paper plane (light) art + canvas trail engine
@@ -162,6 +164,7 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 ### Content & copy
 
 - Personal details (name, emails, links, resume URLs) live only in `config/site.js`. Never hard-code them elsewhere.
+- The LinkedIn / X hover previews are replicas, not live embeds (both platforms block that). Their content lives in `data/social.js`. LinkedIn images are local (`assets/social/linkedin-banner.jpg`, `assets/social/linkedin-avatar.jpg`). The X avatar comes from `unavatar.io` by handle. The X banner is the local `assets/social/x-banner.jpg`; replace it when the profile header changes. A missing or broken image falls back to a gradient.
 - Don't rewrite the owner's copy (bios, job descriptions, taglines) unless asked.
 
 ## Git
