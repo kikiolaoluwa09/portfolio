@@ -6,11 +6,20 @@ import XHeader from '../components/social/XHeader'
 import ActionPreviewCard from '../components/ui/ActionPreviewCard'
 import Button from '../components/ui/Button'
 import HoverPreview from '../components/ui/HoverPreview'
+import LiquidLetters from '../components/ui/LiquidLetters'
 import { site } from '../config/site'
 import { socialPreviews } from '../data/social'
 import { useIntro } from '../intro/useIntro'
+import { JELLY_HIDDEN, JELLY_SHOWN, jellyTransition } from '../lib/jelly'
 
 const { linkedin, x } = socialPreviews
+// Lets the loader finish fading out before the hero lands.
+const HERO_DELAY = 0.3
+// The name has many more letters than the watermark, so they rise faster and bulge more locally.
+const HERO_LETTER_STAGGER = 0.035
+const HERO_WAVE_PHASE = 0.18
+const HERO_BULGE_RADIUS_PX = 120
+const HERO_BULGE_SCALE = 0.12
 
 export default function Hero() {
   const shouldReduceMotion = useReducedMotion()
@@ -28,15 +37,28 @@ export default function Hero() {
       />
 
       <motion.div
-        initial={shouldReduceMotion ? false : { opacity: 0, y: 14 }}
-        animate={hasEntered ? { opacity: 1, y: 0 } : undefined}
-        transition={shouldReduceMotion ? { duration: 0 } : { duration: 0.5, delay: 0.3, ease: 'easeOut' }}
+        initial={shouldReduceMotion ? false : JELLY_HIDDEN}
+        animate={hasEntered ? JELLY_SHOWN : undefined}
+        transition={shouldReduceMotion ? { duration: 0 } : jellyTransition(HERO_DELAY)}
+        style={{ transformOrigin: '50% 100%' }}
         className="relative z-10 mx-auto w-full max-w-3xl space-y-5 pt-16 text-center sm:space-y-6 sm:pt-20"
       >
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl lg:text-5xl xl:text-6xl">
-          <span className="inline-block bg-linear-to-r from-gray-900 via-gray-700 to-gray-500 bg-clip-text text-transparent dark:from-white dark:via-gray-200 dark:to-gray-400">
-            Hi, I’m {site.name}
-          </span>
+        {/* Same liquid letters as the footer watermark: they rise once the loader is gone, bob on a
+            swell and bulge under the cursor. Solid colour: a clipped gradient can't span letters
+            that each move on their own. */}
+        <h1
+          aria-label={`Hi, I’m ${site.name}`}
+          className="text-3xl font-bold leading-tight text-gray-900 sm:text-4xl lg:text-5xl xl:text-6xl dark:text-white"
+        >
+          <LiquidLetters
+            text={`Hi, I’m ${site.name}`}
+            play={hasEntered}
+            delay={HERO_DELAY}
+            stagger={HERO_LETTER_STAGGER}
+            wavePhase={HERO_WAVE_PHASE}
+            bulgeRadius={HERO_BULGE_RADIUS_PX}
+            bulgeScale={HERO_BULGE_SCALE}
+          />
         </h1>
 
         <p className="font-hand mx-auto max-w-xl text-lg leading-relaxed text-gray-600 lg:text-xl dark:text-gray-100">

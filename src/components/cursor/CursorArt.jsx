@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion'
+
 // Cursor artwork. Each art's `hotspot` is the exact click point (top-left, like
 // a normal arrow) and `emitter` is where its trail comes out, both in px within
 // a `size`×`size` box.
@@ -6,7 +8,14 @@ export const ASTRONAUT = { size: 40, hotspot: [4, 4], emitter: [28, 33] }
 export const PAPER_PLANE = { size: 32, hotspot: [2, 2], emitter: [17, 20] }
 
 /** Mini astronaut reaching up-left (the glove is the hotspot), jetpack on the back. */
-export function AstronautArt() {
+export function AstronautArt({ isHovering, isPressed, shouldReduceMotion }) {
+  const flameAnimation = shouldReduceMotion
+    ? undefined
+    : {
+        opacity: isPressed ? 1 : isHovering ? 0.7 : 0.25,
+        scaleY: isPressed ? 1.35 : 1,
+      }
+
   return (
     <svg
       viewBox="0 0 40 40"
@@ -26,6 +35,14 @@ export function AstronautArt() {
       {/* Jetpack */}
       <rect x="23" y="18" width="9" height="13" rx="3" fill="#94a3b8" />
       <rect x="25" y="30" width="5" height="2.5" rx="1" fill="#64748b" />
+      <motion.path
+        d="M25 32 Q27.5 34 30 32 L29 37 Q27.5 39 26 37 Z"
+        fill="#38bdf8"
+        opacity={0.25}
+        animate={flameAnimation}
+        transition={{ duration: 0.16 }}
+        style={{ transformOrigin: '27.5px 32px' }}
+      />
 
       {/* Legs */}
       <rect x="15" y="29" width="5" height="7" rx="2.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.8" />
@@ -45,13 +62,22 @@ export function AstronautArt() {
       {/* Helmet + visor with a highlight */}
       <circle cx="20.5" cy="12.5" r="7.5" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="0.8" />
       <ellipse cx="21.5" cy="12.8" rx="5" ry="4" fill="url(#cursor-visor)" />
-      <ellipse cx="19.6" cy="11.4" rx="1.6" ry="1" fill="#ffffff" opacity="0.8" />
+      <motion.ellipse
+        cx="19.6"
+        cy="11.4"
+        rx="1.6"
+        ry="1"
+        fill="#ffffff"
+        opacity={0.55}
+        animate={shouldReduceMotion ? undefined : { opacity: isHovering ? 1 : 0.55 }}
+        transition={{ duration: 0.18 }}
+      />
     </svg>
   )
 }
 
 /** Folded paper plane with its nose (the hotspot) pointing up-left. */
-export function PaperPlaneArt() {
+export function PaperPlaneArt({ isHovering, isPressed, shouldReduceMotion }) {
   return (
     <svg
       viewBox="0 0 32 32"
@@ -66,6 +92,19 @@ export function PaperPlaneArt() {
       <path d="M2 2 L29 12 L14 14 Z" fill="#ffffff" stroke="#1f2937" />
       <path d="M2 2 L14 14 L12 29 Z" fill="#f3f4f6" stroke="#1f2937" />
       <path d="M14 14 L18.5 18.5" fill="none" stroke="#1f2937" />
+      <motion.path
+        d="M5 5 L11 7.2"
+        fill="none"
+        stroke="#38bdf8"
+        strokeWidth="1.5"
+        opacity={0}
+        animate={
+          shouldReduceMotion
+            ? undefined
+            : { opacity: isPressed ? 1 : isHovering ? 0.85 : 0 }
+        }
+        transition={{ duration: 0.16 }}
+      />
     </svg>
   )
 }

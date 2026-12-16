@@ -101,7 +101,11 @@ function RefractionFilter({ id, size, map, dispersion }) {
  * @param {{ as?: import('react').ElementType, radius?: number | 'pill',
  *   strength?: 'strong' | 'subtle', profile?: 'circle' | 'squircle', bezel?: number,
  *   thickness?: number, ior?: number, magnify?: number, aberration?: boolean,
- *   interactive?: boolean }} props. Set `interactive={false}` for a static surface with no pointer or hover response.
+ *   interactive?: boolean, rim?: boolean, sheen?: boolean, refract?: boolean }} props. Set `interactive={false}` for a
+ *   static surface with no pointer or hover response. `rim={false}` drops the white specular ring and
+ *   `sheen={false}` the white gloss wash, for glass with no light-coloured overlay at all.
+ *   `refract={false}` pauses the backdrop filter (and the fallback blur) while keeping the map
+ *   ready, so it can switch on instantly: use it to run refraction only while a card is hovered.
  */
 export default function LiquidGlass({
   as: Component = 'div',
@@ -115,6 +119,9 @@ export default function LiquidGlass({
   magnify,
   aberration = true,
   interactive = true,
+  rim = true,
+  sheen = true,
+  refract = true,
   className,
   style,
   children,
@@ -163,16 +170,16 @@ export default function LiquidGlass({
   return (
     <Component
       ref={mergedRef}
-      data-glass={isRefracting ? 'refract' : 'fallback'}
+      data-glass={!refract ? 'idle' : isRefracting ? 'refract' : 'fallback'}
       className={cn(
         'liquid-glass',
-        !isRefracting && 'liquid-glass-fallback',
+        refract && !isRefracting && 'liquid-glass-fallback',
         !interactive && 'liquid-glass-static',
         className,
       )}
       style={{
         borderRadius: radius === 'pill' ? 9999 : radius,
-        ...(isRefracting && { backdropFilter: `url(#${filterId}) saturate(1.4) brightness(1.06)` }),
+        ...(refract && isRefracting && { backdropFilter: `url(#${filterId}) saturate(1.4) brightness(1.06)` }),
         ...style,
       }}
       onPointerMove={handlePointerMove}
@@ -180,8 +187,8 @@ export default function LiquidGlass({
       {...props}
     >
       {children}
-      <span aria-hidden="true" className="liquid-glass__sheen" />
-      <span aria-hidden="true" className="liquid-glass__rim" />
+      {sheen && <span aria-hidden="true" className="liquid-glass__sheen" />}
+      {rim && <span aria-hidden="true" className="liquid-glass__rim" />}
       {isRefracting && (
         <RefractionFilter id={filterId} size={size} map={map} dispersion={aberration ? preset.dispersion : null} />
       )}

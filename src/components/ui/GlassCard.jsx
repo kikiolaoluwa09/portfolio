@@ -1,0 +1,48 @@
+import { useState } from 'react'
+import { CARD_GLASS, CARD_GLASS_CLASS } from '../glass/cardGlass'
+import LiquidGlass from '../glass/LiquidGlass'
+import { cn } from '../../lib/cn'
+import Liquid from './Liquid'
+
+// Thicker lens than the hover cards, so a clear card still reads as a pane: the bend is the
+// pane's edge now there's no fill or ring. Squircle keeps it continuous; the circle profile
+// at this strength tears at the corners.
+const PANE_OPTICS = { profile: 'squircle', bezel: 36, thickness: 40, ior: 1.7, magnify: 0.1 }
+
+/**
+ * Content card on the hover-card glass (`cardGlass.js`), with liquid hover/press motion. Used
+ * by the Projects, Services and Experience grids. Place it inside a `<Reveal>` so the entrance
+ * and the liquid transforms live on different elements. `className` adds padding and layout.
+ *
+ * Fully clear: no background colour (bg-transparent beats the glass tint), no white ring
+ * (rim) and no white wash (sheen). The pane shows through refraction and a deep shadow.
+ *
+ * Refraction runs only while the mouse is over the card. A backdrop filter re-renders whenever
+ * anything behind it moves (the starfield canvas, scrolling), so a grid of always-on cards was
+ * the site's biggest per-frame cost. At rest a clear card over a flat background looks the same.
+ */
+export default function GlassCard({ className, children }) {
+  const [isHovered, setIsHovered] = useState(false)
+
+  return (
+    <Liquid as="article" preset="card" className="group flex h-full">
+      <LiquidGlass
+        {...CARD_GLASS}
+        {...PANE_OPTICS}
+        rim={false}
+        sheen={false}
+        interactive={false}
+        refract={isHovered}
+        onPointerEnter={(event) => event.pointerType === 'mouse' && setIsHovered(true)}
+        onPointerLeave={() => setIsHovered(false)}
+        className={cn(
+          CARD_GLASS_CLASS,
+          'flex w-full flex-col bg-transparent text-gray-900 shadow-black/30 dark:text-white dark:shadow-black/80',
+          className,
+        )}
+      >
+        {children}
+      </LiquidGlass>
+    </Liquid>
+  )
+}

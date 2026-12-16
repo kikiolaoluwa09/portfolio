@@ -8,7 +8,7 @@ import { coreStack } from '../data/tech'
 export default function Services() {
   return (
     <Section id="services" title="Services" subtitle="What I offer">
-      <div className="grid grid-cols-2 gap-3 sm:gap-6 lg:gap-8">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:gap-8">
         {services.map((service, index) => (
           <ServiceCard key={service.title} service={service} index={index} />
         ))}

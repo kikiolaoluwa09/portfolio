@@ -1,14 +1,42 @@
-import { useInView } from 'framer-motion'
+import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useRef } from 'react'
 import { tech } from '../../data/tech'
+import { popVariants } from '../../lib/jelly'
+import Liquid from './Liquid'
 import TechIcon from './TechIcon'
 
-function TechChip({ id }) {
+// Chips pop in once they clear the edge fades (w-8 / sm:w-16) and pop out as they reach them.
+const POP_VIEWPORT_MARGIN = '0px -40px'
+const POP_AMOUNT = 0.6
+
+const motionTags = { li: motion.li, span: motion.span }
+
+/**
+ * One technology as a flat chip with liquid motion only (no glass surface). Two layers, so
+ * each transform has one owner: the outer element pops in and out of the strip, and `Liquid`
+ * swells and wobbles on hover.
+ */
+function TechChip({ id, as, rootRef, shouldReduceMotion }) {
+  const Component = motionTags[as]
+  const popProps = shouldReduceMotion
+    ? {}
+    : {
+        variants: popVariants,
+        initial: 'hidden',
+        whileInView: 'shown',
+        viewport: { root: rootRef, once: false, amount: POP_AMOUNT, margin: POP_VIEWPORT_MARGIN },
+      }
+
   return (
-    <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-gray-700 dark:border-gray-800 dark:bg-surface dark:text-gray-100">
-      <TechIcon id={id} className="text-[18px]" />
-      <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
-    </span>
+    <Component className="flex shrink-0" {...popProps}>
+      <Liquid className="group/chip items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-gray-700 dark:border-gray-800 dark:bg-surface dark:text-gray-100">
+        <TechIcon
+          id={id}
+          className="text-[18px] transition-transform duration-300 ease-jelly group-hover/chip:-rotate-12 group-hover/chip:scale-125 motion-reduce:transition-none motion-reduce:transform-none"
+        />
+        <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
+      </Liquid>
+    </Component>
   )
 }
 
@@ -17,13 +45,15 @@ const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-white to-
 /**
  * Infinite marquee of technologies. The list is rendered twice so the CSS
  * animation can loop seamlessly; the duplicate is hidden from assistive tech.
- * The animation pauses while offscreen.
+ * The animation pauses while offscreen and on hover, so a hovered chip holds still.
  *
  * @param {{ ids: Array<keyof typeof tech> }} props
  */
 export default function TechStackCarousel({ ids }) {
   const ref = useRef(null)
   const isInView = useInView(ref, { margin: '100px 0px' })
+  const shouldReduceMotion = useReducedMotion()
+  const chipProps = { rootRef: ref, shouldReduceMotion }
 
   return (
     <div
@@ -31,7 +61,7 @@ export default function TechStackCarousel({ ids }) {
       aria-label="Technology stack"
       aria-roledescription="carousel"
       data-paused={isInView ? undefined : ''}
-      className="tech-carousel relative w-full overflow-hidden py-3"
+      className="tech-carousel relative w-full overflow-hidden py-4"
       role="region"
       tabIndex={0}
     >
@@ -41,14 +71,12 @@ export default function TechStackCarousel({ ids }) {
       <div className="tech-carousel-track flex w-max">
         <ul aria-label="Technologies" className="flex shrink-0 gap-3 pr-3">
           {ids.map((id) => (
-            <li key={id}>
-              <TechChip id={id} />
-            </li>
+            <TechChip key={id} id={id} as="li" {...chipProps} />
           ))}
         </ul>
         <div aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
           {ids.map((id) => (
-            <TechChip key={id} id={id} />
+            <TechChip key={id} id={id} as="span" {...chipProps} />
           ))}
         </div>
       </div>

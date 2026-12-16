@@ -32,6 +32,7 @@ const rand = (min, max) => min + Math.random() * (max - min)
  * @param {HTMLCanvasElement} canvas  full-viewport, pointer-events: none
  * @param {'air' | 'pencil'} mode
  * @returns {{ move: (x: number, y: number, vx: number, vy: number) => void,
+ *   burst: () => void,
  *   setVisible: (visible: boolean) => void, destroy: () => void } | null}
  */
 export function createTrail(canvas, mode) {
@@ -179,6 +180,14 @@ export function createTrail(canvas, mode) {
           travelled += step
           points.push({ x, y, age: 0, distance: travelled })
         }
+      }
+      ensureRunning()
+    },
+    burst() {
+      if (mode !== 'air' || !emitter) return
+      for (let i = 0; i < 6; i += 1) {
+        const angle = (Math.PI * 2 * i) / 6
+        spawnPuff(emitter.x, emitter.y, Math.cos(angle), Math.sin(angle), 260, false)
       }
       ensureRunning()
     },

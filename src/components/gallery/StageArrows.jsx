@@ -1,0 +1,52 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { cn } from '../../lib/cn'
+import LiquidGlass from '../glass/LiquidGlass'
+import Button from '../ui/Button'
+import { screenGlassStyle, springIconClass, stageButtonClass } from './previewControls'
+
+/**
+ * Previous / next arrows beside the phone, from `sm` up (phones swipe).
+ * Wrappers position them because Button is relative itself (it anchors its press ripple).
+ *
+ * @param {{ onNavigate: (step: -1 | 1) => void }} props
+ */
+export default function StageArrows({ onNavigate }) {
+  return (
+    <>
+      <span className="absolute top-1/2 -left-16 hidden -translate-y-1/2 sm:block">
+        <LiquidGlass radius="pill" rim={false} style={screenGlassStyle}>
+          <Button
+            variant="icon"
+            size="icon"
+            onClick={() => onNavigate(-1)}
+            aria-label="Previous photo"
+            className={stageButtonClass}
+          >
+            <ChevronLeft
+              aria-hidden="true"
+              size={20}
+              className={cn(springIconClass, 'group-hover/button:-translate-x-0.5')}
+            />
+          </Button>
+        </LiquidGlass>
+      </span>
+      <span className="absolute top-1/2 -right-16 hidden -translate-y-1/2 sm:block">
+        <LiquidGlass radius="pill" rim={false} style={screenGlassStyle}>
+          <Button
+            variant="icon"
+            size="icon"
+            onClick={() => onNavigate(1)}
+            aria-label="Next photo"
+            className={stageButtonClass}
+          >
+            <ChevronRight
+              aria-hidden="true"
+              size={20}
+              className={cn(springIconClass, 'group-hover/button:translate-x-0.5')}
+            />
+          </Button>
+        </LiquidGlass>
+      </span>
+    </>
+  )
+}

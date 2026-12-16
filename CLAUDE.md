@@ -41,19 +41,20 @@ src/
   data/                 # all page content (projects, experience, services, tech registry, gallery)
   sections/             # one component per page section (Hero, Services, Projects, Experience, Gallery)
   components/
-    layout/             # Navbar, Footer
-    ui/                 # reusable primitives (Button, HoverPreview, Section, Reveal, TechIcon, ShootingStars)
+    layout/             # Navbar, ThemeToggle, ScrollProgress, Footer, BrandWatermark
+    ui/                 # reusable primitives (Button, CopyButton, GlassCard, HoverPreview, Liquid, LiquidLetters, Ripples, Section, TitleWave, TechChips, Reveal, TechIcon, ShootingStars)
     services/           # service cards and theme-aware service illustrations
-    gallery/            # StackedGallery feature: deck, card, preview modal, phone frame, fan geometry
+    gallery/            # StackedGallery feature: deck, card, lift lens, fan geometry, and the viewer: an iPhone (PhoneFrame) running a Photos-style screen (nav bar, stage, scrubber, actions, info sheet)
     social/             # LinkedIn / X hover-preview headers and shared profile pieces
     loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
-    glass/              # LiquidGlass: refraction map math, filter hook, browser support check
+    glass/              # LiquidGlass, shared card glass recipe (cardGlass.js), refraction map math, filter hook, browser support check
     cursor/             # CustomCursor: astronaut (dark) / paper plane (light) art + canvas trail engine
     TechStackCarousel.jsx
-  hooks/                # custom hooks (useActiveSection, useAssetPreloader, useFinePointer)
+  hooks/                # custom hooks (useActiveSection, useAssetPreloader, useFinePointer, useLiquidHover, useRipple)
   intro/                # IntroContext, IntroProvider, useIntro: "has the visitor passed the loader"
   theme/                # ThemeContext, ThemeProvider, useTheme
   lib/cn.js             # className joiner
+  lib/jelly.js          # shared gel-like entrance (Reveal, Hero)
   lib/preload.js        # byte-tracked image preloading, font/page/paint readiness
 ```
 
@@ -99,7 +100,7 @@ src/
 
 - Function components declared as `export default function Name()`. Data, hooks and utilities use named exports.
 - React 19: pass `ref` as a normal prop (no `forwardRef`), render context as `<Context value>`, and read it with `use(Context)`.
-- Use `Button` (`components/ui/Button.jsx`) for buttons and button-styled links: `href` renders an `<a>`, `external` adds `target="_blank" rel="noopener noreferrer"`. Pick a `variant` (`surface` | `ghost` | `icon`) and `size` (`sm` | `md` | `lg` | `icon`) instead of overriding padding with `!` classes.
+- Use `Button` (`components/ui/Button.jsx`) for buttons and button-styled links: `href` renders an `<a>`, `external` adds `target="_blank" rel="noopener noreferrer"`. Pick a `variant` (`surface` | `ghost` | `icon`) and `size` (`sm` | `md` | `lg` | `icon`) instead of overriding padding with `!` classes. Button is `relative` (it anchors its press ripple), so to position one `absolute`, wrap it in a positioned element.
 - Use `TechIcon` with an id from the `tech` registry for any technology logo. Add new technologies to `data/tech.js` and reference them by id.
 - Build lists with semantic `<ul>/<li>`. Each page section is a `<section>`. Navigation uses real `<a href="#id">` links (smooth scroll and `scroll-mt-20` handle the offset).
 - Keep components small: if a file grows past ~150 lines or mixes concerns, extract sub-components or helpers.
@@ -107,9 +108,25 @@ src/
 ### Animation (framer-motion)
 
 - **Always respect reduced motion.** Read `useReducedMotion()` and either skip the animation (`initial={false}`) or set the duration to 0. CSS animations need a `prefers-reduced-motion` override.
-- For "fade up on scroll", use `<Reveal>` (`as`, `delay`, `amount`) instead of repeating `initial` / `whileInView` / `viewport` props.
+- For entrance on scroll, use `<Reveal>` (`as`, `delay`, `amount`) instead of repeating `initial` / `whileInView` / `viewport` props. It lands content like gel (`lib/jelly.js`): a spring rise plus out-of-phase scaleX/scaleY wobble pivoting on the bottom edge. Elements that repeatedly enter and leave a scrolling container use `popVariants` (bubble pop in, faster shrink out). Mount-time entrances (Hero) reuse the same `JELLY_HIDDEN` / `JELLY_SHOWN` / `jellyTransition(delay)`. Opacity always ends at 1 so glass inside keeps its backdrop.
 - Animate only `transform` and `opacity`. Do not animate layout properties (width, height, top, left).
 - Use springs for interactive motion (hover, drag, pose changes) and short eased tweens for fades. Exits should be faster than entrances.
+- **Liquid motion is the site's hover/press language** (`hooks/useLiquidHover.js`): elements lean toward the cursor, swell on hover and flatten with a wobble on press. `Button` has it built in, so every button gets it; don't add CSS `scale`/`translate` utilities to a Button, because framer-motion owns its transform. Plain links use `<Liquid>`. Cards use `<Liquid as="article" preset="card">` (or `GlassCard`, which wraps it) *inside* their `<Reveal>`, so the reveal and the liquid transforms live on different elements. New interactive elements should follow the same pattern.
+- **Micro-interactions** follow the same water/jelly language, stay small, and are off under reduced motion:
+  - Pressing a `Button` (or `<Liquid ripple>`) sends a water ripple from the press point (`useRipple` + `Ripples`, coloured by `currentColor`, clipped to the element's radius).
+  - Small CSS springs use the `ease-jelly` token (`--ease-jelly` in `@theme`, an overshooting cubic-bezier), always with `motion-reduce:transition-none motion-reduce:transform-none`. Button icons, footer link icons, card tech-chip icons (`TechChips`), carousel chip icons and the preview controls spring on hover (the X turns, chevrons nudge). Those transforms are on the icon, never the Button itself.
+  - Cards: Services highlight bullets swell, the illustration eases with `ease-jelly`, and each Experience timeline dot swells while its role card is hovered.
+  - Headings (Section titles, footer brand) rubber-band once on hover with `motion-safe:hover:animate-jelly` (`origin-bottom`, `inline-block`/`w-fit` so the hover area matches the text).
+  - Snapshots: deck cards ripple on press and zoom the photo slightly inside the frame when lifted. Below 480px, the fan's spread and rotation tighten so cards stay within the section. The viewer (`GalleryPreview`) is a physical iPhone (`PhoneFrame`, 19.5:9) sized to 80% of its previous viewport fit over the dimmed page. Its status bar reserves a grid column for the Dynamic Island so local time and iPhone-style cellular, Wi-Fi and battery icons never overlap it; the Island and icons resize responsively. Circular clear-glass back/more controls flank a centered glass album/count pill; the full photo canvas stays beneath the overlaid controls without cropping or changing aspect ratio. A translucent gradient footer fades into the photo beneath the filmstrip and five-action toolbar (Share, Like, Info, Filters, Delete) with no backdrop blur; compact screens tighten the strip and footer together. Glass controls and filter/overflow menus use visible LiquidGlass refraction without white rims. The viewer has no download or save action. Like beats, double-clicking bursts a heart, and Info raises a glass sheet. Deleting only hides a photo until reload. Likes last only while the viewer is open.
+  - The Hero name and the footer watermark share `LiquidLetters`: letters rise in like water, bob on a CSS swell and bulge near the cursor. The Hero version waits for `hasEntered`. It's aria-hidden, so the heading carries an `aria-label`; it's solid colour because a clipped gradient can't span independently moving letters.
+  - Navbar `ScrollProgress` hairline (scaleX on a spring); footer email `CopyButton` (icon morphs to a check or cross, announced via `role="status"`); footer "Back to top" with a rising arrow; `TitleWave` draws a small wave under each section title on first view.
+  - The navbar's active section is one subtle neutral bubble (`layoutId`, `bg-gray-900/6 dark:bg-white/10`, no accent colour) that springs between links; the theme icon spins and pops between sun and moon (`ThemeToggle`).
+  - Ambient loops (`animate-water-ring` on the current Experience dot, `animate-heartbeat` on the footer heart while hovered) are `@theme` keyframes used with `motion-safe:`.
+- **Performance rules** (the site animates a lot, so keep each frame cheap):
+  - Endless loops go in CSS keyframes (`@theme` `--animate-*`), not framer-motion `repeat: Infinity`, so they run on the compositor. Pause them offscreen (`[animation-play-state:paused]` from `useInView`).
+  - Don't call `getBoundingClientRect` on every pointermove: cache it per hover (`useLiquidHover`) or per visit (`BrandWatermark`).
+  - Follow the cursor by moving a pre-drawn layer with `x`/`y` (the deck glare), not by rebuilding a `background-image` each frame, and avoid `mix-blend-mode` on moving layers.
+  - Keep springs at a damping ratio of about 0.4 or higher; lower ones wobble for over a second and keep many elements animating.
 - Gate hover-only effects to `pointerType === 'mouse'` so touch taps don't trigger a hover state followed by a click.
 - Pull magic numbers (spring configs, offsets, durations) into named constants at the top of the file.
 
@@ -130,10 +147,12 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 
 ### Glass
 
-- Use `LiquidGlass` (`components/glass/LiquidGlass.jsx`) for glass surfaces, not buttons or tech-stack chips. `Button` variants (`surface`, `ghost`, `icon`) stay flat; do not wrap them in LiquidGlass or add a glass variant. Tech-stack chips stay flat and static.
-- Reserve glass for standalone chrome where it improves hierarchy. Keep buttons readable and visually distinct, and keep photo-first gallery cards photographic rather than adding glass overlays that obscure images or multiply refraction work.
+- Use `LiquidGlass` (`components/glass/LiquidGlass.jsx`) for glass surfaces, not buttons or tech-stack chips. `Button` variants (`surface`, `ghost`, `icon`) stay flat; do not wrap them in LiquidGlass or add a glass variant. Tech-stack chips stay flat (no glass): they only get liquid motion, popping in and out of the strip with `popVariants` from `lib/jelly.js` and wobbling on hover via `<Liquid>`. Floating cards share one glass recipe, `CARD_GLASS` / `CARD_GLASS_CLASS` in `components/glass/cardGlass.js`: the Hero hover previews (`HoverPreview`) and the Project, Service and Experience cards (`GlassCard`, `components/ui/GlassCard.jsx`). Tune the glass there, not per card. Section cards are fully clear: no background colour (`bg-transparent`), no white ring (`rim={false}`), no white wash (`sheen={false}`), no gradient overlays, and `interactive={false}`. They read as panes through stronger squircle optics (`PANE_OPTICS` in `GlassCard.jsx`) and a deep `shadow-black` shadow, and their content is fully opaque (solid chip and badge fills, gray-800 / gray-100 text) instead of relying on a card fill.
+- The Photos viewer is a screenshot-specific exception: its icon controls sit on clear, visibly refractive LiquidGlass capsules without a white rim, and its popovers use LiquidGlass. Keep other `Button` variants flat. Do not offer saving or downloading gallery images.
+- Reserve glass for standalone chrome where it improves hierarchy. Keep buttons readable and visually distinct. Snapshot deck cards get a subtle glass lens (`strength="subtle"`, `aberration={false}`), but only on the lifted card, so just one refraction filter runs while the deck fans out. Don't put glass on every card at once.
 - **Strength presets:** `strength="strong"` (default) has a circular-cap bezel, lens magnification and a visible rainbow fringe. `strength="subtle"` is a thin rim bend only. Explicit `bezel`, `thickness`, `ior`, `magnify` and `profile` props override the preset. Bezel and thickness are automatically capped by the element's size.
-- **Performance:** use `aberration={false}` (one filter pass instead of three) when there are many glass elements or they move.
+- **Performance:** a backdrop filter re-renders whenever anything behind it moves (the starfield canvas, scrolling). Use `aberration={false}` (one filter pass instead of three) when there are many glass elements, when they move, or when content scrolls under them (the fixed navbar). Grids of glass cards refract only while hovered: `GlassCard` passes `refract={isHovered}`, which pauses the filter and fallback blur but keeps the map ready.
+- **Optics limits:** a `circle` profile with a very high `ior` and a thick lens tears at the corners, so prefer `profile="squircle"` for strong refraction.
 - **Clear, not frosted:** refraction comes from an SVG displacement map (`refraction.js`). Gloss and reflections come from the `.liquid-glass*` CSS layers in `index.css`. Keep blur at 2px or less, including in the fallback.
 - **Refraction needs detail behind it.** Over a flat colour (such as a dark card's opaque surface) the glass bends nothing visible and shows only its gloss. Debug with the `data-glass="refract" | "fallback"` attribute in DevTools.
 - **Chromium only for refraction, by design.** Safari and Firefox get the `.liquid-glass-fallback` look (same rim, sheen and shadow, with no bending). Don't try to force refraction there.
@@ -146,16 +165,17 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 
 - On mouse/trackpad devices (`useFinePointer`), `CustomCursor` replaces the system cursor. Dark mode shows a mini astronaut whose jetpack puffs air wisps; light mode shows a paper plane trailing a fading dashed pencil line. Touch devices get nothing extra.
 - The system cursor is hidden through `html.custom-cursor * { cursor: none !important }`. `cursor-pointer` classes stay in the code anyway, since they're the fallback whenever the custom cursor isn't active.
-- **Click precision comes first:** the art's `hotspot` (in `CursorArt.jsx`) sits exactly on the pointer with no lag. Only tilt, scale, idle bob and the trail add motion. If you redraw the art, update its `hotspot` and `emitter` coordinates.
+- **Click precision comes first:** the art's `hotspot` (in `CursorArt.jsx`) sits exactly on the pointer with no lag. Only tilt, scale and cursor-local details (idle bob, trail and feedback pulses) add motion. If you redraw the art, update its `hotspot` and `emitter` coordinates.
 - **The trail is a plain-JS canvas engine** (`cursor/trail.js`) that runs only while there's something to draw. Don't move it into React state.
 - Hovering anything matching `INTERACTIVE` (links, enabled buttons, `[role="button"]` and so on) grows the cursor and shows a glow; pressing squishes it.
-- Reduced motion keeps the custom art but drops the trail, tilt and bob.
+- Interactive hover adds a single ring pulse and theme-specific art response; a primary click ripples from the hotspot and bursts the astronaut's exhaust. These effects don't move the hotspot and are disabled for reduced motion.
+- Reduced motion keeps the custom art but drops the trail, tilt, bob and decorative pulses.
 - It's rendered last in `App.jsx` at `z-999` (trail) and `z-1000` (cursor), so it sits above the loader (`z-150`) and the gallery preview (`z-100`). Keep new overlays below `z-999`.
 
 ### Accessibility
 
 - Decorative icons and SVGs: `aria-hidden="true"`. Icon-only buttons need an `aria-label`.
-- Modals and overlays: `role="dialog"`, `aria-modal`, close on Esc and backdrop click, keep focus trapped inside, restore focus to the opener when closed, lock page scroll, and render through a portal to `document.body` (see `components/gallery/GalleryPreview.jsx`).
+- Modals and overlays: `role="dialog"`, `aria-modal`, close on Esc and backdrop (or empty canvas) click, keep focus trapped inside, restore focus to the opener when closed, lock page scroll, and render through a portal to `document.body` (see `components/gallery/GalleryPreview.jsx`).
 - Every meaningful image needs a descriptive `alt`. Duplicated or decorative images get `alt=""`.
 - Never remove focus outlines without a `focus-visible:` replacement.
 

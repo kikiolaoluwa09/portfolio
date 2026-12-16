@@ -16,6 +16,8 @@ const VELOCITY_SMOOTHING = 0.4 // share of the previous velocity kept each move
 
 const TILT_SPRING = { stiffness: 200, damping: 20 }
 const SCALE_SPRING = { type: 'spring', stiffness: 420, damping: 24 }
+const HOVER_PING_TRANSITION = { duration: 0.36, ease: 'easeOut' }
+const CLICK_RIPPLE_TRANSITION = { duration: 0.42, ease: 'easeOut' }
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
@@ -45,6 +47,7 @@ function CursorLayer() {
   const [isVisible, setIsVisible] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
   const [isPressed, setIsPressed] = useState(false)
+  const [clickPulse, setClickPulse] = useState(0)
 
   useEffect(() => {
     artRef.current = art
@@ -108,7 +111,10 @@ function CursorLayer() {
     }
 
     const handleDown = (event) => {
-      if (event.pointerType === 'mouse') setIsPressed(true)
+      if (event.pointerType !== 'mouse' || event.button !== 0) return
+      setIsPressed(true)
+      if (!shouldReduceMotion) setClickPulse((current) => current + 1)
+      trailRef.current?.burst()
     }
     const handleUp = () => setIsPressed(false)
     const handleLeave = () => {
@@ -177,12 +183,51 @@ function CursorLayer() {
               isDark ? 'bg-sky-300/35' : 'bg-gray-900/15',
             )}
           />
+          <motion.span
+            aria-hidden="true"
+            animate={
+              shouldReduceMotion || !isHovering
+                ? { opacity: 0, scale: 0.7 }
+                : { opacity: [0, 0.55, 0], scale: [0.7, 1, 1.35] }
+            }
+            transition={shouldReduceMotion ? { duration: 0 } : HOVER_PING_TRANSITION}
+            style={{ left: hotspotX - 11, top: hotspotY - 11 }}
+            className={cn(
+              'absolute h-[22px] w-[22px] rounded-full border',
+              isDark ? 'border-sky-200/80' : 'border-gray-700/50',
+            )}
+          />
+          {clickPulse > 0 && (
+            <motion.span
+              key={clickPulse}
+              initial={{ opacity: 0.75, scale: 0.35 }}
+              animate={{ opacity: 0, scale: 2.4 }}
+              transition={CLICK_RIPPLE_TRANSITION}
+              style={{ left: hotspotX - 15, top: hotspotY - 15 }}
+              className={cn(
+                'absolute h-[30px] w-[30px] rounded-full border',
+                isDark ? 'border-sky-200/90' : 'border-gray-700/65',
+              )}
+            />
+          )}
           <motion.div
             animate={shouldReduceMotion || !isDark ? undefined : { y: [-1, 1] }}
             transition={{ duration: 1.8, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
             className="relative"
           >
-            {isDark ? <AstronautArt /> : <PaperPlaneArt />}
+            {isDark ? (
+              <AstronautArt
+                isHovering={isHovering}
+                isPressed={isPressed}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            ) : (
+              <PaperPlaneArt
+                isHovering={isHovering}
+                isPressed={isPressed}
+                shouldReduceMotion={shouldReduceMotion}
+              />
+            )}
           </motion.div>
         </motion.div>
       </motion.div>
