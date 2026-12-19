@@ -1,149 +1,157 @@
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-} from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
+import { useRef } from 'react'
 import { useLiquidHover } from '../../hooks/useLiquidHover'
 import { useRipple } from '../../hooks/useRipple'
 import { cn } from '../../lib/cn'
-import Ripples from '../ui/Ripples'
-import LiftLens from './LiftLens'
+import DeckCardFace from './DeckCardFace'
+import { useCardTilt } from './useCardTilt'
+import { useDeckDrag } from './useDeckDrag'
 
 const POSE_SPRING = { type: 'spring', stiffness: 320, damping: 26, mass: 0.8 }
-const TILT_SPRING = { stiffness: 260, damping: 22 }
-const MAX_TILT_DEG = 10
-const INTRO_STAGGER_SECONDS = 0.035
 const INTRO_POSE = { x: 0, y: 12, rotate: 0, scale: 0.88, opacity: 1 }
 
 /**
- * One photo in the deck. The outer button carries the fan pose; the inner face
- * tilts in 3D toward the cursor with a glare that follows it (mouse only), and wobbles like
- * water on hover and press. The lifted card alone gets a glass lens: one refraction filter at a
- * time keeps the fanning deck smooth. Lifting zooms the photo slightly inside its frame, and a
- * press sends a water ripple across it.
+ * One photo in the deck. Each transform has its own layer: the <li> follows the finger along the
+ * screen's axes, the button inside carries the fan pose, and the face tilts in 3D and wobbles
+ * like water.
+ *
+ * Mouse: hover lifts, click opens, press and move drags. Touch: a first tap (or a hold) lifts and
+ * a second tap opens, because so little of each card shows on a phone. Keyboard: focus lifts,
+ * Enter opens, Shift + left / right moves the card.
  */
 export default function DeckCard({
-  ref,
-  index,
-  count,
   image,
   pose,
   zIndex,
+  delay,
   isLifted,
+  isDragging,
   hasEnteredView,
-  introComplete,
-  onIntroComplete,
+  onPoseSettled,
   onLift,
   onDrop,
   onOpen,
+  onMoveBy,
+  drag: { limit, onStart, onMove, onEnd },
 }) {
   const shouldReduceMotion = useReducedMotion()
+  const buttonRef = useRef(null)
+  // The latest pointer press, so its click knows whether the card was already lifted. Focus
+  // lifts the card before the click arrives, so `isLifted` alone would be too late.
+  const pressRef = useRef(null)
   const liquid = useLiquidHover()
   const ripple = useRipple()
-  const targetPose = { ...pose, opacity: 1 }
-  const animatePose = hasEnteredView || shouldReduceMotion ? targetPose : INTRO_POSE
-  const introDelay = hasEnteredView && !introComplete ? index * INTRO_STAGGER_SECONDS : 0
-
-  // Cursor position over the card, normalised to 0..1 (0.5 = centre).
-  const pointerX = useMotionValue(0.5)
-  const pointerY = useMotionValue(0.5)
-  const rotateY = useSpring(useTransform(pointerX, [0, 1], [-MAX_TILT_DEG, MAX_TILT_DEG]), TILT_SPRING)
-  const rotateX = useSpring(useTransform(pointerY, [0, 1], [MAX_TILT_DEG, -MAX_TILT_DEG]), TILT_SPRING)
-  // The glare is a pre-drawn highlight twice the card's size, centred on its top-left corner and
-  // moved by transform, so following the cursor never repaints. Translate % is of its own size
-  // (2x the card), hence the 50%.
-  const glareX = useTransform(pointerX, (value) => `${value * 50}%`)
-  const glareY = useTransform(pointerY, (value) => `${value * 50}%`)
-
-  const handlePointerLeave = (event) => {
-    liquid.handlers.onPointerLeave?.(event)
-    pointerX.set(0.5)
-    pointerY.set(0.5)
-  }
+  const tilt = useCardTilt()
+  const drag = useDeckDrag({
+    buttonRef,
+    onHold: onLift,
+    onStart: () => {
+      // Let go of the press squash and cursor lean: the card is in the hand now.
+      liquid.handlers.onPointerCancel?.()
+      onStart()
+    },
+    limit,
+    onMove,
+    onEnd,
+  })
 
   const handlePointerEnter = (event) => {
     liquid.handlers.onPointerEnter?.(event)
-    // Touch and pen "hover" fire right before a tap; lifting is left to focus/click there.
+    // Touch "hover" fires right before a tap; lifting is left to the tap or hold there.
     if (event.pointerType === 'mouse') onLift()
   }
 
+  const handlePointerDown = (event) => {
+    pressRef.current = { pointerType: event.pointerType, wasLifted: isLifted }
+    liquid.handlers.onPointerDown?.(event)
+    ripple.spawn(event)
+    tilt.track(event)
+    drag.handlers.onPointerDown(event)
+  }
+
   const handlePointerMove = (event) => {
+    drag.handlers.onPointerMove(event)
+    // Leaning toward the cursor is for hovering; a pressed or dragged card keeps still under it.
+    if (event.pointerType !== 'mouse' || event.buttons !== 0) return
     liquid.handlers.onPointerMove?.(event)
-    if (event.pointerType !== 'mouse' || shouldReduceMotion) return
-    const rect = event.currentTarget.getBoundingClientRect()
-    pointerX.set((event.clientX - rect.left) / rect.width)
-    pointerY.set((event.clientY - rect.top) / rect.height)
+    tilt.track(event)
+  }
+
+  const handlePointerUp = (event) => {
+    liquid.handlers.onPointerUp?.(event)
+    drag.handlers.onPointerUp(event)
+  }
+
+  const handlePointerCancel = (event) => {
+    liquid.handlers.onPointerCancel?.(event)
+    drag.handlers.onPointerCancel(event)
+  }
+
+  const handlePointerLeave = (event) => {
+    liquid.handlers.onPointerLeave?.(event)
+    tilt.reset()
+  }
+
+  const handleClick = () => {
+    const press = pressRef.current
+    pressRef.current = null
+    const isFirstTap = press && press.pointerType !== 'mouse' && !press.wasLifted
+    if (isFirstTap) onLift({ isTap: true })
+    else onOpen()
+  }
+
+  const handleKeyDown = (event) => {
+    pressRef.current = null
+    if (event.key === 'Escape') drag.cancelDrag()
+    else if (event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault()
+      onMoveBy(event.key === 'ArrowLeft' ? -1 : 1)
+    }
   }
 
   return (
-    <motion.button
-      ref={ref}
-      type="button"
-      aria-label={`Open ${image.alt}`}
-      aria-haspopup="dialog"
-      onPointerEnter={handlePointerEnter}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-      onPointerDown={(event) => {
-        liquid.handlers.onPointerDown?.(event)
-        ripple.spawn(event)
-      }}
-      onPointerUp={liquid.handlers.onPointerUp}
-      onPointerCancel={liquid.handlers.onPointerCancel}
-      onFocus={onLift}
-      onBlur={onDrop}
-      onClick={onOpen}
-      initial={shouldReduceMotion ? false : INTRO_POSE}
-      animate={animatePose}
-      onAnimationComplete={index === count - 1 && hasEnteredView ? onIntroComplete : undefined}
-      transition={shouldReduceMotion ? { duration: 0 } : { ...POSE_SPRING, delay: introDelay }}
-      style={{ zIndex }}
-      className="absolute h-44 w-30 origin-bottom cursor-pointer rounded-2xl outline-none perspective-[900px] focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white sm:h-64 sm:w-44 md:h-72 md:w-48 dark:focus-visible:ring-offset-canvas"
+    // The box ignores pointers: it stays upright in the middle of the deck, where it would cover
+    // the cards fanned out behind it.
+    <motion.li
+      style={{ ...drag.style, zIndex }}
+      className="pointer-events-none absolute h-44 w-30 sm:h-64 sm:w-44 md:h-72 md:w-48"
     >
-      <motion.div
-        ref={liquid.triggerRef}
-        style={shouldReduceMotion ? undefined : { rotateX, rotateY, ...liquid.triggerStyle }}
+      <motion.button
+        ref={buttonRef}
+        type="button"
+        aria-label={`Open ${image.alt}`}
+        aria-haspopup="dialog"
+        aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
+        {...drag.handlers}
+        onPointerEnter={handlePointerEnter}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
+        onPointerLeave={handlePointerLeave}
+        onFocus={() => onLift()}
+        onBlur={onDrop}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+        initial={shouldReduceMotion ? false : INTRO_POSE}
+        animate={hasEnteredView || shouldReduceMotion ? { ...pose, opacity: 1 } : INTRO_POSE}
+        onAnimationComplete={onPoseSettled}
+        transition={shouldReduceMotion ? { duration: 0 } : { ...POSE_SPRING, delay }}
         className={cn(
-          'relative h-full w-full overflow-hidden rounded-2xl text-white border-2 border-white/90 bg-zinc-100 transition-shadow duration-300 dark:border-zinc-700/90 dark:bg-zinc-900',
-          isLifted
-            ? 'shadow-[0_28px_48px_-14px_rgba(0,0,0,0.55)]'
-            : 'shadow-[0_18px_38px_-12px_rgba(0,0,0,0.45)]',
+          'pointer-events-auto block size-full origin-bottom touch-pan-y touch-pinch-zoom select-none rounded-2xl outline-none perspective-[900px] [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper dark:focus-visible:ring-sky-500 dark:focus-visible:ring-offset-canvas',
+          isDragging ? 'cursor-grabbing' : 'cursor-pointer',
         )}
       >
-        <img
-          src={image.src}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className={cn(
-            'h-full w-full select-none object-cover transition-transform duration-500 ease-jelly motion-reduce:transition-none',
-            isLifted && 'scale-[1.06] motion-reduce:scale-100',
-          )}
+        <DeckCardFace
+          ref={liquid.triggerRef}
+          image={image}
+          isLifted={isLifted}
+          isDragging={isDragging}
+          style={{ ...tilt.tiltStyle, ...liquid.triggerStyle }}
+          glareStyle={tilt.glareStyle}
+          ripple={ripple}
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-white/15"
-        />
-        <LiftLens isLifted={isLifted} />
-        <Ripples ripples={ripple.ripples} onDone={ripple.remove} />
-        {!shouldReduceMotion && (
-          <motion.div
-            aria-hidden="true"
-            initial={false}
-            animate={{ opacity: isLifted ? 1 : 0 }}
-            transition={{ duration: 0.2 }}
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <motion.span
-              style={{ x: glareX, y: glareY }}
-              className="absolute -top-full -left-full h-[200%] w-[200%] bg-[radial-gradient(circle,rgb(255_255_255/0.3),transparent_45%)]"
-            />
-          </motion.div>
-        )}
-      </motion.div>
-    </motion.button>
+      </motion.button>
+    </motion.li>
   )
 }

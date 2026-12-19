@@ -33,7 +33,8 @@
 
     <!-- Boot loader: visible while the JS bundle downloads, removed by IntroProvider
          once React's LoadingScreen takes over. The track sits at the viewport centre,
-         exactly where LoadingScreen draws its own. -->
+         exactly where LoadingScreen draws its own. The light colours repeat the
+         ink, paper and line tokens in src/index.css. -->
     <style>
       #boot-loader {
         position: fixed;
@@ -42,8 +43,8 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        color: #1f2937;
-        background: #fff radial-gradient(circle, #d1d5db 1px, transparent 1px) 0 0 / 20px 20px;
+        color: #111827;
+        background: #f5f9fe radial-gradient(circle, #c9d8ea 1px, transparent 1px) 0 0 / 20px 20px;
       }
       .dark #boot-loader {
         color: #fff;

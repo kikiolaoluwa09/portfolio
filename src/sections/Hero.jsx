@@ -29,11 +29,11 @@ export default function Hero() {
   return (
     <section
       id="home"
-      className="relative flex min-h-[calc(100svh-1rem)] items-center justify-center overflow-hidden px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:min-h-[85vh] lg:pt-36 lg:pb-20"
+      className="relative flex min-h-[calc(100svh-1rem)] items-center justify-center overflow-x-clip px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:min-h-[85vh] lg:pt-36 lg:pb-20"
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-br from-gray-100/20 via-transparent to-gray-200/20 dark:from-gray-900/20 dark:to-gray-800/20"
+        className="absolute inset-0 bg-linear-to-br from-mist/50 via-transparent to-mist-strong/30 dark:from-gray-900/20 dark:to-gray-800/20"
       />
 
       <motion.div
@@ -48,7 +48,7 @@ export default function Hero() {
             that each move on their own. */}
         <h1
           aria-label={`Hi, I’m ${site.name}`}
-          className="text-3xl font-bold leading-tight text-gray-900 sm:text-4xl lg:text-5xl xl:text-6xl dark:text-white"
+          className="text-3xl font-bold leading-tight text-ink sm:text-4xl lg:text-5xl xl:text-6xl dark:text-white"
         >
           <LiquidLetters
             text={`Hi, I’m ${site.name}`}
@@ -61,7 +61,7 @@ export default function Hero() {
           />
         </h1>
 
-        <p className="font-hand mx-auto max-w-xl text-lg leading-relaxed text-gray-600 lg:text-xl dark:text-gray-100">
+        <p className="font-hand mx-auto max-w-xl text-lg leading-relaxed text-ink-muted lg:text-xl dark:text-gray-100">
           {site.tagline}
         </p>
 
@@ -123,7 +123,6 @@ export default function Hero() {
               href={site.social.linkedin}
               external
               icon={<SiLinkedin aria-hidden="true" size={16} color="#0A66C2" />}
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               aria-describedby="linkedin-preview"
             >
               LinkedIn
@@ -140,7 +139,6 @@ export default function Hero() {
               href={site.social.x}
               external
               icon={<SiX aria-hidden="true" size={16} />}
-              className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80"
               aria-describedby="x-preview"
             >
               Twitter

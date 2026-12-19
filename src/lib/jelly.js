@@ -42,3 +42,9 @@ export const popVariants = {
     transition: { scaleX: POP_X, scaleY: POP_Y, opacity: POP_FADE_IN },
   },
 }
+
+/** Parent of a list whose items use `popVariants`: they bubble in one after another. */
+export const popListVariants = {
+  hidden: {},
+  shown: { transition: { delayChildren: 0.15, staggerChildren: 0.05 } },
+}

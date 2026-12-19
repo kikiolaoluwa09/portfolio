@@ -14,7 +14,7 @@ const motionTags = { li: motion.li, span: motion.span }
 /**
  * One technology as a flat chip with liquid motion only (no glass surface). Two layers, so
  * each transform has one owner: the outer element pops in and out of the strip, and `Liquid`
- * swells and wobbles on hover.
+ * swells and wobbles on hover and ripples on press.
  */
 function TechChip({ id, as, rootRef, shouldReduceMotion }) {
   const Component = motionTags[as]
@@ -29,10 +29,10 @@ function TechChip({ id, as, rootRef, shouldReduceMotion }) {
 
   return (
     <Component className="flex shrink-0" {...popProps}>
-      <Liquid className="group/chip items-center gap-2 rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-gray-700 dark:border-gray-800 dark:bg-surface dark:text-gray-100">
+      <Liquid ripple className="group/chip items-center gap-2 rounded-lg border border-line bg-mist px-3 py-2 text-ink-muted dark:border-gray-800 dark:bg-surface dark:text-gray-100">
         <TechIcon
           id={id}
-          className="text-[18px] transition-transform duration-300 ease-jelly group-hover/chip:-rotate-12 group-hover/chip:scale-125 motion-reduce:transition-none motion-reduce:transform-none"
+          className="text-[18px] transition-transform duration-300 ease-jelly group-hover/chip:-rotate-12 group-hover/chip:scale-125 group-active/chip:-rotate-12 group-active/chip:scale-125 motion-reduce:transition-none motion-reduce:transform-none"
         />
         <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
       </Liquid>
@@ -40,7 +40,7 @@ function TechChip({ id, as, rootRef, shouldReduceMotion }) {
   )
 }
 
-const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-white to-transparent sm:w-16 dark:from-canvas'
+const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-paper to-transparent sm:w-16 dark:from-canvas'
 
 /**
  * Infinite marquee of technologies. The list is rendered twice so the CSS

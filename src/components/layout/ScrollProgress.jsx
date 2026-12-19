@@ -16,7 +16,7 @@ export default function ScrollProgress() {
     <motion.span
       aria-hidden="true"
       style={{ scaleX: shouldReduceMotion ? scrollYProgress : smoothProgress }}
-      className="pointer-events-none absolute inset-x-6 bottom-1 z-10 h-0.5 origin-left rounded-full bg-gray-900/25 dark:bg-white/30"
+      className="pointer-events-none absolute inset-x-6 bottom-1 z-10 h-0.5 origin-left rounded-full bg-accent/60 dark:bg-white/30"
     />
   )
 }

@@ -1,97 +1,59 @@
-import { AnimatePresence, useInView, useReducedMotion } from 'framer-motion'
-import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
+import { AnimatePresence } from 'framer-motion'
+import { useCallback, useState } from 'react'
 import { createPortal } from 'react-dom'
-import DeckCard from './DeckCard'
-import { cardPose } from './fan'
 import GalleryPreview from './GalleryPreview'
-
-const COMPACT_DECK_QUERY = '(max-width: 479px)'
-
-function subscribeToCompactDeck(onChange) {
-  const media = window.matchMedia(COMPACT_DECK_QUERY)
-  media.addEventListener('change', onChange)
-  return () => media.removeEventListener('change', onChange)
-}
-
-function getCompactDeck() {
-  return window.matchMedia(COMPACT_DECK_QUERY).matches
-}
+import SnapshotDeck from './SnapshotDeck'
 
 /**
- * Fanned photo deck. Hovering (mouse) or focusing a card lifts it and parts its
- * neighbours; clicking / tapping / Enter opens it in a full-screen, Photos-style viewer.
+ * Snapshots: a fanned deck whose cards can be lifted, dragged into a new order and opened in a
+ * full-screen, Photos-style viewer. The deck and the viewer's filmstrip share one list, so they
+ * always show the same photos in the same order. Reordering and deleting last until reload.
  *
  * @param {{ images: Array<{ src: string, alt: string }> }} props
  */
 export default function StackedGallery({ images }) {
-  const shouldReduceMotion = useReducedMotion()
-  const isCompactDeck = useSyncExternalStore(subscribeToCompactDeck, getCompactDeck, () => false)
-  const deckRef = useRef(null)
-  const hasEnteredView = useInView(deckRef, { once: true, amount: 0.25 })
-  const [liftedIndex, setLiftedIndex] = useState(null)
-  const [preview, setPreview] = useState(null) // { index, direction } | null
-  const [introComplete, setIntroComplete] = useState(false)
-  const [removedSources, setRemovedSources] = useState(() => new Set())
+  const [photos, setPhotos] = useState(images)
+  const [preview, setPreview] = useState(null) // { src, direction } | null
+  const count = photos.length
+  const previewIndex = preview ? photos.findIndex((photo) => photo.src === preview.src) : -1
 
-  const visibleImages = images.filter((image) => !removedSources.has(image.src))
-  const count = visibleImages.length
-
+  const openPreview = useCallback((src) => setPreview({ src, direction: 0 }), [])
   const closePreview = useCallback(() => setPreview(null), [])
-  const completeIntro = useCallback(() => setIntroComplete(true), [])
-  const removePreview = useCallback(
-    (src) => {
-      setRemovedSources((current) => new Set(current).add(src))
-      setPreview((current) => {
-        if (!current || count <= 1) return null
-        return { index: Math.min(current.index, count - 2), direction: 0 }
-      })
-    },
-    [count],
-  )
   const navigatePreview = useCallback(
     (step) =>
-      setPreview((current) =>
-        current && { index: (current.index + step + count) % count, direction: step },
-      ),
-    [count],
+      setPreview((current) => {
+        if (!current) return null
+        const index = photos.findIndex((photo) => photo.src === current.src)
+        return { src: photos[(index + step + count) % count].src, direction: step }
+      }),
+    [photos, count],
   )
   // Jumping from the filmstrip slides in from the side the photo sits on.
   const selectPreview = useCallback(
     (index) =>
-      setPreview((current) =>
-        current && current.index !== index ? { index, direction: index > current.index ? 1 : -1 } : current,
-      ),
-    [],
+      setPreview((current) => {
+        if (!current) return null
+        const currentIndex = photos.findIndex((photo) => photo.src === current.src)
+        if (currentIndex === index) return current
+        return { src: photos[index].src, direction: index > currentIndex ? 1 : -1 }
+      }),
+    [photos],
   )
+
+  const removePhoto = (src) => {
+    const index = photos.findIndex((photo) => photo.src === src)
+    const remaining = photos.filter((photo) => photo.src !== src)
+    const next = remaining[Math.min(index, remaining.length - 1)]
+    setPhotos(remaining)
+    setPreview(next ? { src: next.src, direction: 0 } : null)
+  }
 
   return (
     <>
       {count > 0 ? (
-        <div
-          ref={deckRef}
-          className="relative flex h-72 w-full items-center justify-center sm:h-88"
-          onPointerLeave={() => setLiftedIndex(null)}
-        >
-          {visibleImages.map((image, index) => (
-            <DeckCard
-              key={image.src}
-              index={index}
-              count={count}
-              image={image}
-              pose={cardPose(index, count, liftedIndex, shouldReduceMotion, isCompactDeck)}
-              zIndex={index === liftedIndex ? count + 1 : index + 1}
-              hasEnteredView={hasEnteredView}
-              introComplete={introComplete}
-              onIntroComplete={completeIntro}
-              isLifted={index === liftedIndex}
-              onLift={() => setLiftedIndex(index)}
-              onDrop={() => setLiftedIndex((current) => (current === index ? null : current))}
-              onOpen={() => setPreview({ index, direction: 0 })}
-            />
-          ))}
-        </div>
+        <SnapshotDeck images={photos} onReorder={setPhotos} onOpen={openPreview} />
       ) : (
-        <p role="status" className="py-12 text-center text-gray-600 dark:text-gray-300">
+        <p role="status" className="py-12 text-center text-ink-muted dark:text-gray-300">
           No snapshots left in this visit.
         </p>
       )}
@@ -99,16 +61,16 @@ export default function StackedGallery({ images }) {
       {/* Portalled so the fixed overlay escapes the app's stacking contexts (navbar, z-10 wrapper). */}
       {createPortal(
         <AnimatePresence>
-          {preview && (
+          {previewIndex !== -1 && (
             <GalleryPreview
               key="gallery-preview"
-              images={visibleImages}
-              index={preview.index}
+              images={photos}
+              index={previewIndex}
               direction={preview.direction}
               onClose={closePreview}
               onNavigate={navigatePreview}
               onSelect={selectPreview}
-              onDelete={removePreview}
+              onDelete={removePhoto}
             />
           )}
         </AnimatePresence>,

@@ -8,9 +8,9 @@ import Ripples from './Ripples'
 
 const variantClasses = {
   surface:
-    'rounded-lg bg-gray-200 text-gray-900 transition-colors duration-150 hover:bg-gray-300 dark:bg-surface dark:text-gray-100 dark:hover:bg-surface-hover',
+    'rounded-lg border border-line bg-mist text-ink transition-colors duration-150 hover:bg-mist-strong dark:border-transparent dark:bg-surface dark:text-gray-100 dark:hover:bg-surface-hover',
   ghost:
-    'rounded-xl text-gray-600 transition-colors duration-150 hover:text-gray-900 dark:text-gray-100 dark:hover:text-white',
+    'rounded-xl text-ink-muted transition-colors duration-150 hover:text-ink dark:text-gray-100 dark:hover:text-white',
   icon:
     'items-center justify-center rounded-full transition-colors duration-150',
 }
@@ -25,9 +25,10 @@ const sizeClasses = {
 const defaultSize = { surface: 'lg', ghost: 'md', icon: 'icon' }
 
 // The icon springs a little on hover (ease-jelly overshoots). Tailwind v4 only applies
-// hover: on hover-capable devices, so touch taps don't leave it stuck.
+// hover: on hover-capable devices, so touch taps don't leave it stuck; active: gives touch the
+// same spring while pressed.
 const iconClass =
-  'inline-flex transition-transform duration-300 ease-jelly group-hover/button:-rotate-8 group-hover/button:scale-115 motion-reduce:transition-none motion-reduce:transform-none'
+  'inline-flex transition-transform duration-300 ease-jelly group-hover/button:-rotate-8 group-hover/button:scale-115 group-active/button:-rotate-8 group-active/button:scale-115 motion-reduce:transition-none motion-reduce:transform-none'
 
 const POINTER_EVENTS = ['onPointerEnter', 'onPointerMove', 'onPointerLeave', 'onPointerDown', 'onPointerUp', 'onPointerCancel']
 
@@ -67,7 +68,7 @@ export default function Button({
   )
 
   const classes = cn(
-    'group/button relative inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80',
+    'group/button relative inline-flex cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:focus-visible:ring-sky-400/80',
     variantClasses[variant],
     sizeClasses[size],
     className,

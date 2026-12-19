@@ -13,7 +13,7 @@ export default function TitleWave() {
       aria-hidden="true"
       viewBox="0 0 100 12"
       fill="none"
-      className="mx-auto mb-4 block h-3 w-20 text-gray-300 dark:text-gray-600"
+      className="mx-auto mb-4 block h-3 w-20 text-accent/45 dark:text-gray-600"
     >
       <motion.path
         d={WAVE_PATH}

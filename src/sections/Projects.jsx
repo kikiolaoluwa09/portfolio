@@ -25,20 +25,20 @@ function ProjectCard({ project, index }) {
         <div className="relative z-10 flex h-full min-w-0 flex-col">
           <h3 className="mb-3 break-words text-base font-semibold leading-snug sm:mb-4 sm:text-xl">{title}</h3>
 
-          <p className="mb-3 text-sm leading-relaxed text-gray-800 sm:mb-4 dark:text-gray-100">
+          <p className="mb-3 text-sm leading-relaxed text-ink sm:mb-4 dark:text-gray-100">
             {description}
           </p>
 
           <TechChips ids={technologies} label="Technologies used" className="mb-3 sm:mb-4" />
 
-          <div className="mt-auto flex flex-wrap gap-1 border-t border-gray-300 pt-3 sm:gap-4 sm:pt-4 dark:border-gray-700">
+          <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3 sm:gap-4 sm:pt-4 dark:border-gray-700">
             {githubUrl && (
               <Button
                 href={githubUrl}
                 external
                 variant="ghost"
                 size="sm"
-                className="whitespace-nowrap"
+                className="items-center whitespace-nowrap pointer-coarse:min-h-11"
                 icon={<TechIcon id="github" className="text-base" />}
                 aria-label={`${title} source code on GitHub`}
               >
@@ -51,8 +51,15 @@ function ProjectCard({ project, index }) {
                 external
                 variant="ghost"
                 size="sm"
-                className="whitespace-nowrap"
-                icon={<ExternalLink aria-hidden="true" size={14} />}
+                className="items-center whitespace-nowrap pointer-coarse:min-h-11"
+                icon={
+                  // Nudges up and out, the way the link goes.
+                  <ExternalLink
+                    aria-hidden="true"
+                    size={14}
+                    className="transition-transform duration-300 ease-jelly group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5 group-active/button:translate-x-0.5 group-active/button:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none"
+                  />
+                }
                 aria-label={`${title} live demo`}
               >
                 Live Demo

@@ -34,10 +34,10 @@ export default function Navbar() {
                         href={`#${id}`}
                         aria-current={isActive ? 'location' : undefined}
                         className={cn(
-                          'relative inline-flex whitespace-nowrap rounded-full px-2 py-2 text-[11px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/80 sm:px-4 sm:py-2.5 sm:text-sm',
+                          'relative inline-flex items-center whitespace-nowrap rounded-full px-2 py-2 text-[11px] pointer-coarse:min-h-11 font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent dark:focus-visible:ring-sky-400/80 sm:px-4 sm:py-2.5 sm:text-sm',
                           isActive
-                            ? 'text-gray-950 dark:text-white'
-                            : 'text-gray-700 hover:text-gray-950 dark:text-gray-300 dark:hover:text-white',
+                            ? 'text-ink dark:text-white'
+                            : 'text-ink-muted hover:text-ink dark:text-gray-300 dark:hover:text-white',
                         )}
                       >
                         {isActive && (

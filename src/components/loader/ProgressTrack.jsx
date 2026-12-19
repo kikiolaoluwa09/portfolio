@@ -24,8 +24,8 @@ const tones = {
   },
   // Light: ink line drawn over a dashed pencil guide
   paper: {
-    track: 'border-t-2 border-dashed border-gray-300',
-    fill: 'h-0.5 rounded-full bg-gray-800',
+    track: 'border-t-2 border-dashed border-line',
+    fill: 'h-0.5 rounded-full bg-accent',
     vehicle: 'bottom-1 -translate-x-[90%]',
   },
 }

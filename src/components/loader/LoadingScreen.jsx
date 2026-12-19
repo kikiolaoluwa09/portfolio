@@ -71,7 +71,7 @@ export default function LoadingScreen() {
       {/* The track is centred exactly like the boot loader in index.html; everything else hangs off it. */}
       <div className="relative w-[min(28rem,80vw)]">
         {/* Extra space above/below the bar leaves room for the gentle glides. */}
-        <p className="absolute inset-x-0 bottom-full mb-24 text-center font-heading text-3xl font-bold text-gray-900 sm:text-4xl dark:text-white">
+        <p className="absolute inset-x-0 bottom-full mb-24 text-center font-heading text-3xl font-bold text-ink sm:text-4xl dark:text-white">
           {site.brand}
         </p>
 
@@ -85,7 +85,7 @@ export default function LoadingScreen() {
         />
 
         <div className="absolute inset-x-0 top-full mt-14 flex flex-col items-center gap-6">
-          <div className="flex w-full items-baseline justify-between gap-4 text-gray-600 dark:text-gray-300">
+          <div className="flex w-full items-baseline justify-between gap-4 text-ink-muted dark:text-gray-300">
             <p aria-live="polite" className="font-hand text-base sm:text-lg">
               {statusText(STATUS_LINES[tone], progress, isComplete)}
             </p>
@@ -106,7 +106,7 @@ export default function LoadingScreen() {
                   ref={continueRef}
                   variant="surface"
                   onClick={enter}
-                  className="group px-7 font-semibold text-gray-900 dark:text-white"
+                  className="group px-7 font-semibold text-ink dark:text-white"
                 >
                   Continue
                   <ArrowRight

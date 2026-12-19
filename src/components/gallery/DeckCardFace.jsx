@@ -1,0 +1,63 @@
+import { motion, useReducedMotion } from 'framer-motion'
+import { cn } from '../../lib/cn'
+import Ripples from '../ui/Ripples'
+import LiftLens from './LiftLens'
+
+/**
+ * The visible surface of a deck card: photo, glass lens, glare and ripples. It tilts and wobbles
+ * through `style`. The lens is on the lifted card only, and off while it is dragged, so a
+ * refraction filter never has to re-render on every frame of a drag.
+ *
+ * @param {{ ref: import('react').Ref<HTMLDivElement>, image: { src: string, alt: string },
+ *   isLifted: boolean, isDragging: boolean, style: object, glareStyle: object,
+ *   ripple: ReturnType<typeof import('../../hooks/useRipple').useRipple> }} props
+ */
+export default function DeckCardFace({ ref, image, isLifted, isDragging, style, glareStyle, ripple }) {
+  const shouldReduceMotion = useReducedMotion()
+  const isRaised = isLifted || isDragging
+
+  return (
+    <motion.div
+      ref={ref}
+      style={shouldReduceMotion ? undefined : style}
+      className={cn(
+        'relative h-full w-full overflow-hidden rounded-2xl border-2 border-white/90 bg-mist text-white transition-shadow duration-300 dark:border-zinc-700/90 dark:bg-zinc-900',
+        isRaised
+          ? 'shadow-[0_28px_48px_-14px_rgba(0,0,0,0.55)]'
+          : 'shadow-[0_18px_38px_-12px_rgba(0,0,0,0.45)]',
+      )}
+    >
+      <img
+        src={image.src}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className={cn(
+          'h-full w-full select-none object-cover transition-transform duration-500 ease-jelly motion-reduce:transition-none',
+          isRaised && 'scale-[1.06] motion-reduce:scale-100',
+        )}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-white/15"
+      />
+      <LiftLens isLifted={isLifted && !isDragging} />
+      <Ripples ripples={ripple.ripples} onDone={ripple.remove} />
+      {!shouldReduceMotion && (
+        <motion.div
+          aria-hidden="true"
+          initial={false}
+          animate={{ opacity: isRaised ? 1 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="pointer-events-none absolute inset-0 overflow-hidden"
+        >
+          <motion.span
+            style={glareStyle}
+            className="absolute -top-full -left-full h-[200%] w-[200%] bg-[radial-gradient(circle,rgb(255_255_255/0.3),transparent_45%)]"
+          />
+        </motion.div>
+      )}
+    </motion.div>
+  )
+}

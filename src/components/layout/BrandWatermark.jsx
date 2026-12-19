@@ -10,7 +10,7 @@ export default function BrandWatermark({ text }) {
     <LiquidLetters
       as="div"
       text={text}
-      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 translate-y-[28%] select-none whitespace-nowrap text-center font-heading text-[clamp(6rem,38vw,40rem)] font-bold leading-[0.8] tracking-[-0.08em] text-gray-900/[0.07] dark:text-white/[0.08]"
+      className="pointer-events-none absolute inset-x-0 bottom-0 z-0 translate-y-[28%] select-none whitespace-nowrap text-center font-heading text-[clamp(6rem,38vw,40rem)] font-bold leading-[0.8] tracking-[-0.08em] text-accent/10 dark:text-white/[0.08]"
     />
   )
 }

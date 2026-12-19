@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Check, Copy, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import Button from './Button'
+import WaterRing from './WaterRing'
 
 const RESET_AFTER_MS = 1800
 // The icon swaps like a drop turning over: out fast, in on a bouncy spring.
@@ -15,7 +16,7 @@ const announcements = { idle: '', copied: 'Copied to clipboard', failed: 'Copy f
 
 /**
  * Small icon button that copies `value` to the clipboard. The icon morphs to a check (or a
- * cross when the clipboard is unavailable or refuses), the result is announced to screen
+ * cross when the clipboard is unavailable or refuses), success sends out a water ring, the result is announced to screen
  * readers, and it resets after a moment.
  *
  * @param {{ value: string, label: string }} props `label` names what is copied, e.g. the email.
@@ -56,8 +57,9 @@ export default function CopyButton({ value, label }) {
         size="icon"
         onClick={handleCopy}
         aria-label={`Copy ${label}`}
-        className="h-8 w-8 shrink-0 text-gray-500 hover:bg-gray-900/6 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"
+        className="h-8 w-8 shrink-0 pointer-coarse:size-11 text-ink-muted hover:bg-gray-900/6 hover:text-ink dark:text-gray-400 dark:hover:bg-white/10 dark:hover:text-white"
       >
+        {status === 'copied' && <WaterRing />}
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={status}

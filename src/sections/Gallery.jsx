@@ -4,7 +4,7 @@ import { galleryImages } from '../data/gallery'
 
 export default function Gallery() {
   return (
-    <Section id="gallery" title="Snapshots" subtitle="Hover to fan the deck, tap a card to open it">
+    <Section id="gallery" title="Snapshots" subtitle="Lift a card, drag it around, tap to open it">
       <StackedGallery images={galleryImages} />
     </Section>
   )

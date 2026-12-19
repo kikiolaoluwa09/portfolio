@@ -1,7 +1,9 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Moon, Sun } from 'lucide-react'
+import { useState } from 'react'
 import { useTheme } from '../../theme/useTheme'
 import Button from '../ui/Button'
+import WaterRing from '../ui/WaterRing'
 
 // The icons swap like a drop turning over: the old one spins out and shrinks fast, the new
 // one spins in on an underdamped spring and overshoots before settling.
@@ -11,20 +13,27 @@ const HIDDEN_BEFORE = { opacity: 0, scale: 0.3, rotate: -120 }
 const HIDDEN_AFTER = { opacity: 0, scale: 0.3, rotate: 120, transition: ICON_OUT }
 const SHOWN = { opacity: 1, scale: 1, rotate: 0 }
 
-/** Navbar theme switch with a spring morph between the sun and moon icons. */
+/** Navbar theme switch: the sun and moon morph on a spring and a water ring spreads from them. */
 export default function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme()
   const shouldReduceMotion = useReducedMotion()
+  const [switches, setSwitches] = useState(0)
   const Icon = isDark ? Moon : Sun
+
+  const handleClick = () => {
+    toggleTheme()
+    setSwitches((current) => current + 1)
+  }
 
   return (
     <Button
       variant="icon"
       size="icon"
-      onClick={toggleTheme}
+      onClick={handleClick}
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className="h-10 w-10 shrink-0 text-gray-900 hover:bg-gray-200 sm:h-11 sm:w-11 dark:text-white dark:hover:bg-white/10"
+      className="h-10 w-10 shrink-0 text-ink hover:bg-mist-strong sm:h-11 sm:w-11 pointer-coarse:size-11 dark:text-white dark:hover:bg-white/10"
     >
+      {switches > 0 && <WaterRing key={switches} />}
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={isDark ? 'moon' : 'sun'}

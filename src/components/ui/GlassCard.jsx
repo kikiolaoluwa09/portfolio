@@ -37,7 +37,7 @@ export default function GlassCard({ className, children }) {
         onPointerLeave={() => setIsHovered(false)}
         className={cn(
           CARD_GLASS_CLASS,
-          'flex w-full flex-col bg-transparent text-gray-900 shadow-black/30 dark:text-white dark:shadow-black/80',
+          'flex w-full flex-col bg-transparent text-ink shadow-slate-600/30 dark:text-white dark:shadow-black/80',
           className,
         )}
       >
