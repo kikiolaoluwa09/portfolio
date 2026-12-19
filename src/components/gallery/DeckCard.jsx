@@ -145,10 +145,9 @@ export default function DeckCard({
         onAnimationComplete={onPoseSettled}
         transition={shouldReduceMotion ? { duration: 0 } : { delay, ...transition }}
         className={cn(
-          'pointer-events-auto block size-full origin-bottom touch-pinch-zoom select-none rounded-2xl outline-none perspective-[900px] [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper dark:focus-visible:ring-sky-500 dark:focus-visible:ring-offset-canvas',
+          // A layer of its own from the start: making fifteen as a shuffle begins drops frames.
+          'pointer-events-auto block size-full origin-bottom will-change-transform touch-pinch-zoom select-none rounded-2xl outline-none perspective-[900px] [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-paper dark:focus-visible:ring-sky-500 dark:focus-visible:ring-offset-canvas',
           isDragging ? 'cursor-grabbing' : 'cursor-pointer',
-          // One compositor layer per card while they all move, released afterwards.
-          (isShuffling || isDragging) && 'will-change-transform',
         )}
       >
         <motion.div

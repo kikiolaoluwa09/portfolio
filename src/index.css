@@ -45,6 +45,7 @@
   /* One ring for a single event (theme switched, text copied). */
   --animate-water-ring-once: water-ring 0.8s cubic-bezier(0, 0, 0.2, 1);
   --animate-arrow-beckon: arrow-beckon 1.4s ease-in-out infinite;
+  --animate-nod: nod 2.2s ease-in-out infinite;
   /* Drawn astronaut (cursor/AstronautArt.jsx). */
   --animate-astro-kick: astro-kick 1.9s ease-in-out infinite alternate;
   --animate-astro-wave: astro-wave 0.32s ease-in-out infinite alternate;
@@ -115,6 +116,18 @@
     }
     30% {
       transform: translate(5px, -5px);
+    }
+  }
+
+  /* Dips the way a "scroll down" arrow points, then rests. */
+  @keyframes nod {
+    0%,
+    55%,
+    100% {
+      transform: translateY(0);
+    }
+    25% {
+      transform: translateY(6px);
     }
   }
 
@@ -364,6 +377,32 @@
     .liquid-glass__rim {
       transition: none;
     }
+  }
+}
+
+/* Theme switch (theme/revealTheme.js): the new theme opens as a circle over the old one. Colour
+   transitions are off meanwhile, or the new picture would still be changing inside the circle. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.theme-switching::view-transition-new(root) {
+  animation: theme-reveal 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0px at var(--reveal-x) var(--reveal-y));
+  }
+  to {
+    clip-path: circle(var(--reveal-radius) at var(--reveal-x) var(--reveal-y));
   }
 }
 

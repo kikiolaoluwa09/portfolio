@@ -53,7 +53,7 @@ export default function AstronautArt({ isHovering, isPressed }) {
       width={ASTRONAUT.size}
       height={ASTRONAUT.size}
       aria-hidden="true"
-      className="overflow-visible drop-shadow-[0_2px_6px_rgba(0,0,0,0.5)]"
+      className="overflow-visible"
     >
       <defs>
         <linearGradient id="astronaut-visor" x1="0" y1="0" x2="1" y2="1">

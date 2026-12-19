@@ -14,6 +14,7 @@ import {
   slotPoint,
 } from './fan'
 import ShuffleButton from './ShuffleButton'
+import { useDeckNudge } from './useDeckNudge'
 import { useDeckShuffle } from './useDeckShuffle'
 import { useDeckTier } from './useDeckTier'
 
@@ -40,8 +41,10 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
 
   const count = images.length
   const points = images.map((_, index) => slotPoint(index, count, tier))
+  const { isNudging, endNudge } = useDeckNudge(introComplete)
   const liftedPosition = images.findIndex((image) => image.src === liftedSrc)
-  const liftedIndex = liftedPosition === -1 ? null : liftedPosition
+  const nudgedIndex = isNudging && !step && !drag ? Math.floor(count / 2) : null
+  const liftedIndex = liftedPosition === -1 ? nudgedIndex : liftedPosition
   const stagger = step ? (step.stagger ?? 0) : hasEnteredView && !introComplete ? STAGGER_SECONDS : 0
 
   // Touch has no "leave", so a lifted card is put down by pressing anywhere else.
@@ -115,6 +118,7 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
         // The order is about to change under the pointer.
         inert={step !== null}
         className="relative flex h-72 w-full items-center justify-center sm:h-88 md:h-96 lg:pointer-fine:h-88"
+        onPointerDownCapture={endNudge}
         onPointerLeave={(event) => event.pointerType === 'mouse' && setLiftedSrc(null)}
       >
         {images.map((image, index) => (

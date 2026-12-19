@@ -1,12 +1,17 @@
+import { motion } from 'framer-motion'
 import TimelineBar from '../components/experience/TimelineBar'
 import TimelineDot from '../components/experience/TimelineDot'
+import BulletList from '../components/ui/BulletList'
 import GlassCard from '../components/ui/GlassCard'
 import Reveal from '../components/ui/Reveal'
 import Section from '../components/ui/Section'
 import { experience } from '../data/experience'
+import { usePopReveal } from '../hooks/usePopReveal'
+import { popVariants } from '../lib/jelly'
 
 function RoleCard({ role, index, isLatest }) {
   const { title, company, period, description, achievements } = role
+  const periodReveal = usePopReveal(popVariants)
 
   return (
     <div className="group/role relative pl-7 sm:pl-10">
@@ -19,19 +24,18 @@ function RoleCard({ role, index, isLatest }) {
               <h3 className="text-lg font-semibold sm:text-xl">{title}</h3>
               <p className="font-hand text-ink dark:text-gray-100">{company}</p>
             </div>
-            <span className="font-hand mt-1 text-xs text-ink-muted sm:text-sm md:mt-0 dark:text-gray-100">{period}</span>
+            <motion.span
+              {...periodReveal}
+              className="font-hand mt-1 w-fit origin-left text-xs text-ink-muted sm:text-sm md:mt-0 md:origin-right dark:text-gray-100"
+            >
+              {period}
+            </motion.span>
           </div>
 
           <p className="font-hand mb-4 text-sm text-ink sm:text-base dark:text-gray-100">{description}</p>
 
           <h4 className="mb-2 text-xs font-semibold text-ink sm:text-sm dark:text-gray-100">Key Achievements:</h4>
-          <ul className="list-disc space-y-1 pl-5">
-            {achievements.map((achievement) => (
-              <li key={achievement} className="font-hand text-xs text-ink sm:text-sm dark:text-gray-100">
-                {achievement}
-              </li>
-            ))}
-          </ul>
+          <BulletList items={achievements} className="font-hand space-y-1.5" />
         </GlassCard>
       </Reveal>
     </div>

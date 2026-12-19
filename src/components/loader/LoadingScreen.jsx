@@ -18,14 +18,14 @@ import LaunchScene from './LaunchScene'
 import LoadingWords from './LoadingWords'
 
 // Status line by progress threshold; the last entry shows only once complete.
-const STATUS_LINES = ['Fuelling the shuttle…', 'Developing the photos…', 'Lighting the engines…', 'Ready for launch']
+const STATUS_LINES = ['Fuelling up…', 'Developing the photos…', 'Starting the engines…', 'Ready for take-off']
 const STATUS_THRESHOLDS = [0, 0.3, 0.65]
 
 const PROGRESS_SPRING = { stiffness: 70, damping: 22, restDelta: 0.0005 }
 
-// The shuttle and the arrow take off first, then the whole screen lifts after them like a curtain.
+// The shuttle (or plane) and the arrow take off first, then the whole screen lifts after them like a curtain.
 const curtainVariants = {
-  visible: { y: 0 },
+  visible: { y: '0%' },
   exit: { y: '-100%', transition: { delay: 0.6, duration: 0.7, ease: [0.76, 0, 0.24, 1] } },
 }
 
@@ -36,8 +36,8 @@ function statusText(progress, isComplete) {
 
 /**
  * Full-screen intro: a bold percentage, an arrow that draws itself and giant words whose letters
- * light up, over a shuttle being readied for launch. Continue launches it. It tracks real loading progress and offers Continue once everything is
- * ready. Render it inside AnimatePresence so its exit can play.
+ * light up, over a launch: a space shuttle in dark mode, a plane on its runway in light mode.
+ * It tracks real loading progress, and once everything is ready offers Continue, which takes off. Render it inside AnimatePresence so its exit can play.
  */
 export default function LoadingScreen() {
   const { enter } = useIntro()

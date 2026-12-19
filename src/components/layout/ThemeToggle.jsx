@@ -13,15 +13,15 @@ const HIDDEN_BEFORE = { opacity: 0, scale: 0.3, rotate: -120 }
 const HIDDEN_AFTER = { opacity: 0, scale: 0.3, rotate: 120, transition: ICON_OUT }
 const SHOWN = { opacity: 1, scale: 1, rotate: 0 }
 
-/** Navbar theme switch: the sun and moon morph on a spring and a water ring spreads from them. */
+/** Navbar theme switch: the sun and moon morph on a spring, and the new theme opens out of the button. */
 export default function ThemeToggle() {
   const { isDark, toggleTheme } = useTheme()
   const shouldReduceMotion = useReducedMotion()
   const [switches, setSwitches] = useState(0)
   const Icon = isDark ? Moon : Sun
 
-  const handleClick = () => {
-    toggleTheme()
+  const handleClick = (event) => {
+    toggleTheme(event.currentTarget)
     setSwitches((current) => current + 1)
   }
 

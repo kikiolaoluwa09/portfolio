@@ -20,7 +20,8 @@ export default function App() {
   return (
     <div className="relative w-full overflow-x-clip">
       <ShootingStars />
-      <PaperDesk hasPlanes />
+      {/* The loading screen has its own plane. */}
+      <PaperDesk hasPlanes={hasEntered} />
 
       {/* The site renders immediately (so its images/fonts load and paint) but stays
           invisible and non-interactive until the visitor continues past the loader. */}

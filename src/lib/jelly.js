@@ -18,6 +18,7 @@ const FADE = { duration: 0.3, ease: 'easeOut' }
 export function jellyTransition(delay = 0) {
   return {
     y: { ...RISE, delay },
+    rotate: { ...RISE, delay },
     scaleX: { ...WOBBLE_X, delay },
     scaleY: { ...WOBBLE_Y, delay },
     opacity: { ...FADE, delay },

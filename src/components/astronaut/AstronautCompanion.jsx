@@ -47,7 +47,9 @@ function Companion() {
         transition={isStill ? { duration: 0 } : ARRIVAL_SPRING}
         className="size-full"
       >
-        <div ref={hostRef} className="drop-shadow-[0_6px_8px_rgb(15_23_42/0.28)]" />
+        {/* A painted glow, not a drop-shadow filter: that would be redone for every 3D frame. */}
+        <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgb(51_65_85/0.22),transparent)] dark:hidden" />
+        <div ref={hostRef} className="relative" />
         {hasFailed && (
           <div className="absolute right-4 bottom-4 origin-bottom-right scale-125">
             <AstronautArt isHovering={false} isPressed={false} />

@@ -1,6 +1,10 @@
 import { useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 
+// Compiling shaders and building reflections blocks the page for a moment, so it waits until the
+// loader's exit and the Hero's entrance are over.
+const START_DELAY_MS = 2800
+
 /**
  * Loads three.js on demand and draws the 3D astronaut into `hostRef`'s element. `stage` is null
  * until the first frame is drawn. `hasFailed` means there will be none (no WebGL, a lost context
@@ -32,8 +36,9 @@ export function useAstronautStage(options, isEnabled) {
       setHasFailed(true)
     }
 
-    import('./stage')
-      .then(({ createAstronautStage }) => {
+    const start = async () => {
+      try {
+        const { createAstronautStage } = await import('./stage')
         if (!isCurrent) return
         current = createAstronautStage(hostRef.current, {
           ...options,
@@ -41,11 +46,15 @@ export function useAstronautStage(options, isEnabled) {
           onLost: () => fail('WebGL context lost'),
         })
         setStage(current)
-      })
-      .catch(fail)
+      } catch (error) {
+        fail(error)
+      }
+    }
+    const timer = setTimeout(start, START_DELAY_MS)
 
     return () => {
       isCurrent = false
+      clearTimeout(timer)
       stop()
     }
   }, [options, isEnabled, isStill])

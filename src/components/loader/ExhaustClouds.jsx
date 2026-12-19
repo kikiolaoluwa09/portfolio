@@ -35,7 +35,7 @@ export default function ExhaustClouds({ progress }) {
 
   return (
     <motion.div variants={shouldReduceMotion ? undefined : surgeVariants} className="absolute inset-0 origin-top">
-      <motion.div style={{ scale }} className="absolute inset-0 origin-top">
+      <motion.div style={{ scale }} className="absolute inset-0 origin-top will-change-transform">
         {PUFFS.map(({ x, y, size, tone }, index) => (
           <span
             key={`${x}-${y}`}

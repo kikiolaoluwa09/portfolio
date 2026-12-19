@@ -26,6 +26,26 @@ const PENCIL = {
   alpha: 0.7,
 }
 
+// Puffs are soft, so one screen pixel per canvas pixel is plenty; pencil lines need to be crisp.
+const MAX_PIXEL_RATIO = { air: 1, pencil: 2 }
+const PUFF_SPRITE_PX = 64
+
+/** One puff, drawn once and stamped for every particle: cheaper than a new gradient each frame. */
+function createPuffSprite() {
+  const sprite = document.createElement('canvas')
+  sprite.width = PUFF_SPRITE_PX
+  sprite.height = PUFF_SPRITE_PX
+  const ctx = sprite.getContext('2d')
+  const middle = PUFF_SPRITE_PX / 2
+  const gradient = ctx.createRadialGradient(middle, middle, 0, middle, middle, middle)
+  gradient.addColorStop(0, 'rgba(225, 240, 255, 1)')
+  gradient.addColorStop(0.5, 'rgba(170, 205, 255, 0.4)')
+  gradient.addColorStop(1, 'rgba(170, 205, 255, 0)')
+  ctx.fillStyle = gradient
+  ctx.fillRect(0, 0, PUFF_SPRITE_PX, PUFF_SPRITE_PX)
+  return sprite
+}
+
 const rand = (min, max) => min + Math.random() * (max - min)
 
 /**
@@ -42,6 +62,7 @@ export function createTrail(canvas, mode) {
     return null
   }
 
+  const puff = mode === 'air' ? createPuffSprite() : null
   let width = 0
   let height = 0
 
@@ -55,7 +76,7 @@ export function createTrail(canvas, mode) {
   let lastTime = 0
 
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO[mode])
     width = window.innerWidth
     height = window.innerHeight
     canvas.width = Math.floor(width * dpr)
@@ -104,17 +125,11 @@ export function createTrail(canvas, mode) {
       p.radius += p.grow * dt
 
       const fade = Math.pow(1 - p.life / p.maxLife, 1.5)
-      const a = p.alpha * fade
-      const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius)
-      gradient.addColorStop(0, `rgba(225, 240, 255, ${a.toFixed(3)})`)
-      gradient.addColorStop(0.5, `rgba(170, 205, 255, ${(a * 0.4).toFixed(3)})`)
-      gradient.addColorStop(1, 'rgba(170, 205, 255, 0)')
-      ctx.fillStyle = gradient
-      ctx.beginPath()
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2)
-      ctx.fill()
+      ctx.globalAlpha = p.alpha * fade
+      ctx.drawImage(puff, p.x - p.radius, p.y - p.radius, p.radius * 2, p.radius * 2)
       return true
     })
+    ctx.globalAlpha = 1
   }
 
   function drawPencil(dt) {

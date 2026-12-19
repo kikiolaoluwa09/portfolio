@@ -209,11 +209,7 @@ function CursorLayer() {
               )}
             />
           )}
-          <motion.div
-            animate={shouldReduceMotion || !isDark ? undefined : { y: [-1, 1] }}
-            transition={{ duration: 1.8, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
-            className="relative"
-          >
+          <div className="relative">
             {isDark ? (
               <CursorAstronaut isHovering={isHovering} isPressed={isPressed} isVisible={isVisible} tilt={tilt} />
             ) : (
@@ -223,7 +219,7 @@ function CursorLayer() {
                 shouldReduceMotion={shouldReduceMotion}
               />
             )}
-          </motion.div>
+          </div>
         </motion.div>
       </motion.div>
     </>

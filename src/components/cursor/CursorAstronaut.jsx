@@ -32,7 +32,7 @@ export default function CursorAstronaut({ isHovering, isPressed, isVisible, tilt
       {!stage && <AstronautArt isHovering={isHovering} isPressed={isPressed} />}
       <div
         ref={hostRef}
-        className="absolute drop-shadow-[0_2px_5px_rgb(0_0_0/0.5)]"
+        className="absolute"
         style={{ left: ASTRONAUT.hotspot[0] - PIN[0], top: ASTRONAUT.hotspot[1] - PIN[1] }}
       />
     </div>

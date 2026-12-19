@@ -283,6 +283,18 @@ Replaces the light mode and shuffle rows of the fourth round.
 - [ ] Press Shuffle ten times: each differs in techniques, and in how many, from the one before; all photos visible after each.
 - [ ] Light mode at 320px, tablet and desktop: sketches stay faint behind text, in the page and on the loading screen.
 
+### Sixth round: touch drag, quieter sky, runway, micro-interactions
+
+- **Touch drag:** the card cancelled its own drag when it took the touch over from the photo inside it. Fixed, and the browser's long-press menu is blocked on cards and Hero buttons.
+- **Dark sky:** uneven star mix, one shooting star at a time, faint constellations (rocket, paper plane, `</>`, playing card, K).
+- **Light loading screen:** a pencil-drawn plane taxis in with progress and takes off on Continue. Dark keeps the shuttle.
+- **Micro-interactions:** circular theme reveal, pencil underlines, rising words, dealt-in cards, popping Hero buttons, scroll cue, bubbling achievements, one-time card nudge on touch.
+
+- [ ] Phone and tablet: drag a card in every direction, throw one, hold one for two seconds. No browser menu, and the page doesn't scroll.
+- [ ] Switch theme twice quickly; the final theme is right and nothing stays frozen.
+- [ ] Light loading screen at 320px, landscape phone, tablet and desktop: runway clear of the words, plane leaves before the curtain.
+- [ ] Dark sky for a minute: constellations readable but never distracting.
+
 ## Order of work
 
 Each step works on its own and can be reviewed or committed separately.

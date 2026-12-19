@@ -1,5 +1,6 @@
 import servicesImage from '../assets/services/workspace.png'
 import ServiceCard from '../components/services/ServiceCard'
+import JellyTap from '../components/ui/JellyTap'
 import Liquid from '../components/ui/Liquid'
 import Reveal from '../components/ui/Reveal'
 import Section from '../components/ui/Section'
@@ -30,7 +31,9 @@ export default function Services() {
       </Reveal>
 
       <div className="mt-12 text-center sm:mt-14">
-        <h3 className="mb-5 text-lg font-semibold text-ink dark:text-white">Tech Stack</h3>
+        <h3 className="mb-5 text-lg font-semibold text-ink dark:text-white">
+          <JellyTap>Tech Stack</JellyTap>
+        </h3>
         <TechStackCarousel ids={coreStack} />
       </div>
     </Section>

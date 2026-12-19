@@ -180,6 +180,9 @@ export function useDeckDrag({ onHold, onStart, onMove, onEnd }) {
       if (gestureRef.current?.pointerId === event.pointerId) finish(true)
     },
     onLostPointerCapture(event) {
+      // A touch starts out captured by whatever is under the finger. Taking it over in
+      // `startDrag` makes that inner element lose it, which bubbles up here and isn't a let-go.
+      if (event.target !== event.currentTarget) return
       if (gestureRef.current?.pointerId === event.pointerId) finish(true)
     },
     onClickCapture: longPress.handlers.onClickCapture,

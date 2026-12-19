@@ -12,8 +12,8 @@ const HOLD_VIBRATION_MS = 10
  * Touch and pen press-and-hold. `onHold` runs once the finger has rested for a moment; moving
  * first (a scroll) cancels it. Mouse presses are ignored.
  *
- * Attach all `handlers` to one element. After a hold they swallow the click, context menu and
- * link drag that browsers would add to it. `swallowClick` does the same for a press that became
+ * Attach all `handlers` to one element. After a hold they swallow the click browsers would add to
+ * it, and a touch never opens the browser's own menu or link drag here. `swallowClick` does the same for a press that became
  * some other gesture, such as a drag: call it while the pointer is still down.
  *
  * @param {() => void} onHold
@@ -21,6 +21,7 @@ const HOLD_VIBRATION_MS = 10
 export function useLongPress(onHold) {
   const pressRef = useRef(null) // { x, y, timer } while waiting for the hold
   const swallowUntilRef = useRef(0) // event timestamp
+  const isTouchRef = useRef(false) // was the latest press a finger or pen?
 
   useEffect(
     () => () => {
@@ -54,7 +55,8 @@ export function useLongPress(onHold) {
       // A second finger means a pinch, not a hold.
       if (!event.isPrimary) return
       swallowUntilRef.current = 0
-      if (event.pointerType === 'mouse') return
+      isTouchRef.current = event.pointerType !== 'mouse'
+      if (!isTouchRef.current) return
       const timer = setTimeout(() => {
         pressRef.current = null
         swallowClick()
@@ -77,11 +79,13 @@ export function useLongPress(onHold) {
       event.preventDefault()
       event.stopPropagation()
     },
+    // Blocked for the whole touch, not only after the hold: on a busy phone the browser's menu
+    // can win the race with our timer, and opening it cancels the touch.
     onContextMenu(event) {
-      if (isSwallowing(event)) event.preventDefault()
+      if (isTouchRef.current) event.preventDefault()
     },
     onDragStart(event) {
-      if (isSwallowing(event)) event.preventDefault()
+      if (isTouchRef.current) event.preventDefault()
     },
   }
 

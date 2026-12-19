@@ -1,20 +1,25 @@
 import { motion } from 'framer-motion'
 import { usePopReveal } from '../../hooks/usePopReveal'
 import { popVariants } from '../../lib/jelly'
+import BulletList from '../ui/BulletList'
 import GlassCard from '../ui/GlassCard'
 import Reveal from '../ui/Reveal'
+import SketchUnderline from '../ui/SketchUnderline'
 import TechChips from '../ui/TechChips'
 import ServiceIllustration from './ServiceIllustration'
+
+// Cards land as if dealt: neighbours come in leaning opposite ways.
+const DEAL_TILT_DEG = 2
 
 /** @param {{ service: import('../../data/services').Service, index: number }} props */
 export default function ServiceCard({ service, index }) {
   const { illustration, badge, title, description, highlights, technologies } = service
   const badgeReveal = usePopReveal(popVariants)
-  const listReveal = usePopReveal()
 
   return (
     <Reveal
       delay={index * 0.08}
+      tilt={index % 2 ? DEAL_TILT_DEG : -DEAL_TILT_DEG}
       className="h-full"
     >
       <GlassCard className="p-3 sm:p-6 lg:p-7">
@@ -33,23 +38,15 @@ export default function ServiceCard({ service, index }) {
             className="mx-auto mb-3 max-w-sm transition-transform duration-500 ease-jelly group-hover:scale-[1.03] sm:mb-6 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
 
-          <h3 className="mb-2 text-base font-semibold sm:mb-3 sm:text-xl lg:text-2xl">{title}</h3>
+          <h3 className="relative mb-2 text-base font-semibold sm:mb-3 sm:text-xl lg:text-2xl">
+            {title}
+            <SketchUnderline />
+          </h3>
           <p className="mb-4 text-sm leading-relaxed text-ink sm:mb-6 lg:text-base dark:text-gray-100">
             {description}
           </p>
 
-          <motion.ul {...listReveal} className="mb-5 space-y-2 sm:mb-6 sm:space-y-2.5">
-            {highlights.map((text) => (
-              <motion.li
-                key={text}
-                variants={popVariants}
-                className="group/item flex origin-left items-start gap-2.5 text-xs text-ink sm:text-sm dark:text-gray-100"
-              >
-                <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent transition-transform duration-300 ease-jelly group-hover/item:scale-175 group-active/item:scale-175 motion-reduce:transition-none motion-reduce:transform-none dark:bg-gray-300" />
-                <span>{text}</span>
-              </motion.li>
-            ))}
-          </motion.ul>
+          <BulletList items={highlights} className="mb-5 space-y-2 sm:mb-6 sm:space-y-2.5" />
 
           <TechChips
             ids={technologies}

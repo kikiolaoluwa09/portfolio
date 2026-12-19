@@ -1,7 +1,11 @@
 import { cn } from '../../lib/cn'
 import JellyTap from './JellyTap'
 import Reveal from './Reveal'
+import RisingWords from './RisingWords'
 import TitleWave from './TitleWave'
+
+// The words follow the title and its wave.
+const SUBTITLE_DELAY_S = 0.3
 
 /** Standard page section: anchor id, spacing, and an animated title block. */
 export default function Section({ id, title, subtitle, className = 'max-w-6xl', children }) {
@@ -19,7 +23,7 @@ export default function Section({ id, title, subtitle, className = 'max-w-6xl', 
           <TitleWave />
           {subtitle && (
             <p className="font-hand text-xl text-ink-muted lg:text-2xl dark:text-gray-100">
-              {subtitle}
+              <RisingWords text={subtitle} delay={SUBTITLE_DELAY_S} />
             </p>
           )}
         </Reveal>
