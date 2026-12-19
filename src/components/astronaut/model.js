@@ -24,17 +24,18 @@ const FOREARM = 0.46
 const THIGH = 0.56
 const STAR_POINTS = 8
 
+// White, ice blue and near-black only, like a comic print: ink lines between white parts, and ice
+// for everything in shade.
 const createMaterials = () => ({
-  suit: new MeshStandardMaterial({ color: '#f4f7fb', roughness: 0.62 }),
-  joint: new MeshStandardMaterial({ color: '#9aa8ba', roughness: 0.7 }),
-  glove: new MeshStandardMaterial({ color: '#52627a', roughness: 0.6 }),
-  metal: new MeshStandardMaterial({ color: '#c3ccd8', roughness: 0.3, metalness: 0.7 }),
-  band: new MeshStandardMaterial({ color: '#d0303a', roughness: 0.55 }),
-  blue: new MeshStandardMaterial({ color: '#2563eb', roughness: 0.4 }),
-  visor: new MeshPhysicalMaterial({ color: '#0b1a33', roughness: 0.12, metalness: 0.55, clearcoat: 1 }),
-  glow: new MeshBasicMaterial({ color: '#e0f2fe' }),
-  lamp: new MeshBasicMaterial({ color: '#ff5f4d' }),
-  flame: new MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.85, depthWrite: false }),
+  suit: new MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 }),
+  glove: new MeshStandardMaterial({ color: '#e6f4fc', roughness: 0.6 }),
+  ice: new MeshStandardMaterial({ color: '#9fd3f0', roughness: 0.65 }),
+  metal: new MeshStandardMaterial({ color: '#c4dcec', roughness: 0.35, metalness: 0.5 }),
+  ink: new MeshStandardMaterial({ color: '#0d1b2a', roughness: 0.55 }),
+  visor: new MeshPhysicalMaterial({ color: '#050b14', roughness: 0.1, metalness: 0.5, clearcoat: 1 }),
+  glow: new MeshBasicMaterial({ color: '#ffffff' }),
+  lamp: new MeshBasicMaterial({ color: '#8fdcff' }),
+  flame: new MeshBasicMaterial({ color: '#7fd0f7', transparent: true, opacity: 0.85, depthWrite: false }),
   flameCore: new MeshBasicMaterial({ color: '#f0f9ff', transparent: true, opacity: 0.95, depthWrite: false }),
 })
 
@@ -58,7 +59,7 @@ function joint(parent, x, y, z) {
 function starGeometry() {
   const shape = new Shape()
   for (let i = 0; i < STAR_POINTS; i += 1) {
-    const radius = i % 2 ? 0.045 : 0.2
+    const radius = i % 2 ? 0.055 : 0.27
     const angle = (i / STAR_POINTS) * Math.PI * 2
     const point = [Math.cos(angle) * radius, Math.sin(angle) * radius]
     if (i === 0) shape.moveTo(...point)
@@ -77,7 +78,7 @@ function buildHead(body, materials) {
   part(helmet, new SphereGeometry(0.54, 40, 28), materials.visor, [0, -0.01, 0.2], [1, 0.86, 0.93])
   part(helmet, new TorusGeometry(0.52, 0.055, 12, 48), materials.metal, [0, -0.01, 0.3], [1, 0.87, 1])
   for (const side of [-1, 1]) {
-    const cap = part(helmet, new CylinderGeometry(0.17, 0.17, 0.12, 24), materials.band, [side * 0.62, 0, 0])
+    const cap = part(helmet, new CylinderGeometry(0.17, 0.17, 0.12, 24), materials.ink, [side * 0.62, 0, 0])
     cap.rotation.z = Math.PI / 2
   }
   part(helmet, new CylinderGeometry(0.018, 0.018, 0.3, 8), materials.metal, [0.56, 0.36, -0.05])
@@ -101,22 +102,22 @@ function buildTorso(body, materials) {
   part(body, new RoundedBoxGeometry(1.08, 1.16, 0.74, 5, 0.3), materials.suit)
   const collar = part(body, new TorusGeometry(0.36, 0.085, 12, 36), materials.metal, [0, 0.58, 0])
   collar.rotation.x = Math.PI / 2
-  const belt = part(body, new TorusGeometry(0.45, 0.06, 10, 36), materials.band, [0, -0.46, 0], [1, 0.72, 1])
+  const belt = part(body, new TorusGeometry(0.45, 0.06, 10, 36), materials.ink, [0, -0.46, 0], [1, 0.72, 1])
   belt.rotation.x = Math.PI / 2
   part(body, new RoundedBoxGeometry(0.9, 0.42, 0.66, 4, 0.2), materials.suit, [0, -0.6, 0])
 
   // Chest pack: dial, warning lamp and a row of switches.
   part(body, new RoundedBoxGeometry(0.66, 0.44, 0.2, 4, 0.07), materials.metal, [0, 0.06, 0.4])
-  const dial = part(body, new CylinderGeometry(0.1, 0.1, 0.05, 24), materials.blue, [0.18, 0.1, 0.51])
+  const dial = part(body, new CylinderGeometry(0.1, 0.1, 0.05, 24), materials.ink, [0.18, 0.1, 0.51])
   dial.rotation.x = Math.PI / 2
   const lamp = part(body, new CircleGeometry(0.045, 16), materials.lamp, [0.18, -0.08, 0.506])
   for (let i = 0; i < 3; i += 1) {
-    part(body, new RoundedBoxGeometry(0.24, 0.045, 0.04, 2, 0.015), materials.glove, [-0.14, 0.17 - i * 0.1, 0.505])
+    part(body, new RoundedBoxGeometry(0.24, 0.045, 0.04, 2, 0.015), materials.ink, [-0.14, 0.17 - i * 0.1, 0.505])
   }
 
   // Life-support pack, rising behind the helmet.
-  part(body, new RoundedBoxGeometry(1.12, 1.5, 0.5, 4, 0.16), materials.joint, [0, 0.22, -0.56])
-  part(body, new RoundedBoxGeometry(1.16, 0.14, 0.54, 3, 0.05), materials.band, [0, 0.6, -0.56])
+  part(body, new RoundedBoxGeometry(1.12, 1.5, 0.5, 4, 0.16), materials.ice, [0, 0.22, -0.56])
+  part(body, new RoundedBoxGeometry(1.16, 0.14, 0.54, 3, 0.05), materials.ink, [0, 0.6, -0.56])
 
   const flames = [-1, 1].map((side) => {
     // Far enough apart for the flames to show either side of the legs.
@@ -135,11 +136,11 @@ function buildArm(body, side, materials) {
   const shoulder = joint(body, side * 0.6, 0.36, 0)
   part(shoulder, new SphereGeometry(0.25, 24, 18), materials.suit)
   part(shoulder, new CapsuleGeometry(0.19, 0.34, 8, 20), materials.suit, [0, -0.26, 0])
-  const badge = part(shoulder, new TorusGeometry(0.2, 0.035, 10, 28), materials.band, [0, -0.3, 0])
+  const badge = part(shoulder, new TorusGeometry(0.2, 0.035, 10, 28), materials.ink, [0, -0.3, 0])
   badge.rotation.x = Math.PI / 2
 
   const elbow = joint(shoulder, 0, -UPPER_ARM, 0)
-  part(elbow, new SphereGeometry(0.185, 20, 16), materials.joint)
+  part(elbow, new SphereGeometry(0.185, 20, 16), materials.ice)
   part(elbow, new CapsuleGeometry(0.175, 0.24, 8, 20), materials.suit, [0, -0.2, 0])
   const cuff = part(elbow, new TorusGeometry(0.16, 0.05, 10, 28), materials.metal, [0, -0.36, 0])
   cuff.rotation.x = Math.PI / 2
@@ -160,12 +161,12 @@ function buildLeg(body, side, materials) {
   const hip = joint(body, side * 0.25, -0.68, 0)
   part(hip, new CapsuleGeometry(0.225, 0.36, 8, 20), materials.suit, [0, -0.24, 0])
   const knee = joint(hip, 0, -THIGH, 0)
-  part(knee, new SphereGeometry(0.215, 20, 16), materials.joint)
+  part(knee, new SphereGeometry(0.215, 20, 16), materials.ice)
   part(knee, new CapsuleGeometry(0.205, 0.24, 8, 20), materials.suit, [0, -0.24, 0])
-  const stripe = part(knee, new TorusGeometry(0.205, 0.04, 10, 28), materials.band, [0, -0.24, 0])
+  const stripe = part(knee, new TorusGeometry(0.205, 0.04, 10, 28), materials.ink, [0, -0.24, 0])
   stripe.rotation.x = Math.PI / 2
-  part(knee, new RoundedBoxGeometry(0.4, 0.28, 0.58, 4, 0.12), materials.glove, [0, -0.55, 0.08])
-  part(knee, new RoundedBoxGeometry(0.43, 0.09, 0.62, 3, 0.04), materials.metal, [0, -0.69, 0.08])
+  part(knee, new RoundedBoxGeometry(0.4, 0.28, 0.58, 4, 0.12), materials.suit, [0, -0.55, 0.08])
+  part(knee, new RoundedBoxGeometry(0.43, 0.09, 0.62, 3, 0.04), materials.ice, [0, -0.69, 0.08])
   return { hip, knee }
 }
 

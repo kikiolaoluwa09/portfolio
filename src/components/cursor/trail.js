@@ -22,7 +22,7 @@ const PENCIL = {
   minStep: 3, // px between recorded points
   dash: [5, 5],
   width: 1.6,
-  rgb: '55, 65, 81', // gray-700
+  rgb: '74, 85, 104', // graphite
   alpha: 0.7,
 }
 
@@ -38,9 +38,9 @@ function createPuffSprite() {
   const ctx = sprite.getContext('2d')
   const middle = PUFF_SPRITE_PX / 2
   const gradient = ctx.createRadialGradient(middle, middle, 0, middle, middle, middle)
-  gradient.addColorStop(0, 'rgba(225, 240, 255, 1)')
-  gradient.addColorStop(0.5, 'rgba(170, 205, 255, 0.4)')
-  gradient.addColorStop(1, 'rgba(170, 205, 255, 0)')
+  gradient.addColorStop(0, 'rgba(236, 248, 255, 1)')
+  gradient.addColorStop(0.5, 'rgba(165, 216, 243, 0.4)')
+  gradient.addColorStop(1, 'rgba(165, 216, 243, 0)')
   ctx.fillStyle = gradient
   ctx.fillRect(0, 0, PUFF_SPRITE_PX, PUFF_SPRITE_PX)
   return sprite

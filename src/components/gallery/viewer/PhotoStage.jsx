@@ -1,10 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { Heart } from 'lucide-react'
-import { useState } from 'react'
-import { cn } from '../../lib/cn'
+import { useEffect, useRef, useState } from 'react'
+import { cn } from '../../../lib/cn'
 
 const SWIPE_OFFSET_PX = 60
 const SWIPE_VELOCITY = 400
+// A tap waits this long in case it is the first half of a double tap.
+const DOUBLE_TAP_MS = 260
 
 // Near critically damped: the photo glides into place without wobbling, like Photos.
 const OPEN_SPRING = { type: 'spring', stiffness: 300, damping: 30, mass: 0.9 }
@@ -29,15 +31,25 @@ const slideVariants = {
 }
 
 /**
- * The full photo canvas beneath the overlaid Photos controls. `object-contain` keeps the
- * original image ratio and shows the complete image. Swipe to browse; double-click to like.
+ * The whole screen behind the Photos controls. `object-contain` keeps the original image ratio and
+ * shows the complete image. Swipe to browse, tap for the photo alone on black, double-tap to like.
  *
  * @param {{ image: { src: string, alt: string }, direction: number, canBrowse: boolean, filter: string,
- *   onNavigate: (step: -1 | 1) => void, onLike: () => void }} props
+ *   isImmersive: boolean, onNavigate: (step: -1 | 1) => void, onTap: () => void, onLike: () => void }} props
  */
-export default function PhotoStage({ image, direction, canBrowse, filter, onNavigate, onLike }) {
+export default function PhotoStage({ image, direction, canBrowse, filter, isImmersive, onNavigate, onTap, onLike }) {
   const shouldReduceMotion = useReducedMotion()
   const [burstId, setBurstId] = useState(0)
+  const tapTimerRef = useRef(undefined)
+  const hasDraggedRef = useRef(false)
+
+  useEffect(() => () => clearTimeout(tapTimerRef.current), [])
+
+  const handleClick = () => {
+    clearTimeout(tapTimerRef.current)
+    // Letting go of a swipe also sends a click.
+    if (!hasDraggedRef.current) tapTimerRef.current = setTimeout(onTap, DOUBLE_TAP_MS)
+  }
 
   const handleDragEnd = (_event, { offset, velocity }) => {
     if (offset.x < -SWIPE_OFFSET_PX || velocity.x < -SWIPE_VELOCITY) onNavigate(1)
@@ -45,12 +57,24 @@ export default function PhotoStage({ image, direction, canBrowse, filter, onNavi
   }
 
   const handleDoubleClick = () => {
+    clearTimeout(tapTimerRef.current)
+    if (hasDraggedRef.current) return
     onLike()
     if (!shouldReduceMotion) setBurstId((id) => id + 1)
   }
 
   return (
-    <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden bg-white dark:bg-black">
+    <div
+      onPointerDown={() => {
+        hasDraggedRef.current = false
+      }}
+      onClick={handleClick}
+      onDoubleClick={handleDoubleClick}
+      className={cn(
+        'absolute inset-0 z-0 flex touch-manipulation items-center justify-center overflow-hidden transition-colors duration-300 motion-reduce:transition-none dark:bg-black',
+        isImmersive ? 'bg-black' : 'bg-white',
+      )}
+    >
       {/* initial stays on, so the first photo zooms in on open (direction 0) and later ones slide. */}
       <AnimatePresence custom={direction} mode="popLayout">
         <motion.img
@@ -67,8 +91,10 @@ export default function PhotoStage({ image, direction, canBrowse, filter, onNavi
           dragConstraints={{ left: 0, right: 0 }}
           dragElastic={0.5}
           whileDrag={shouldReduceMotion ? undefined : DRAG_PRESS}
+          onDragStart={() => {
+            hasDraggedRef.current = true
+          }}
           onDragEnd={handleDragEnd}
-          onDoubleClick={handleDoubleClick}
           draggable={false}
           style={{ filter }}
           className={cn(

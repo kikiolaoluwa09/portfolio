@@ -55,11 +55,11 @@ export function createAstronautStage(host, options) {
   environment.dispose()
   generator.dispose()
 
-  const key = new DirectionalLight('#fff6e8', 2.6)
+  const key = new DirectionalLight('#ffffff', 2.6)
   key.position.set(-3, 5, 6)
   const rim = new DirectionalLight('#7cc4ff', 2.2)
   rim.position.set(4, 2, -4)
-  scene.add(key, rim, new HemisphereLight('#ffffff', '#5b7396', 0.8))
+  scene.add(key, rim, new HemisphereLight('#ffffff', '#6fbce6', 1))
 
   const distance = viewHeight / 2 / Math.tan((FIELD_OF_VIEW * Math.PI) / 360)
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height, 0.1, distance * 3)

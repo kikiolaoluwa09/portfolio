@@ -295,6 +295,17 @@ Replaces the light mode and shuffle rows of the fourth round.
 - [ ] Light loading screen at 320px, landscape phone, tablet and desktop: runway clear of the words, plane leaves before the curtain.
 - [ ] Dark sky for a minute: constellations readable but never distracting.
 
+### Seventh round: real iPhone viewer, cursor colours, glass Continue
+
+- **Viewer:** rebuilt in `gallery/viewer/` with real iPhone proportions, working menus, a details sheet, a proper delete prompt, tap to hide the controls and a slideshow.
+- **Cursor:** astronaut recoloured to white, ice blue and near-black; the paper plane to ink, white and blue.
+- **Loader:** Continue is a liquid glass lens over an orange disc.
+
+- [ ] Viewer in both themes at 320px, landscape phone, tablet and desktop: nothing clipped, text readable.
+- [ ] Every menu opens beside its button, closes on an outside press and Escape, and works with Tab and the arrows.
+- [ ] Swipe, tap, double-tap and pull a sheet down on a real phone.
+- [ ] Continue: hover, touch and keyboard, in Chrome and Safari.
+
 ## Order of work
 
 Each step works on its own and can be reviewed or committed separately.

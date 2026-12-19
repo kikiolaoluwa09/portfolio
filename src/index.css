@@ -45,6 +45,9 @@
   /* One ring for a single event (theme switched, text copied). */
   --animate-water-ring-once: water-ring 0.8s cubic-bezier(0, 0, 0.2, 1);
   --animate-arrow-beckon: arrow-beckon 1.4s ease-in-out infinite;
+  /* Continue button on the loading screen (loader/ContinueButton.jsx). */
+  --animate-breathe: breathe 2.4s ease-in-out infinite;
+  --animate-glint: glint 4.5s ease-in-out infinite;
   --animate-nod: nod 2.2s ease-in-out infinite;
   /* Drawn astronaut (cursor/AstronautArt.jsx). */
   --animate-astro-kick: astro-kick 1.9s ease-in-out infinite alternate;
@@ -116,6 +119,27 @@
     }
     30% {
       transform: translate(5px, -5px);
+    }
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(0.86);
+    }
+    50% {
+      transform: scale(1.04);
+    }
+  }
+
+  /* A band of light crossing the button, then a long pause. */
+  @keyframes glint {
+    0%,
+    60% {
+      transform: translateX(-4rem) skewX(-20deg);
+    }
+    100% {
+      transform: translateX(16rem) skewX(-20deg);
     }
   }
 
@@ -278,6 +302,18 @@
 
   .card-interactive {
     @apply hover:border-line dark:hover:border-gray-700/70;
+  }
+
+  /* The iPhone in the snapshot viewer (gallery/viewer/PhoneFrame.jsx). It is 436pt wide; inside it a
+     spacing step is 4pt and text follows, so `size-12` is 48pt however big the phone is drawn.
+     Text is a touch larger than on a real iPhone, because the phone is drawn smaller than life. */
+  .phone-device {
+    --spacing: calc(100cqw / 436 * 4);
+    --text-xs: calc(var(--spacing) * 3.25);
+    --text-sm: calc(var(--spacing) * 4);
+    --text-base: calc(var(--spacing) * 4.5);
+    container-type: inline-size;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
   }
 
   /* Diamond lattice on the back of a snapshot card (gallery/DeckCardBack.jsx). */

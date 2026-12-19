@@ -179,7 +179,7 @@ function CursorLayer() {
             style={{ left: hotspotX - 18, top: hotspotY - 18 }}
             className={cn(
               'absolute h-9 w-9 rounded-full blur-md',
-              isDark ? 'bg-sky-300/35' : 'bg-gray-900/15',
+              isDark ? 'bg-sky-200/35' : 'bg-accent/20',
             )}
           />
           <motion.span
@@ -193,7 +193,7 @@ function CursorLayer() {
             style={{ left: hotspotX - 11, top: hotspotY - 11 }}
             className={cn(
               'absolute h-[22px] w-[22px] rounded-full border',
-              isDark ? 'border-sky-200/80' : 'border-gray-700/50',
+              isDark ? 'border-sky-200/80' : 'border-accent/50',
             )}
           />
           {clickPulse > 0 && (
@@ -205,7 +205,7 @@ function CursorLayer() {
               style={{ left: hotspotX - 15, top: hotspotY - 15 }}
               className={cn(
                 'absolute h-[30px] w-[30px] rounded-full border',
-                isDark ? 'border-sky-200/90' : 'border-gray-700/65',
+                isDark ? 'border-sky-200/90' : 'border-accent/65',
               )}
             />
           )}

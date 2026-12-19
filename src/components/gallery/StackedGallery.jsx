@@ -1,8 +1,8 @@
 import { AnimatePresence } from 'framer-motion'
 import { useCallback, useState } from 'react'
 import { createPortal } from 'react-dom'
-import GalleryPreview from './GalleryPreview'
 import SnapshotDeck from './SnapshotDeck'
+import GalleryPreview from './viewer/GalleryPreview'
 
 /**
  * Snapshots: a fanned deck whose cards can be lifted, dragged into a new order and opened in a

@@ -43,7 +43,12 @@ export default function ThemeToggle() {
           exit={shouldReduceMotion ? undefined : HIDDEN_AFTER}
           transition={shouldReduceMotion ? { duration: 0 } : ICON_IN}
         >
-          <Icon aria-hidden="true" size={16} />
+          <Icon
+            aria-hidden="true"
+            size={18}
+            // The sun turns and the moon tips on its back.
+            className="transition-transform duration-500 ease-jelly group-hover/button:rotate-90 group-active/button:rotate-90 motion-reduce:transition-none motion-reduce:transform-none dark:group-hover/button:-rotate-25 dark:group-active/button:-rotate-25"
+          />
         </motion.span>
       </AnimatePresence>
     </Button>

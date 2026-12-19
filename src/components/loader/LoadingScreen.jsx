@@ -1,18 +1,15 @@
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
   useSpring,
   useTransform,
 } from 'framer-motion'
-import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { site } from '../../config/site'
 import { useAssetPreloader } from '../../hooks/useAssetPreloader'
 import { useIntro } from '../../intro/useIntro'
-import { JELLY_HIDDEN, JELLY_SHOWN, jellyTransition } from '../../lib/jelly'
-import Button from '../ui/Button'
+import ContinueButton from './ContinueButton'
 import CornerArrow from './CornerArrow'
 import LaunchScene from './LaunchScene'
 import LoadingWords from './LoadingWords'
@@ -97,25 +94,7 @@ export default function LoadingScreen() {
             {statusText(progress, isComplete)}
           </p>
           <div className="min-h-12">
-            <AnimatePresence>
-              {isComplete && (
-                <motion.div
-                  initial={shouldReduceMotion ? false : JELLY_HIDDEN}
-                  animate={JELLY_SHOWN}
-                  transition={shouldReduceMotion ? { duration: 0 } : jellyTransition()}
-                  className="origin-bottom"
-                >
-                  <Button
-                    ref={continueRef}
-                    onClick={enter}
-                    className="min-h-12 items-center px-7 font-semibold"
-                    icon={<ArrowUpRight aria-hidden="true" size={18} className="text-signal" />}
-                  >
-                    Continue
-                  </Button>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {isComplete && <ContinueButton ref={continueRef} onClick={enter} />}
           </div>
         </div>
       </div>

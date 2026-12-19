@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { cn } from '../../lib/cn'
-import LiquidGlass from '../glass/LiquidGlass'
-import Button from '../ui/Button'
-import { screenGlassStyle, springIconClass, stageButtonClass } from './previewControls'
+import { cn } from '../../../lib/cn'
+import LiquidGlass from '../../glass/LiquidGlass'
+import Button from '../../ui/Button'
+import { SCREEN_GLASS, springIconClass, stageButtonClass } from './viewerStyles'
 
 /**
  * Previous / next arrows beside the phone, from `sm` up (phones swipe).
@@ -14,7 +14,7 @@ export default function StageArrows({ onNavigate }) {
   return (
     <>
       <span className="absolute top-1/2 -left-16 hidden -translate-y-1/2 sm:block">
-        <LiquidGlass radius="pill" rim={false} style={screenGlassStyle}>
+        <LiquidGlass {...SCREEN_GLASS} radius="pill" className="[--glass-tint:transparent]">
           <Button
             variant="icon"
             size="icon"
@@ -31,7 +31,7 @@ export default function StageArrows({ onNavigate }) {
         </LiquidGlass>
       </span>
       <span className="absolute top-1/2 -right-16 hidden -translate-y-1/2 sm:block">
-        <LiquidGlass radius="pill" rim={false} style={screenGlassStyle}>
+        <LiquidGlass {...SCREEN_GLASS} radius="pill" className="[--glass-tint:transparent]">
           <Button
             variant="icon"
             size="icon"
