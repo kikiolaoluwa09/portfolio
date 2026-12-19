@@ -1,7 +1,7 @@
-import { Link, Play, Trash2, Undo2 } from 'lucide-react'
+import { IoArrowUndoOutline, IoLink, IoPlayOutline, IoTrashOutline } from 'react-icons/io5'
 import PopoverMenu, { MenuItem } from './PopoverMenu'
 
-const iconClass = 'size-5'
+const iconClass = 'size-5.5'
 
 /**
  * The More button's menu.
@@ -17,21 +17,21 @@ export default function MoreMenu({ canPlay, hasEffect, onPlay, onCopyLink, onRes
       onClose={onClose}
       className="top-30 right-4 origin-top-right"
     >
-      <MenuItem disabled={!canPlay} onSelect={onPlay} icon={<Play aria-hidden="true" className={iconClass} />}>
+      <MenuItem disabled={!canPlay} onSelect={onPlay} icon={<IoPlayOutline aria-hidden="true" className={iconClass} />}>
         Slideshow
       </MenuItem>
-      <MenuItem onSelect={onCopyLink} icon={<Link aria-hidden="true" className={iconClass} />}>
+      <MenuItem onSelect={onCopyLink} icon={<IoLink aria-hidden="true" className={iconClass} />}>
         Copy link
       </MenuItem>
       <MenuItem
         disabled={!hasEffect}
         onSelect={onResetEffect}
-        icon={<Undo2 aria-hidden="true" className={iconClass} />}
+        icon={<IoArrowUndoOutline aria-hidden="true" className={iconClass} />}
       >
         Remove filter
       </MenuItem>
       <div role="separator" className="mx-3 my-1 h-px bg-gray-900/10 dark:bg-white/15" />
-      <MenuItem isDestructive onSelect={onDelete} icon={<Trash2 aria-hidden="true" className={iconClass} />}>
+      <MenuItem isDestructive onSelect={onDelete} icon={<IoTrashOutline aria-hidden="true" className={iconClass} />}>
         Delete photo
       </MenuItem>
     </PopoverMenu>

@@ -1,5 +1,5 @@
-import { X } from 'lucide-react'
 import { useState } from 'react'
+import { IoClose } from 'react-icons/io5'
 import Button from '../../ui/Button'
 import BottomSheet from './BottomSheet'
 
@@ -43,7 +43,7 @@ export default function InfoSheet({ image, index, count, effectLabel, onClose })
           aria-label="Close details"
           className="size-9 shrink-0 bg-gray-900/8 after:absolute after:-inset-2.5 hover:bg-gray-900/15 dark:bg-white/12 dark:hover:bg-white/20"
         >
-          <X aria-hidden="true" strokeWidth={2.5} className="size-4.5" />
+          <IoClose aria-hidden="true" className="size-6" />
         </Button>
       </div>
 

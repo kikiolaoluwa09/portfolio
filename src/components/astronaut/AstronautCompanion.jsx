@@ -2,31 +2,42 @@ import { motion, useSpring } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { useFinePointer } from '../../hooks/useFinePointer'
 import { useIntro } from '../../intro/useIntro'
+import { useTheme } from '../../theme/useTheme'
 import AstronautArt from '../cursor/AstronautArt'
+import PilotArt from './PilotArt'
 import { useAstronautStage } from './useAstronautStage'
 import { useCompanionLife } from './useCompanionLife'
 
 // `viewHeight` leaves room around the figure for cartwheels and jet hops.
 const PHONE = { width: 112, height: 112, viewHeight: 5.2, fps: 30 }
 const TABLET = { width: 152, height: 152, viewHeight: 5.2, fps: 30 }
+// Fixed objects, because a new one would rebuild the stage.
+const STAGES = {
+  astronaut: { phone: { ...PHONE, character: 'astronaut' }, tablet: { ...TABLET, character: 'astronaut' } },
+  pilot: { phone: { ...PHONE, character: 'pilot' }, tablet: { ...TABLET, character: 'pilot' } },
+}
 const TABLET_QUERY = '(min-width: 48rem)'
 
 const DRIFT_SPRING = { stiffness: 70, damping: 13 }
 const ARRIVAL_SPRING = { type: 'spring', stiffness: 60, damping: 12, delay: 0.2 }
 
 /**
- * The astronaut on touch devices, where there is no cursor: it floats in the bottom-right corner
- * in both themes, does tricks, and reaches for icons that scroll past (`useCompanionLife`).
+ * The companion on touch devices, where there is no cursor: an astronaut in dark mode, a
+ * paper-plane pilot in light mode. It floats in the bottom-right corner, does tricks, and reaches
+ * for icons that scroll past (`useCompanionLife`).
  * Purely decorative, so it is hidden from assistive tech and never catches a tap.
  */
 export default function AstronautCompanion() {
   const isFinePointer = useFinePointer()
   const { hasEntered } = useIntro()
-  return !isFinePointer && hasEntered ? <Companion /> : null
+  const { isDark } = useTheme()
+  const character = isDark ? 'astronaut' : 'pilot'
+  // The key makes the other character fly in afresh when the theme changes.
+  return !isFinePointer && hasEntered ? <Companion key={character} character={character} /> : null
 }
 
-function Companion() {
-  const [size] = useState(() => (window.matchMedia(TABLET_QUERY).matches ? TABLET : PHONE))
+function Companion({ character }) {
+  const [size] = useState(() => STAGES[character][window.matchMedia(TABLET_QUERY).matches ? 'tablet' : 'phone'])
   const boxRef = useRef(null)
   const x = useSpring(0, DRIFT_SPRING)
   const y = useSpring(0, DRIFT_SPRING)
@@ -52,7 +63,7 @@ function Companion() {
         <div ref={hostRef} className="relative" />
         {hasFailed && (
           <div className="absolute right-4 bottom-4 origin-bottom-right scale-125">
-            <AstronautArt isHovering={false} isPressed={false} />
+            {character === 'pilot' ? <PilotArt /> : <AstronautArt isHovering={false} isPressed={false} />}
           </div>
         )}
       </motion.div>

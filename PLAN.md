@@ -306,6 +306,14 @@ Replaces the light mode and shuffle rows of the fourth round.
 - [ ] Swipe, tap, double-tap and pull a sheet down on a real phone.
 - [ ] Continue: hover, touch and keyboard, in Chrome and Safari.
 
+### Eighth round: pilot, phone glass
+
+- **Pilot:** light mode's companion on touch devices. Shares the astronaut's joints, so every trick works; only the outfit differs.
+- **Phone:** hover-card glass on buttons and menus, iOS-style icons, and a Dynamic Island with a light edge that opens out for messages.
+
+- [ ] Phone in light mode: pilot arrives, beats its wings, does tricks, greets icons. Switch theme: the astronaut flies in instead.
+- [ ] Viewer: menus readable over bright and dark photos; "Link copied" opens from the island; play mark during a slideshow.
+
 ## Order of work
 
 Each step works on its own and can be reviewed or committed separately.

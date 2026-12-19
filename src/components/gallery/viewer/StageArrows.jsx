@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { IoChevronBack, IoChevronForward } from 'react-icons/io5'
 import { cn } from '../../../lib/cn'
 import LiquidGlass from '../../glass/LiquidGlass'
 import Button from '../../ui/Button'
@@ -22,9 +22,9 @@ export default function StageArrows({ onNavigate }) {
             aria-label="Previous photo"
             className={stageButtonClass}
           >
-            <ChevronLeft
+            <IoChevronBack
               aria-hidden="true"
-              size={20}
+              size={22}
               className={cn(springIconClass, 'group-hover/button:-translate-x-0.5')}
             />
           </Button>
@@ -39,9 +39,9 @@ export default function StageArrows({ onNavigate }) {
             aria-label="Next photo"
             className={stageButtonClass}
           >
-            <ChevronRight
+            <IoChevronForward
               aria-hidden="true"
-              size={20}
+              size={22}
               className={cn(springIconClass, 'group-hover/button:translate-x-0.5')}
             />
           </Button>

@@ -1,4 +1,5 @@
 import { cn } from '../../../lib/cn'
+import DynamicIsland from './DynamicIsland'
 import StatusBar from './StatusBar'
 
 // Action button and volume on the left, side button on the right.
@@ -16,10 +17,12 @@ const ANTENNA_BANDS = ['left-0 top-24', 'right-0 top-24', 'left-0 bottom-24', 'r
  * indicator, in the real proportions (a 402 x 874pt screen). `.phone-device` makes one spacing
  * step 4pt, so everything inside scales with the phone.
  *
- * @param {{ isImmersive: boolean, children: import('react').ReactNode }} props `isImmersive` hides
- *   the status bar, as Photos does when only the photo is showing. `children` fill the whole screen.
+ * @param {{ isImmersive: boolean, message: string, isPlaying: boolean,
+ *   children: import('react').ReactNode }} props `isImmersive` hides the status bar, as Photos does
+ *   when only the photo is showing. `message` and `isPlaying` appear in the Dynamic Island.
+ *   `children` fill the whole screen.
  */
-export default function PhoneFrame({ isImmersive, children }) {
+export default function PhoneFrame({ isImmersive, message, isPlaying, children }) {
   return (
     // On wider screens, the arrows beside the phone need room.
     <div className="phone-device isolate w-[min(22rem,calc((100svh-2rem)*0.43),calc(100vw-2.5rem))] sm:w-[min(22rem,calc((100svh-2rem)*0.43),calc(100vw-11rem))]">
@@ -53,15 +56,7 @@ export default function PhoneFrame({ isImmersive, children }) {
               >
                 <StatusBar />
               </div>
-              {/* Dynamic Island, with the camera lens just visible in it */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute top-3.5 left-1/2 z-50 flex h-9.25 w-31 -translate-x-1/2 items-center justify-end rounded-full bg-black pr-3"
-              >
-                <span className="flex size-3 items-center justify-center rounded-full bg-zinc-900 ring-1 ring-zinc-800">
-                  <span className="size-1.25 rounded-full bg-slate-800" />
-                </span>
-              </div>
+              <DynamicIsland message={message} isPlaying={isPlaying} />
               <div
                 aria-hidden="true"
                 className={cn(

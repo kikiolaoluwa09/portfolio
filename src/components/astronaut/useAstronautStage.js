@@ -4,11 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 // Compiling shaders and building reflections blocks the page for a moment, so it waits until the
 // loader's exit and the Hero's entrance are over.
 const START_DELAY_MS = 2800
+// Later starts (the other theme's character) only let the theme switch finish.
+const RESTART_DELAY_MS = 600
+
+let hasStartedOnce = false
 
 /**
- * Loads three.js on demand and draws the 3D astronaut into `hostRef`'s element. `stage` is null
+ * Loads three.js on demand and draws the 3D astronaut or pilot (`options.character`) into `hostRef`'s element. `stage` is null
  * until the first frame is drawn. `hasFailed` means there will be none (no WebGL, a lost context
- * or a failed download), so the caller should show the drawn `AstronautArt` instead.
+ * or a failed download), so the caller should show the drawn version instead.
  *
  * @param {object} options for `createAstronautStage`; must be stable, as a change rebuilds it
  * @param {boolean} isEnabled
@@ -45,12 +49,13 @@ export function useAstronautStage(options, isEnabled) {
           isStill,
           onLost: () => fail('WebGL context lost'),
         })
+        hasStartedOnce = true
         setStage(current)
       } catch (error) {
         fail(error)
       }
     }
-    const timer = setTimeout(start, START_DELAY_MS)
+    const timer = setTimeout(start, hasStartedOnce ? RESTART_DELAY_MS : START_DELAY_MS)
 
     return () => {
       isCurrent = false

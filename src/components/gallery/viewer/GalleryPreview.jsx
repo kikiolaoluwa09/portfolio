@@ -123,7 +123,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
         transition={shouldReduceMotion ? { duration: 0 } : PHONE_SPRING}
         className="relative"
       >
-        <PhoneFrame isImmersive={isImmersive}>
+        <PhoneFrame isImmersive={isImmersive} message={toast} isPlaying={view === 'slideshow'}>
           <PhotoStage
             image={image}
             direction={direction}
@@ -194,12 +194,6 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
             )}
             {panel === 'delete' && <DeleteSheet key="delete" onConfirm={deletePhoto} onClose={closePanel} />}
           </AnimatePresence>
-
-          <p role="status" className="pointer-events-none absolute inset-x-6 top-32 z-40 text-center">
-            {toast && (
-              <span className="inline-block rounded-full bg-gray-900/85 px-4 py-2 text-sm text-white">{toast}</span>
-            )}
-          </p>
         </PhoneFrame>
 
         {canBrowse && <StageArrows onNavigate={onNavigate} />}

@@ -1,5 +1,12 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Heart, Info, Share, SlidersHorizontal, Trash2 } from 'lucide-react'
+import {
+  IoHeart,
+  IoHeartOutline,
+  IoInformationCircleOutline,
+  IoOptionsOutline,
+  IoShareOutline,
+  IoTrashOutline,
+} from 'react-icons/io5'
 import { cn } from '../../../lib/cn'
 import { ControlButton, GlassControls } from './GlassControl'
 import { controlIconClass, springIconClass } from './viewerStyles'
@@ -7,7 +14,6 @@ import { controlIconClass, springIconClass } from './viewerStyles'
 // Liking beats the heart once: a quick swell, a squash, and a settle.
 const LIKE_BEAT = { scale: [1, 1.4, 0.88, 1] }
 const LIKE_BEAT_TRANSITION = { duration: 0.45, times: [0, 0.35, 0.7, 1], ease: 'easeOut' }
-const ICON_STROKE = 1.75
 const OPEN_CLASS = 'bg-gray-900/10 dark:bg-white/15'
 
 /**
@@ -19,6 +25,7 @@ const OPEN_CLASS = 'bg-gray-900/10 dark:bg-white/15'
  */
 export default function PhotoToolbar({ isLiked, onToggleLike, openPanel, onTogglePanel, onShare }) {
   const shouldReduceMotion = useReducedMotion()
+  const HeartIcon = isLiked ? IoHeart : IoHeartOutline
   const isInfoOpen = openPanel === 'info'
   const isEffectsOpen = openPanel === 'effects'
 
@@ -30,9 +37,8 @@ export default function PhotoToolbar({ isLiked, onToggleLike, openPanel, onToggl
     >
       <GlassControls>
         <ControlButton label="Share photo" onClick={onShare}>
-          <Share
+          <IoShareOutline
             aria-hidden="true"
-            strokeWidth={ICON_STROKE}
             className={cn(controlIconClass, springIconClass, 'group-hover/button:-translate-y-0.5')}
           />
         </ControlButton>
@@ -47,10 +53,8 @@ export default function PhotoToolbar({ isLiked, onToggleLike, openPanel, onToggl
             animate={isLiked && !shouldReduceMotion ? LIKE_BEAT : { scale: 1 }}
             transition={isLiked && !shouldReduceMotion ? LIKE_BEAT_TRANSITION : { duration: 0 }}
           >
-            <Heart
+            <HeartIcon
               aria-hidden="true"
-              strokeWidth={ICON_STROKE}
-              fill={isLiked ? 'currentColor' : 'none'}
               className={cn(controlIconClass, 'transition-colors duration-200', isLiked && 'text-red-500')}
             />
           </motion.span>
@@ -61,9 +65,8 @@ export default function PhotoToolbar({ isLiked, onToggleLike, openPanel, onToggl
           aria-expanded={isInfoOpen}
           className={cn(isInfoOpen && OPEN_CLASS)}
         >
-          <Info
+          <IoInformationCircleOutline
             aria-hidden="true"
-            strokeWidth={ICON_STROKE}
             className={cn(controlIconClass, springIconClass, 'group-hover/button:rotate-12')}
           />
         </ControlButton>
@@ -75,9 +78,8 @@ export default function PhotoToolbar({ isLiked, onToggleLike, openPanel, onToggl
           aria-controls={isEffectsOpen ? 'photo-effects-menu' : undefined}
           className={cn(isEffectsOpen && OPEN_CLASS)}
         >
-          <SlidersHorizontal
+          <IoOptionsOutline
             aria-hidden="true"
-            strokeWidth={ICON_STROKE}
             className={cn(controlIconClass, springIconClass, 'group-hover/button:-rotate-8')}
           />
         </ControlButton>
@@ -85,9 +87,8 @@ export default function PhotoToolbar({ isLiked, onToggleLike, openPanel, onToggl
 
       <GlassControls>
         <ControlButton label="Delete photo" onClick={() => onTogglePanel('delete')}>
-          <Trash2
+          <IoTrashOutline
             aria-hidden="true"
-            strokeWidth={ICON_STROKE}
             className={cn(controlIconClass, springIconClass, 'group-hover/button:rotate-8')}
           />
         </ControlButton>

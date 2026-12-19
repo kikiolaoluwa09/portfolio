@@ -9,7 +9,8 @@ import {
   WebGLRenderer,
 } from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
-import { createAstronautModel } from './model'
+import { createCharacterModel } from './model'
+import { visibleScale } from './parts'
 import { FLOAT_POSE, TRICKS } from './poses'
 
 // Loaded on demand (see `useAstronautStage`), so three.js never delays the page.
@@ -27,10 +28,10 @@ const LOOK_BODY = 0.4
 const IDLE_SWAY = { lift: 0.05, limb: 0.09, body: 0.05 }
 
 /**
- * Renders the astronaut into its own small transparent canvas inside `host`.
+ * Renders a character into its own small transparent canvas inside `host`.
  *
  * @param {HTMLElement} host
- * @param {{ width: number, height: number, viewHeight: number, pin?: [number, number], fps?: number,
+ * @param {{ character?: 'astronaut' | 'pilot', width: number, height: number, viewHeight: number, pin?: [number, number], fps?: number,
  *   isStill: boolean, pose?: object, onLost: () => void }} options
  *   `viewHeight` is how many model units fit vertically. `pin` keeps the left fingertip on that
  *   canvas pixel whatever the pose. `isStill` (reduced motion) draws single frames, with no
@@ -65,7 +66,7 @@ export function createAstronautStage(host, options) {
   const camera = new PerspectiveCamera(FIELD_OF_VIEW, width / height, 0.1, distance * 3)
   camera.position.z = distance
 
-  const { rig, dispose } = createAstronautModel()
+  const { rig, dispose } = createCharacterModel(options.character ?? 'astronaut')
   scene.add(rig.root)
   const unitsPerPx = viewHeight / height
   const pinPoint = pin && new Vector3((pin[0] - width / 2) * unitsPerPx, (height / 2 - pin[1]) * unitsPerPx, 0)
@@ -117,7 +118,7 @@ export function createAstronautStage(host, options) {
   }
 
   function applyJoints() {
-    const { body, head, left, right, star, smile, flames, lamp } = rig
+    const { body, head, left, right, animate } = rig
     body.position.y = value.lift
     body.rotation.set(value.bodyX, value.bodyY, value.bodyZ)
     head.rotation.set(value.headX, value.headY, value.headZ)
@@ -126,17 +127,10 @@ export function createAstronautStage(host, options) {
       limb.elbow.rotation.set(value[`elbow${side}X`], 0, value[`elbow${side}Z`])
       limb.hip.rotation.x = value[`hip${side}X`]
       limb.knee.rotation.x = value[`knee${side}X`]
-      // Never quite 0: a zero scale has no inverse for the lighting maths.
-      limb.index.scale.setScalar(Math.max(0.01, value[`point${side}`]))
-      limb.thumb.scale.setScalar(Math.max(0.01, value[`thumb${side}`]))
+      limb.index.scale.setScalar(visibleScale(value[`point${side}`]))
+      limb.thumb.scale.setScalar(visibleScale(value[`thumb${side}`]))
     }
-    const twinkle = isStill ? 1 : 0.9 + Math.sin(elapsed * 2.6) * 0.15
-    star.scale.setScalar(Math.max(0.01, (1 - value.smile) * twinkle))
-    star.rotation.z = isStill ? 0 : Math.sin(elapsed * 1.3) * 0.2
-    smile.scale.setScalar(Math.max(0.01, value.smile))
-    lamp.visible = isStill || Math.sin(elapsed * 3.1) > -0.3
-    const flicker = isStill ? 1 : 0.9 + Math.sin(elapsed * 41) * 0.12
-    for (const flame of flames) flame.scale.set(1, Math.max(0.01, value.thrust * flicker), 1)
+    animate(value, elapsed, isStill)
   }
 
   /** Moves the whole figure so its left fingertip lands exactly on the pinned pixel. */

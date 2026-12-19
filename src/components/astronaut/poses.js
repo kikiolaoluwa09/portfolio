@@ -1,4 +1,4 @@
-// Poses and tricks for the 3D astronaut: pure data and maths. Angles are in radians. An arm hangs
+// Poses and tricks for the 3D characters (astronaut and pilot): pure data and maths. Angles are in radians. An arm hangs
 // straight down at 0; on the viewer's left a negative `Z` swings it outward and up, on the right a
 // positive one does. A negative `elbowX` bends a forearm toward the viewer.
 

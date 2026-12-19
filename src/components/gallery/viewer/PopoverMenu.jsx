@@ -1,9 +1,10 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { Check } from 'lucide-react'
+import { IoCheckmark } from 'react-icons/io5'
 import { cn } from '../../../lib/cn'
+import { CARD_GLASS_CLASS } from '../../glass/cardGlass'
 import LiquidGlass from '../../glass/LiquidGlass'
 import { usePanelFocus } from './usePanelFocus'
-import { menuGlassClass, SCREEN_GLASS } from './viewerStyles'
+import { menuTintClass, SCREEN_GLASS } from './viewerStyles'
 
 // iOS menus swell out of the button that opened them, and shrink back into it faster.
 const MENU_SPRING = { type: 'spring', stiffness: 460, damping: 30 }
@@ -48,7 +49,12 @@ export default function PopoverMenu({ id, label, className, onClose, children })
         transition={MENU_SPRING}
         className={cn('absolute z-40 w-64', className)}
       >
-        <LiquidGlass {...SCREEN_GLASS} radius={MENU_RADIUS_PX} className={cn('p-2', menuGlassClass)}>
+        <LiquidGlass
+          {...SCREEN_GLASS}
+          radius={MENU_RADIUS_PX}
+          className={cn('p-2 text-gray-900 dark:text-white', CARD_GLASS_CLASS)}
+        >
+          <span aria-hidden="true" className={menuTintClass} />
           <div className="relative z-10">{children}</div>
         </LiquidGlass>
       </motion.div>
@@ -75,12 +81,12 @@ export function MenuItem({ icon, isChecked, isDestructive = false, disabled = fa
       onClick={onSelect}
       className={cn(
         'flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-[calc(var(--spacing)*5)] px-3 text-left text-base transition-colors duration-150 outline-none hover:bg-gray-900/8 focus-visible:bg-gray-900/8 active:bg-gray-900/15 disabled:pointer-events-none disabled:opacity-35 dark:hover:bg-white/10 dark:focus-visible:bg-white/10 dark:active:bg-white/20',
-        isDestructive && 'text-red-600 dark:text-red-400',
+        isDestructive && 'text-red-700 dark:text-red-400',
       )}
     >
       {isChoice && (
         <span className="flex w-4 shrink-0 justify-center">
-          {isChecked && <Check aria-hidden="true" strokeWidth={2.5} className="size-4" />}
+          {isChecked && <IoCheckmark aria-hidden="true" className="size-4.5 shrink-0" />}
         </span>
       )}
       <span className="flex size-6 shrink-0 items-center justify-center">{icon}</span>

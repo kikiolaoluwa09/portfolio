@@ -1,5 +1,5 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { Heart } from 'lucide-react'
+import { IoHeart } from 'react-icons/io5'
 import { useEffect, useRef, useState } from 'react'
 import { cn } from '../../../lib/cn'
 
@@ -114,7 +114,7 @@ export default function PhotoStage({ image, direction, canBrowse, filter, isImme
             onAnimationComplete={() => setBurstId(0)}
             className="pointer-events-none absolute text-white drop-shadow-[0_4px_14px_rgba(0,0,0,0.45)]"
           >
-            <Heart size={84} fill="currentColor" strokeWidth={0} />
+            <IoHeart size={84} />
           </motion.span>
         )}
       </AnimatePresence>

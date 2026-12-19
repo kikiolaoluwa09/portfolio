@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ChevronLeft, Ellipsis } from 'lucide-react'
+import { IoChevronBack, IoEllipsisHorizontal } from 'react-icons/io5'
 import { cn } from '../../../lib/cn'
 import { ControlButton, GlassControls } from './GlassControl'
 import { controlIconClass, springIconClass } from './viewerStyles'
@@ -21,15 +21,15 @@ export default function PhotosNavBar({ index, count, isMoreOpen, onToggleMore, o
     <div className="absolute inset-x-0 top-16 flex items-center justify-between px-4">
       <GlassControls>
         <ControlButton ref={closeButtonRef} label="Close photo" onClick={onClose}>
-          <ChevronLeft
+          <IoChevronBack
             aria-hidden="true"
-            className={cn('size-6.5', springIconClass, 'group-hover/button:-translate-x-0.5')}
+            className={cn('-ml-0.5', controlIconClass, springIconClass, 'group-hover/button:-translate-x-0.5')}
           />
         </ControlButton>
       </GlassControls>
 
       <GlassControls className="h-12 w-46 justify-center">
-        <div className="relative z-10 text-center">
+        <div className="relative text-center">
           <p className="text-sm leading-tight font-semibold">Snapshots</p>
           <p className="text-xs leading-tight text-gray-700 tabular-nums dark:text-gray-200">
             <motion.span
@@ -54,7 +54,7 @@ export default function PhotosNavBar({ index, count, isMoreOpen, onToggleMore, o
           aria-expanded={isMoreOpen}
           aria-controls={isMoreOpen ? 'photo-more-menu' : undefined}
         >
-          <Ellipsis
+          <IoEllipsisHorizontal
             aria-hidden="true"
             className={cn(controlIconClass, springIconClass, 'group-hover/button:scale-115')}
           />
