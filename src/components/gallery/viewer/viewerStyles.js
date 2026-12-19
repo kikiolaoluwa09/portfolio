@@ -3,13 +3,13 @@ import { CARD_GLASS } from '../../glass/cardGlass'
 // Shared by the pieces of the Photos-style viewer. Sizes inside the phone are iPhone points: there
 // one Tailwind spacing step is 4pt (see `.phone-device` in index.css), so `size-12` is 48pt.
 
-/** The hover cards' glass, for the phone's buttons and menus. Pass `radius` after spreading it. */
+/** The hover cards' glass, for the phone's buttons, menus and sheets. Pass `radius` after spreading it. */
 export const SCREEN_GLASS = CARD_GLASS
 
 // As on the hover cards, a tint over the glass keeps what is on it readable over any photo. Buttons
-// hold only bold icons, so they can be clearer than menus. Render it as the first child.
+// hold only bold icons, so they can be clearer than menus and sheets. Render it as the first child.
 export const controlTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/40 dark:bg-surface/55'
-export const menuTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/65 dark:bg-surface/70'
+export const panelTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/65 dark:bg-surface/70'
 
 // `after` widens the touch area past the drawn circle without changing how it looks.
 export const controlButtonClass =

@@ -4,7 +4,7 @@ import { cn } from '../../../lib/cn'
 import { CARD_GLASS_CLASS } from '../../glass/cardGlass'
 import LiquidGlass from '../../glass/LiquidGlass'
 import { usePanelFocus } from './usePanelFocus'
-import { menuTintClass, SCREEN_GLASS } from './viewerStyles'
+import { panelTintClass, SCREEN_GLASS } from './viewerStyles'
 
 // iOS menus swell out of the button that opened them, and shrink back into it faster.
 const MENU_SPRING = { type: 'spring', stiffness: 460, damping: 30 }
@@ -54,7 +54,7 @@ export default function PopoverMenu({ id, label, className, onClose, children })
           radius={MENU_RADIUS_PX}
           className={cn('p-2 text-gray-900 dark:text-white', CARD_GLASS_CLASS)}
         >
-          <span aria-hidden="true" className={menuTintClass} />
+          <span aria-hidden="true" className={panelTintClass} />
           <div className="relative z-10">{children}</div>
         </LiquidGlass>
       </motion.div>

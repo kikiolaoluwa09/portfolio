@@ -47,13 +47,13 @@ export default function InfoSheet({ image, index, count, effectLabel, onClose })
         </Button>
       </div>
 
-      <dl className="mt-4 rounded-2xl bg-white px-4 text-sm dark:bg-zinc-800">
+      <dl className="mt-4 rounded-2xl bg-white/50 px-4 text-sm dark:bg-white/10">
         {facts.map(([name, value]) => (
           <div
             key={name}
             className="flex min-h-11 items-center justify-between gap-4 border-b border-gray-900/8 last:border-b-0 dark:border-white/10"
           >
-            <dt className="text-gray-600 dark:text-gray-300">{name}</dt>
+            <dt className="text-gray-800 dark:text-gray-200">{name}</dt>
             <dd className="text-right tabular-nums">{value}</dd>
           </div>
         ))}

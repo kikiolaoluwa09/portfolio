@@ -44,6 +44,8 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
   const image = images[index]
   const canBrowse = images.length > 1
   const isImmersive = view !== 'controls'
+  // Sheets are clear glass, so the controls step aside instead of showing through.
+  const areControlsHidden = isImmersive || panel === 'info' || panel === 'delete'
   const isLiked = likedSources.has(image.src)
   const effect = PHOTO_EFFECTS.find(({ id }) => id === effectsBySource.get(image.src)) ?? PHOTO_EFFECTS[0]
 
@@ -137,9 +139,9 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
 
           <motion.div
             initial={false}
-            animate={{ opacity: isImmersive ? 0 : 1 }}
+            animate={{ opacity: areControlsHidden ? 0 : 1 }}
             transition={shouldReduceMotion ? { duration: 0 } : FADE}
-            inert={isImmersive || panel === 'delete'}
+            inert={areControlsHidden}
             className="pointer-events-none absolute inset-0 z-20"
           >
             <PhotosNavBar
