@@ -1,41 +1,48 @@
 import { useReducedMotion } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { shuffleItems } from './fan'
-
-const GATHER_MS = 280
-const DEAL_MS_PER_CARD = 35
-const DEAL_SETTLE_MS = 400
+import { createHistory, shuffleSteps } from './shuffles'
 
 /**
- * Shuffles in two beats: the cards gather into a pile, which hides them changing places, then
- * are dealt back out in their new order. Reduced motion swaps the order straight away.
+ * Performs a casino shuffle, newly composed each time (`shuffles/rules.js`), beat by beat. The items really
+ * change order on the last beat, as the squared, face-down deck starts being dealt. Calling
+ * `shuffle` again while one runs skips to that deal and never starts a second. Reduced motion swaps the order straight away.
  *
  * @template T
  * @param {T[]} items
- * @param {(items: T[]) => void} onReorder
- * @returns {{ phase: 'gather' | 'deal' | null, shuffle: () => void }}
+ * @param {(items: T[]) => void} onReorder must be stable
+ * @param {import('./fan').DeckTier} tier
  */
-export function useDeckShuffle(items, onReorder) {
+export function useDeckShuffle(items, onReorder, tier) {
   const shouldReduceMotion = useReducedMotion()
-  const [phase, setPhase] = useState(null)
-  const timerRef = useRef(undefined)
+  const [history] = useState(createHistory)
+  const [run, setRun] = useState(null) // { steps, at, shuffled } | null
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
+  useEffect(() => {
+    if (!run) return undefined
+    const timer = setTimeout(() => {
+      const next = run.at + 1
+      if (next === run.steps.length - 1) onReorder(run.shuffled)
+      setRun(next < run.steps.length ? { ...run, at: next } : null)
+    }, run.steps[run.at].ms)
+    return () => clearTimeout(timer)
+  }, [run, onReorder])
 
   function shuffle() {
-    if (phase) return
+    if (run) {
+      const last = run.steps.length - 1
+      if (run.at === last) return
+      onReorder(run.shuffled)
+      setRun({ ...run, at: last })
+      return
+    }
     const shuffled = shuffleItems(items)
     if (shouldReduceMotion) {
       onReorder(shuffled)
       return
     }
-    setPhase('gather')
-    timerRef.current = setTimeout(() => {
-      onReorder(shuffled)
-      setPhase('deal')
-      timerRef.current = setTimeout(() => setPhase(null), items.length * DEAL_MS_PER_CARD + DEAL_SETTLE_MS)
-    }, GATHER_MS)
+    setRun({ steps: shuffleSteps(history, items.length, tier), at: 0, shuffled })
   }
 
-  return { phase, shuffle }
+  return { step: run ? run.steps[run.at] : null, shuffle }
 }

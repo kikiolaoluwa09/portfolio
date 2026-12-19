@@ -15,7 +15,8 @@ const PANE_OPTICS = { profile: 'squircle', bezel: 36, thickness: 40, ior: 1.7, m
  * and the liquid transforms live on different elements. `className` adds padding and layout.
  *
  * Fully clear: no background colour (bg-transparent beats the glass tint), no white ring
- * (rim) and no white wash (sheen). The pane shows through refraction and a deep shadow.
+ * (rim) and no white wash (sheen). The pane shows through refraction and a deep shadow,
+ * plus a thin pencil outline in light mode, where plain paper gives it nothing to refract.
  *
  * Refraction runs only while the mouse is over the card. A backdrop filter re-renders whenever
  * anything behind it moves (the starfield canvas, scrolling), so a grid of always-on cards was
@@ -37,7 +38,7 @@ export default function GlassCard({ className, children }) {
         onPointerLeave={() => setIsHovered(false)}
         className={cn(
           CARD_GLASS_CLASS,
-          'flex w-full flex-col bg-transparent text-ink shadow-slate-600/30 dark:text-white dark:shadow-black/80',
+          'flex w-full flex-col bg-transparent text-ink shadow-slate-600/30 ring-1 ring-graphite/25 dark:ring-0 dark:text-white dark:shadow-black/80',
           className,
         )}
       >

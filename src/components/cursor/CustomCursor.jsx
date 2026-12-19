@@ -2,14 +2,13 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-moti
 import { useEffect, useRef, useState } from 'react'
 import { useFinePointer } from '../../hooks/useFinePointer'
 import { cn } from '../../lib/cn'
+import { INTERACTIVE } from '../../lib/interactive'
 import { useTheme } from '../../theme/useTheme'
-import { ASTRONAUT, AstronautArt, PAPER_PLANE, PaperPlaneArt } from './CursorArt'
+import CursorAstronaut from './CursorAstronaut'
+import { ASTRONAUT, MAX_TILT_DEG, PAPER_PLANE } from './cursorSpecs'
+import PaperPlaneArt from './PaperPlaneArt'
 import { createTrail } from './trail'
 
-// What counts as clickable for the hover grow + glow.
-const INTERACTIVE = 'a[href], button:not([disabled]), [role="button"], summary, select, label[for]'
-
-const MAX_TILT_DEG = 20
 const TILT_PER_PX_S = 0.015 // lean per unit of horizontal speed
 const TILT_RESET_MS = 120 // straighten up after the pointer stops
 const VELOCITY_SMOOTHING = 0.4 // share of the previous velocity kept each move
@@ -22,9 +21,9 @@ const CLICK_RIPPLE_TRANSITION = { duration: 0.42, ease: 'easeOut' }
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
 
 /**
- * Replaces the system cursor on mouse/trackpad devices: a mini astronaut with a
- * jetpack air trail (dark) or a paper plane with a dashed pencil trail (light).
- * Touch devices keep their native behaviour (renders nothing).
+ * Replaces the system cursor on mouse/trackpad devices: a 3D spacewalking astronaut
+ * with a thruster air trail (dark) or a paper plane with a dashed pencil trail (light).
+ * Touch devices get `AstronautCompanion` instead (this renders nothing).
  */
 export default function CustomCursor() {
   const isFinePointer = useFinePointer()
@@ -216,11 +215,7 @@ function CursorLayer() {
             className="relative"
           >
             {isDark ? (
-              <AstronautArt
-                isHovering={isHovering}
-                isPressed={isPressed}
-                shouldReduceMotion={shouldReduceMotion}
-              />
+              <CursorAstronaut isHovering={isHovering} isPressed={isPressed} isVisible={isVisible} tilt={tilt} />
             ) : (
               <PaperPlaneArt
                 isHovering={isHovering}

@@ -1,22 +1,23 @@
 import { useInView, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import DeckCard from './DeckCard'
+import DropSlot from './DropSlot'
 import {
   cardPose,
   heldPose,
   indexAfterMove,
+  landingSlot,
   limitDrag,
+  magnet,
   moveItem,
-  nearestSlot,
-  slotCenters,
+  restingPose,
+  slotPoint,
 } from './fan'
 import ShuffleButton from './ShuffleButton'
 import { useDeckShuffle } from './useDeckShuffle'
 import { useDeckTier } from './useDeckTier'
 
 const STAGGER_SECONDS = 0.035
-// Where every card waits while the deck is being shuffled.
-const PILE_POSE = { x: 0, y: 0, rotate: 0, scale: 0.94 }
 
 /**
  * The fanned, reorderable deck. Cards are tracked by `src`, so a lifted or dragged card keeps its
@@ -33,15 +34,15 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
   const hasEnteredView = useInView(deckRef, { once: true, amount: 0.25 })
   const [introComplete, setIntroComplete] = useState(false)
   const [liftedSrc, setLiftedSrc] = useState(null)
-  const [drag, setDrag] = useState(null) // { from, to } slot indexes | null
+  const [drag, setDrag] = useState(null) // { from, to, isDocked } | null; from and to are slots
   const [announcement, setAnnouncement] = useState('')
-  const { phase: shufflePhase, shuffle } = useDeckShuffle(images, onReorder)
+  const { step, shuffle } = useDeckShuffle(images, onReorder, tier)
 
   const count = images.length
-  const centers = slotCenters(count, tier)
+  const points = images.map((_, index) => slotPoint(index, count, tier))
   const liftedPosition = images.findIndex((image) => image.src === liftedSrc)
   const liftedIndex = liftedPosition === -1 ? null : liftedPosition
-  const isStaggered = shufflePhase === 'deal' || (hasEnteredView && !introComplete)
+  const stagger = step ? (step.stagger ?? 0) : hasEnteredView && !introComplete ? STAGGER_SECONDS : 0
 
   // Touch has no "leave", so a lifted card is put down by pressing anywhere else.
   const hasLiftedCard = liftedSrc !== null
@@ -65,37 +66,42 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
   }
 
   function handleShuffle() {
-    if (shufflePhase) return
+    // A second finger can reach the button while the first still holds a card.
+    if (drag) return
     setLiftedSrc(null)
     setAnnouncement('Snapshots shuffled')
     shuffle()
   }
 
   function poseFor(index) {
-    if (shufflePhase === 'gather') return PILE_POSE
+    if (step?.cards) return step.cards[index].pose
     if (!drag) return cardPose(index, count, liftedIndex, shouldReduceMotion, tier)
-    if (index === drag.from) return heldPose(index, count, tier)
-    // The rest of the deck closes the old gap and opens one where the card would land.
-    return cardPose(indexAfterMove(index, drag.from, drag.to), count, drag.to, shouldReduceMotion, tier)
+    const { from, to, isDocked } = drag
+    if (index === from) return heldPose(from, isDocked ? to : null, count, tier)
+    // The rest of the deck closes the old gap, and parts where a card in the magnet would land.
+    return cardPose(indexAfterMove(index, from, to), count, isDocked ? to : null, shouldReduceMotion, tier)
   }
 
   function dragFor(index, src) {
     return {
-      limit: (offset) => limitDrag(offset, centers[index], deckWidthRef.current),
       onStart: () => {
         deckWidthRef.current = deckRef.current.offsetWidth
         setLiftedSrc(src)
-        setDrag({ from: index, to: index })
+        setDrag({ from: index, to: index, isDocked: true })
       },
-      onMove: (x) => {
-        const to = nearestSlot(centers[index] + x, centers)
-        setDrag((current) => (current && current.to !== to ? { ...current, to } : current))
+      onMove: (finger) => {
+        const offset = limitDrag(finger, points[index].x, deckWidthRef.current)
+        const { to, isDocked, pull } = magnet(offset, index, drag?.to ?? index, points, tier)
+        setDrag((current) =>
+          current && (current.to !== to || current.isDocked !== isDocked) ? { from: index, to, isDocked } : current,
+        )
+        return { offset, pull, to, isDocked }
       },
-      onEnd: ({ x, isCancelled }) => {
+      onEnd: ({ offset, velocityX, isCancelled }) => {
         setDrag(null)
-        // A dropped card stays lifted, ready to be opened or picked up again.
-        if (isCancelled) setLiftedSrc(null)
-        else moveCard(index, nearestSlot(centers[index] + x, centers))
+        // Put down, not left hovering: the card snaps flush into its slot.
+        setLiftedSrc(null)
+        if (!isCancelled) moveCard(index, landingSlot(points[index].x + offset.x, velocityX, points, drag?.to ?? index))
       },
     }
   }
@@ -107,7 +113,7 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
         ref={deckRef}
         aria-label="Snapshots"
         // The order is about to change under the pointer.
-        inert={shufflePhase !== null}
+        inert={step !== null}
         className="relative flex h-72 w-full items-center justify-center sm:h-88 md:h-96 lg:pointer-fine:h-88"
         onPointerLeave={(event) => event.pointerType === 'mouse' && setLiftedSrc(null)}
       >
@@ -116,8 +122,11 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
             key={image.src}
             image={image}
             pose={poseFor(index)}
-            zIndex={index === liftedIndex ? count + 1 : index + 1}
-            delay={isStaggered ? index * STAGGER_SECONDS : 0}
+            zIndex={index === liftedIndex ? count + 1 : (step?.cards?.[index].z ?? index) + 1}
+            delay={index * stagger}
+            transition={step?.cards?.[index].transition}
+            isShuffling={step !== null}
+            isFaceDown={step?.isFaceDown ?? false}
             isLifted={index === liftedIndex}
             isDragging={drag?.from === index}
             hasEnteredView={hasEnteredView}
@@ -128,10 +137,11 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
             }}
             onDrop={() => setLiftedSrc((current) => (current === image.src ? null : current))}
             onOpen={() => onOpen(image.src)}
-            onMoveBy={(step) => !shufflePhase && moveCard(index, index + step)}
+            onMoveBy={(places) => !step && moveCard(index, index + places)}
             drag={dragFor(index, image.src)}
           />
         ))}
+        {drag && <DropSlot pose={restingPose(drag.to, count, tier)} zIndex={drag.to + 1} isActive={drag.isDocked} />}
       </ul>
 
       {count > 1 && (

@@ -5,7 +5,7 @@ import { popVariants } from '../../lib/jelly'
 import Liquid from './Liquid'
 import TechIcon from './TechIcon'
 
-// Chips pop in once they clear the edge fades (w-8 / sm:w-16) and pop out as they reach them.
+// Chips pop in once they clear the edge fades (8% of the strip) and pop out as they reach them.
 const POP_VIEWPORT_MARGIN = '0px -40px'
 const POP_AMOUNT = 0.6
 
@@ -40,8 +40,6 @@ function TechChip({ id, as, rootRef, shouldReduceMotion }) {
   )
 }
 
-const edgeFade = 'pointer-events-none absolute inset-y-0 z-10 w-8 from-paper to-transparent sm:w-16 dark:from-canvas'
-
 /**
  * Infinite marquee of technologies. The list is rendered twice so the CSS
  * animation can loop seamlessly; the duplicate is hidden from assistive tech.
@@ -65,19 +63,19 @@ export default function TechStackCarousel({ ids }) {
       role="region"
       tabIndex={0}
     >
-      <div aria-hidden="true" className={`${edgeFade} left-0 bg-linear-to-r`} />
-      <div aria-hidden="true" className={`${edgeFade} right-0 bg-linear-to-l`} />
-
-      <div className="tech-carousel-track flex w-max">
-        <ul aria-label="Technologies" className="flex shrink-0 gap-3 pr-3">
-          {ids.map((id) => (
-            <TechChip key={id} id={id} as="li" {...chipProps} />
-          ))}
-        </ul>
-        <div aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
-          {ids.map((id) => (
-            <TechChip key={id} id={id} as="span" {...chipProps} />
-          ))}
+      {/* Fades the strip itself at both edges: a page-coloured overlay would show against the sky. */}
+      <div className="mask-x-from-92%">
+        <div className="tech-carousel-track flex w-max">
+          <ul aria-label="Technologies" className="flex shrink-0 gap-3 pr-3">
+            {ids.map((id) => (
+              <TechChip key={id} id={id} as="li" {...chipProps} />
+            ))}
+          </ul>
+          <div aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
+            {ids.map((id) => (
+              <TechChip key={id} id={id} as="span" {...chipProps} />
+            ))}
+          </div>
         </div>
       </div>
     </div>

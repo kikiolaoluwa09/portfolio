@@ -5,7 +5,10 @@ import Button from '../ui/Button'
 
 const SPIN_SPRING = { type: 'spring', stiffness: 220, damping: 16 }
 
-/** Shuffles the deck without dragging. The icon takes one springy turn per press. */
+/**
+ * Shuffles the deck without dragging; pressing it again skips to the deal. The icon takes one
+ * springy turn per press.
+ */
 export default function ShuffleButton({ onShuffle }) {
   const shouldReduceMotion = useReducedMotion()
   const [turns, setTurns] = useState(0)

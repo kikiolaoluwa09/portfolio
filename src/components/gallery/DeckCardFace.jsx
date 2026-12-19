@@ -4,7 +4,7 @@ import Ripples from '../ui/Ripples'
 import LiftLens from './LiftLens'
 
 /**
- * The visible surface of a deck card: photo, glass lens, glare and ripples. It tilts and wobbles
+ * The front of a deck card: photo, glass lens, glare and ripples. It tilts and wobbles
  * through `style`. The lens is on the lifted card only, and off while it is dragged, so a
  * refraction filter never has to re-render on every frame of a drag.
  *
@@ -21,7 +21,7 @@ export default function DeckCardFace({ ref, image, isLifted, isDragging, style, 
       ref={ref}
       style={shouldReduceMotion ? undefined : style}
       className={cn(
-        'relative h-full w-full overflow-hidden rounded-2xl border-2 border-white/90 bg-mist text-white transition-shadow duration-300 dark:border-zinc-700/90 dark:bg-zinc-900',
+        'absolute inset-0 overflow-hidden rounded-2xl border-2 border-white/90 bg-mist text-white transition-shadow duration-300 dark:border-zinc-700/90 dark:bg-zinc-900',
         isRaised
           ? 'shadow-[0_28px_48px_-14px_rgba(0,0,0,0.55)]'
           : 'shadow-[0_18px_38px_-12px_rgba(0,0,0,0.45)]',
@@ -31,7 +31,8 @@ export default function DeckCardFace({ ref, image, isLifted, isDragging, style, 
         src={image.src}
         alt=""
         loading="lazy"
-        decoding="async"
+        // Paint the photo in the same frame as the card, never a blank card first.
+        decoding="sync"
         draggable={false}
         className={cn(
           'h-full w-full select-none object-cover transition-transform duration-500 ease-jelly motion-reduce:transition-none',

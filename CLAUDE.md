@@ -8,6 +8,7 @@ Personal portfolio of Kikiolaoluwa Adeniran ("Kuks"): a single-page React site w
 - Tailwind CSS v4 via `@tailwindcss/postcss`. **There is no `tailwind.config.js`**: theme tokens live in `src/index.css` (`@theme`)
 - framer-motion for animation
 - Icons: `lucide-react` (UI icons), `react-icons` (brand logos: `si`, `fa`, `tb`)
+- `three` draws the 3D astronaut only (`src/components/astronaut/`). It is imported on demand by `useAstronautStage`; never import it, or `stage.js` / `model.js`, from code that loads with the page.
 - Glass effects use our own `LiquidGlass` (`src/components/glass/`). `@onlymoein/liquidglass` is still installed but unused; don't import it.
 
 ## Commands
@@ -41,20 +42,22 @@ src/
   data/                 # all page content (projects, experience, services, tech registry, gallery)
   sections/             # one component per page section (Hero, Services, Projects, Experience, Gallery)
   components/
-    layout/             # Navbar, ThemeToggle, ScrollProgress, Footer, BrandWatermark, MadeWith
+    layout/             # Navbar, ThemeToggle, ScrollProgress, Footer, BrandWatermark, MadeWith, PaperDesk (light mode's pencil sketches and paper planes)
+    astronaut/          # the 3D astronaut: model (joints), poses and tricks (data), stage (three.js renderer), AstronautCompanion (touch devices) and its behaviour
     ui/                 # reusable primitives (Button, CopyButton, GlassCard, HoverPreview, JellyTap, Liquid, LiquidLetters, Ripples, Section, TitleWave, TechChips, Reveal, TechIcon, ShootingStars, WaterRing)
     services/           # service cards and theme-aware service illustrations
-    gallery/            # StackedGallery feature: SnapshotDeck, DeckCard / DeckCardFace, lift lens, fan geometry (`fan.js`), drag / tilt / shuffle / tier hooks, and the viewer: an iPhone (PhoneFrame) running a Photos-style screen (nav bar, stage, scrubber, actions, info sheet)
+    gallery/            # StackedGallery feature: SnapshotDeck, DeckCard / DeckCardFace, lift lens, fan geometry (`fan.js`), casino shuffles (`shuffles/`: `rules.js` composes them from the techniques in `moves/`), DeckCardBack, DropSlot, drag / tilt / shuffle / tier hooks, and the viewer: an iPhone (PhoneFrame) running a Photos-style screen (nav bar, stage, scrubber, actions, info sheet)
     social/             # LinkedIn / X hover-preview headers and shared profile pieces
     experience/         # TimelineBar (fills with scroll) and TimelineDot
-    loader/             # intro LoadingScreen: ProgressTrack, Rocket (dark), PaperPlane (light)
+    loader/             # intro LoadingScreen: LoadingWords (letters light up), CornerArrow (draws itself), LaunchScene (shuttle, tower, smoke, night sky)
     glass/              # LiquidGlass, shared card glass recipe (cardGlass.js), refraction map math, filter hook, browser support check
-    cursor/             # CustomCursor: astronaut (dark) / paper plane (light) art + canvas trail engine
+    cursor/             # CustomCursor: CursorAstronaut (dark, 3D) / PaperPlaneArt (light), AstronautArt (drawn fallback), cursorSpecs (hotspots) + canvas trail engine
     TechStackCarousel.jsx
   hooks/                # custom hooks (useActiveSection, useAssetPreloader, useFinePointer, useLiquidHover, useLongPress, usePlayOnce, usePopReveal, useRipple)
   intro/                # IntroContext, IntroProvider, useIntro: "has the visitor passed the loader"
   theme/                # ThemeContext, ThemeProvider, useTheme
   lib/cn.js             # className joiner
+  lib/interactive.js    # selector for "something clickable"
   lib/jelly.js          # shared gel-like entrance (Reveal, Hero)
   lib/preload.js        # byte-tracked image preloading, font/page/paint readiness
 ```
@@ -87,8 +90,8 @@ src/
 - Use `useTheme()` only when JS genuinely needs the value (e.g. the Glass `data-theme` attribute, or the `ShootingStars` canvas).
 - The pre-paint script in `index.html` and `ThemeProvider` share the localStorage key `darkMode`. Keep them in sync. Default theme is dark.
 - Use the theme tokens instead of raw hex: `bg-canvas` (#111113), `bg-surface` (#18181b), `bg-surface-hover` (#232327), and fonts `font-sans` (Commissioner), `font-heading` (DynaPuff), `font-hand` (Gochi Hand). Add new tokens to `@theme` rather than repeating arbitrary values.
-- **Light mode is "paper & sky"**, taken from the service illustrations. Use its tokens, not `gray-*`: `paper` (page), `ink` / `ink-muted` (text), `mist` / `mist-strong` (button and chip fills, hover), `line` (borders), `accent` (blue: title gradient and wave, focus rings, timeline) and `coral` (very sparing, the footer heart). `mist` is close to `paper`, so filled controls also get a `line` border (`dark:border-transparent`). Dark mode keeps its own `dark:` utilities. The photo viewer and the LinkedIn / X replicas keep their real-product colours.
-- `paper`, `ink` and `line` are repeated as hex in the boot loader in `index.html`; change them together. Focus rings are `ring-accent dark:ring-sky-400/80`.
+- **Light mode is "paper & pencil"**: dotted paper with faint `graphite` sketches in the margins and two paper planes trailing dashed pencil lines (`PaperDesk`), the daytime match for `ShootingStars`. No sky, sun or clouds. Content cards get a thin `graphite` outline. Because sketches and stars sit behind the page, fade edges with a mask (`mask-x-from-*`), never with a page-coloured overlay. Other colours come from the service illustrations. Use its tokens, not `gray-*`: `paper` (page), `ink` / `ink-muted` (text), `mist` / `mist-strong` (button and chip fills, hover), `line` (borders), `accent` (blue: title gradient and wave, focus rings, timeline) and `coral` (very sparing, the footer heart). `mist` is close to `paper`, so filled controls also get a `line` border (`dark:border-transparent`). Dark mode keeps its own `dark:` utilities. The photo viewer and the LinkedIn / X replicas keep their real-product colours.
+- `paper`, `ink`, `line`, `canvas`, `loader-lit` and `signal` are repeated as hex in the boot loader in `index.html`; change them together. Focus rings are `ring-accent dark:ring-sky-400/80`.
 
 ### Styling
 
@@ -124,8 +127,9 @@ src/
   - Headings (Section titles, footer brand) rubber-band once on hover or press through `<JellyTap>`.
   - Tech chips, service badges and highlights bubble in with `usePopReveal` (one observer per list, staggered `popVariants` children). The Experience `TimelineBar` fills with scroll and each `TimelineDot` pops in.
   - `<WaterRing key>` marks a one-off event with a single ring: theme switched, email copied.
-  - Snapshots deck: cards ripple on press and zoom the photo slightly inside the frame when lifted. Mouse: hover lifts, click opens, press and move drags. Touch: a first tap or a hold lifts and a second tap opens; a sideways swipe, or a hold then any direction, drags; vertical swipes scroll the page. Keyboard: Shift + left/right moves the focused card. Drops go to the nearest slot while neighbours part to show it, and the Shuffle button is the no-drag alternative. Order lasts until reload and is shared with the viewer.
-  - Each deck transform has its own layer: `<li>` = drag offset and swing (`useDeckDrag`), `<button>` = fan pose, face = tilt and wobble. Don't merge them, and don't use framer-motion's `drag` here (it measures layout for every card and treats a cancelled touch as a drop). Fan shape per screen lives in `DECK_TIERS` (`fan.js`): angles are near the most that fits each range's narrowest width, and `rotatePerCard` must rise with `maxRotate`.
+  - Snapshots deck: cards ripple on press and zoom the photo slightly inside the frame when lifted. Mouse: hover lifts, click opens, press and move drags. Touch: a first tap or a hold lifts and a second tap opens; moving in any direction drags, exactly as with a mouse. So cards use `touch-pinch-zoom` without `touch-pan-y`, and the page scrolls from around the cards, not from on them. Keyboard: Shift + left/right moves the focused card. The deck is magnetic (`magnet` in `fan.js`): near it a card is drawn to the nearest slot, leans to that slot's angle and the neighbours part; pulled clear it stands upright and the gap closes. Slots are sticky, so a card on the border between two doesn't flicker, and `DropSlot` outlines where it would land. Drops snap flush into that slot, or further along if the card was thrown (`landingSlot`), and the Shuffle button is the no-drag alternative. Order lasts until reload and is shared with the viewer.
+  - Each deck transform has its own layer: `<li>` = drag offset and swing (`useDeckDrag`), `<button>` = fan or shuffle pose, flip layer = turning over, face = tilt and wobble. The photo is always painted and the card back is only laid over it past 90°; don't hide either side with `backface-hidden`, which can leave cards blank after a shuffle. Don't merge them, and don't use framer-motion's `drag` here (it measures layout for every card and treats a cancelled touch as a drop). Fan shape per screen lives in `DECK_TIERS` (`fan.js`): angles are near the most that fits each range's narrowest width, and `rotatePerCard` must rise with `maxRotate`.
+  - Shuffle composes a new casino routine on every press (`gallery/shuffles/rules.js`) from thirteen techniques in `shuffles/moves/`. The rules: two to five techniques, never as many as the last shuffle; no technique twice in one shuffle; a different opener from the last one's first and final technique; no set of techniques repeated in a visit; under a time limit. Only one shuffle runs at a time: pressing Shuffle mid-way skips to the deal. Techniques are pure data (beats of card poses) built on `createTable` in `table.js`; each must look right starting from wherever another left the cards, and keep card centres within about half a card height of the middle so nothing leaves a phone's screen. To add one, write a file and list it in `TECHNIQUES`. `index.js` adds turning face down, squaring up and dealing back face up. The real order changes only on the last beat, while every card is face down; the deck is `inert` meanwhile. Card backs are mounted only while shuffling. Reduced motion just swaps the order.
   - Snapshots viewer: The viewer (`GalleryPreview`) is a physical iPhone (`PhoneFrame`, 19.5:9) sized to 80% of its previous viewport fit over the dimmed page. Its status bar reserves a grid column for the Dynamic Island so local time and iPhone-style cellular, Wi-Fi and battery icons never overlap it; the Island and icons resize responsively. Circular clear-glass back/more controls flank a centered glass album/count pill; the full photo canvas stays beneath the overlaid controls without cropping or changing aspect ratio. A translucent gradient footer fades into the photo beneath the filmstrip and five-action toolbar (Share, Like, Info, Filters, Delete) with no backdrop blur; compact screens tighten the strip and footer together. Glass controls and filter/overflow menus use visible LiquidGlass refraction without white rims. The viewer has no download or save action. Like beats, double-clicking bursts a heart, and Info raises a glass sheet. Deleting only hides a photo until reload. Likes last only while the viewer is open.
   - The Hero name and the footer watermark share `LiquidLetters`: letters rise in like water, bob on a CSS swell and bulge near the cursor. The Hero version waits for `hasEntered`. It's aria-hidden, so the heading carries an `aria-label`; it's solid colour because a clipped gradient can't span independently moving letters.
   - Navbar `ScrollProgress` hairline (scaleX on a spring); footer email `CopyButton` (icon morphs to a check or cross, announced via `role="status"`); footer "Back to top" with a rising arrow; `TitleWave` draws a small wave under each section title on first view.
@@ -141,9 +145,9 @@ src/
 
 ### Intro loader
 
-Before the site is shown, a full-screen loader tracks real loading progress and then waits for the visitor to click **Continue**. It uses a rocket over the starfield in dark mode and a paper plane on a dashed line in light mode.
+Before the site is shown, a full-screen loader tracks real loading progress and then waits for the visitor to click **Continue**. It is typographic: a bold percentage, a thin orange (`signal`) arrow that draws itself, and giant "LOADING / EXPERIENCE" whose letters light up (every other letter first). Behind them `LaunchScene` readies a space shuttle: the engines light and smoke builds with progress, then at 100% the tower's walkways swing clear and the astronaut waves. The backdrop is `NightSky` in dark mode and `PaperDesk` in light mode. The scene is drawn in code, fades in over the boot loader's plain background, and moves only `transform` and `opacity`.
 
-- **Two stages.** `#boot-loader` in `index.html` (plain HTML/CSS) shows while the JS bundle downloads. `IntroProvider` removes it once React's `LoadingScreen` takes over. Both keep the track at the exact viewport centre, `w-[min(28rem,80vw)]`; change them together.
+- **Two stages.** `#boot-loader` in `index.html` (plain HTML/CSS) shows while the JS bundle downloads. `IntroProvider` removes it once React's `LoadingScreen` takes over. Both draw the same words and arrow at the same size, place and padding (`LoadingWords`, `CornerArrow`); change them together.
 - **Once per tab session.** Continue sets `sessionStorage.introSeen = '1'`. The inline script in `index.html` then adds `intro-seen` to `<html>` before paint, which hides the boot loader and makes `IntroProvider` start with `hasEntered = true`.
 - **The site renders behind the loader**, invisible and `inert`, so its images and fonts load and paint. Don't conditionally mount the site on `hasEntered`.
 - **What progress means** (`useAssetPreloader`): every `<img>` inside `#root` is downloaded with byte-level progress, then decoded. Fonts, the window `load` event and a final paint come after that. Progress never decreases and holds at 99% until everything has settled. A failed resource counts as settled.
@@ -151,8 +155,8 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 - **Fonts:** if you add or rename a web font, update `FONT_FACES` in `lib/preload.js`.
 - **Timing:** the loader shows for at least 1.2 s, so cached visits don't just flash past. Continue appears only after tracked resources, fonts, page load and paint have settled; a failed resource counts as settled.
 - **Entrance animations that play on mount** (like Hero's) must wait for `hasEntered` from `useIntro()`, or they play unseen behind the loader.
-- **Flight:** `useFlightPath` runs an initial cruise, one gentle glide selected from `flightPaths.js`, then settles and stops scheduling frames. Available paths are `lift`, `breeze`, and `settle`; each begins and ends at `(0, 0)` with `z = 1`, within the space reserved above (`mb-24`) and below (`mt-14`) the bar. Selection rotates across page loads when storage is available and falls back to a random path otherwise. Light mode clouds drift aside as the plane passes them. Reduced motion disables vehicle flight.
-- **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the vehicle (rocket turns nose-up and launches, plane swoops away). Then the screen fades and the site fades in.
+- **Letters and number share one eased value** (`smoothProgress`), re-rendered per whole percent. When it reaches 100% a jelly wobble runs through the words.
+- **Exit choreography:** `LoadingScreen` exits with the `exit` variant label, which propagates to the shuttle, its flames and smoke, and the arrow: they take off, then the opaque screen lifts like a curtain. Don't put an `animate` object on an ancestor of the shuttle: it stops the label reaching it. `HERO_DELAY` in `Hero.jsx` is timed to it.
 
 ### Glass
 
@@ -172,9 +176,9 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 
 ### Custom cursor
 
-- On mouse/trackpad devices (`useFinePointer`), `CustomCursor` replaces the system cursor. Dark mode shows a mini astronaut whose jetpack puffs air wisps; light mode shows a paper plane trailing a fading dashed pencil line. Touch devices get nothing extra.
+- On mouse/trackpad devices (`useFinePointer`), `CustomCursor` replaces the system cursor. Dark mode shows the 3D astronaut whose thruster puffs air wisps: its legs paddle and its visor star twinkles, it turns the way it flies, smiles and waves over clickable things, and gives a thumbs-up on press. The drawn `AstronautArt` stands in until three.js has loaded and wherever WebGL is missing; light mode shows a paper plane trailing a fading dashed pencil line. Touch devices get `AstronautCompanion` instead, in both themes: the same astronaut in the bottom-right corner (`z-40`, `pointer-events-none`, so it never blocks a tap). It does random tricks, looks at taps, is rocked by scrolling, and reaches for icons that come near, which pop when it greets them (`useCompanionLife`). It rises above the footer's last row and pauses under dialogs. Add tricks as data in `astronaut/poses.js`.
 - The system cursor is hidden through `html.custom-cursor * { cursor: none !important }`. `cursor-pointer` classes stay in the code anyway, since they're the fallback whenever the custom cursor isn't active.
-- **Click precision comes first:** the art's `hotspot` (in `CursorArt.jsx`) sits exactly on the pointer with no lag. Only tilt, scale and cursor-local details (idle bob, trail and feedback pulses) add motion. If you redraw the art, update its `hotspot` and `emitter` coordinates.
+- **Click precision comes first:** the art's `hotspot` (in `cursorSpecs.js`; the astronaut's pointing fingertip; in 3D, `stage.js` moves the whole figure each frame so the fingertip stays on its `pin`) sits exactly on the pointer with no lag. Only tilt, scale and cursor-local details (idle bob, trail and feedback pulses) add motion. If you redraw the art, update its `hotspot` and `emitter` coordinates.
 - **The trail is a plain-JS canvas engine** (`cursor/trail.js`) that runs only while there's something to draw. Don't move it into React state.
 - Hovering anything matching `INTERACTIVE` (links, enabled buttons, `[role="button"]` and so on) grows the cursor and shows a glow; pressing squishes it.
 - Interactive hover adds a single ring pulse and theme-specific art response; a primary click ripples from the hotspot and bursts the astronaut's exhaust. These effects don't move the hotspot and are disabled for reduced motion.
@@ -190,6 +194,7 @@ Before the site is shown, a full-screen loader tracks real loading progress and 
 
 ### Assets
 
+- `src/assets` holds only images the site uses, in a folder per feature. Design references live in `design/references/<topic>` and full-size camera originals in `design/originals`; never import from `design/`. The references are other people's work: draw from them, don't ship them.
 - New images added to `src/assets` should be optimised: resized to roughly 2x the displayed size and compressed, preferably `.webp`/`.avif`, never multi-MB camera originals. Don't convert, resize or replace existing images unless asked.
 - Use `loading="lazy"` and `decoding="async"` on below-the-fold images.
 

@@ -72,7 +72,7 @@ These shape the plan:
 | Lift a card | Hover | Tap, or hold 180ms |
 | Open the viewer | Click | Tap the lifted card |
 | Drag | Press and move | Swipe sideways, or hold and then move in any direction |
-| Scroll the page | Wheel | Swipe vertically over the deck, as now |
+| Scroll the page | Wheel | Swipe vertically over the deck (changed in the third round) |
 | Reorder | Drop on the deck | Same |
 
 - **While dragging:** the card straightens, grows slightly, swings with your speed, and its glare follows your finger. Neighbours part to show where it will land.
@@ -224,6 +224,65 @@ It suits the paper plane theme too. The alternatives were warm cream with amber,
 | `DeckCard` holds the deck logic | `SnapshotDeck`, `DeckCardFace`, `useCardTilt`, `useDeckShuffle` split out | Keeps files near the 150-line guideline |
 | Dragged card straightens in place | It is also shifted to stay under the finger | Cards pivot at the bottom, so an outer card would have jumped up to about 80px away |
 
+### Second round
+
+| Request | Built |
+|---|---|
+| Casino shuffle, backs showing | 13 beats, about 6 seconds: turn over, square, split, riffle, bridge, cascade, hand-to-hand spring, second riffle, deal face up. Press Shuffle again to skip to the deal |
+| Magnetic snap | Cards near the deck are pulled to a slot and lean to its angle; drops snap flush instead of staying lifted |
+| Loading screen | Old rocket, plane and track removed; new typographic screen after the two loading references |
+| Astronaut cursor | Redrawn after the two astronaut references, with idle, hover and press behaviour |
+
+Extra checks:
+
+- [ ] Shuffle on a phone and a desktop: backs show, nothing is cut off, every photo is face up at the end.
+- [ ] Press Shuffle during a shuffle, and right after a drag.
+- [ ] Drag a card slowly away from the deck and back; it should let go, then catch.
+- [ ] First visit in a new tab, in both themes: no jump between the boot words and the React ones.
+- [ ] Loading screen at 320px wide and on a landscape phone.
+- [ ] Astronaut: the fingertip is exactly where clicks land.
+
+### Third round: Snapshots
+
+| Request | Built |
+|---|---|
+| Five more casino shuffles, picked at random | Six in total, 4.6 to 6.4 seconds each: riffle and bridge, overhand, wash, circle fan, four-packet cut, waterfall and ribbon. All six play before any repeats. The riffle no longer runs twice within its own sequence |
+| Some cards missing after a shuffle | The photo is now always painted and the card back only covers it. Before, the browser hid each side in 3D, the likely cause. Not reproduced, so it needs checking |
+| Drag on touch as on desktop | A card follows the finger in any direction straight away. Trade-off: the page scrolls from around the cards, not from on them |
+
+- [ ] Press Shuffle at least seven times on a phone and a desktop: six different routines, and all 15 photos visible after each.
+- [ ] Press Shuffle again mid-way in each routine; it skips to the deal.
+- [ ] On a phone, pull a card straight up, straight down and sideways. The page stays still and the card snaps home.
+- [ ] Tap still lifts, a second tap opens, and the page scrolls from beside and below the cards.
+
+### Fourth round: launch, 3D astronaut, daytime sky, twelve shuffles
+
+| Request | Built |
+|---|---|
+| Six more, more complicated shuffles | Twelve routines. New: zipper fan (faro, giant fan, cascade), Hindu bridge (Hindu, riffle, false cut), pile wash (piles, wash), dealer's routine (riffle, Hindu, spring, false cut), faro piles (sideways faro, piles, cascade), joker's wild (spring, giant fan, false cut). The first six each gained another technique |
+| Better drag and drop | Sticky slots, a glowing landing outline, cards that can be thrown, a light vibration per slot (Android), and a drop that keeps the card's own speed |
+| 3D astronaut | Three.js model built in code, loaded after the page; the drawn one is the fallback |
+| Astronaut on phones and tablets | Bottom-right companion: nine tricks, reaches for passing icons and makes them pop, reacts to taps and scrolling |
+| Light mode | "Daytime sky": `sky-day` `#BFE0FA` fading to `paper` `#FFFAF2`, with a sun and drifting clouds. Replaces the page colour in section 5 |
+| Space-themed loading screen | Same words, percentage, arrow and Continue, over a shuttle launch that follows real progress |
+| Organised images | References in `design/references`, camera originals in `design/originals`, only used images in `src/assets` |
+
+- [ ] Press Shuffle thirteen times: twelve different routines, all photos visible after each, nothing off screen at 320px.
+- [ ] Throw a card sideways; drop one on the border between two slots.
+- [ ] Loading screen in both themes at 320px, on a landscape phone and on a desktop; Continue launches the shuttle before the curtain lifts.
+- [ ] Astronaut cursor: clicks land on the fingertip. Companion: never blocks a tap, stays off "Back to top".
+- [ ] Reduced motion: still astronaut, no launch, no clouds moving.
+
+### Fifth round: paper & pencil, shuffle rules
+
+Replaces the light mode and shuffle rows of the fourth round.
+
+- **Light mode:** sky, sun and clouds removed and the page colour is `#F5F9FE` again. Pencil sketches in the margins, two slow paper planes with dashed trails, and a thin pencil outline on cards.
+- **Shuffles:** the fixed routines are gone. Each press composes one from thirteen techniques under the rules in `shuffles/rules.js`.
+
+- [ ] Press Shuffle ten times: each differs in techniques, and in how many, from the one before; all photos visible after each.
+- [ ] Light mode at 320px, tablet and desktop: sketches stay faint behind text, in the page and on the loading screen.
+
 ## Order of work
 
 Each step works on its own and can be reviewed or committed separately.
@@ -241,7 +300,7 @@ Each step works on its own and can be reviewed or committed separately.
 
 - [ ] iPhone Safari and Android Chrome: hold each hero button. Card is fully visible, no system menu, link doesn't fire on release.
 - [ ] Quick tap on each hero button still follows the link.
-- [ ] Vertical swipe starting on the deck or a hero button scrolls the page.
+- [ ] Vertical swipe starting on a hero button scrolls the page.
 - [ ] Drag a card to the first, middle and last slot. The viewer doesn't open on drop and its filmstrip matches.
 - [ ] Delete a photo in the viewer after reordering; the right one goes.
 - [ ] No sideways scroll or clipped fan at 320, 360, 390, 430, 480, 640, 768, 820, 1024 and 1180px, plus a landscape phone.

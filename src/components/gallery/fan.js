@@ -10,6 +10,17 @@ const NEIGHBOUR_SCALE = 0.98
 
 // A card in the hand: upright and a little closer to the viewer than a lifted one.
 const HELD_SCALE = 1.1
+const DOCKED_SCALE = 1.04
+// The deck attracts a dragged card within this share of a card's height, harder the closer it
+// is. Below 1 the finger can still pull it free.
+const MAGNET_REACH = 0.45
+const MAGNET_PULL = 0.8
+// A neighbouring slot takes over only once it is closer by this share of the gap between slots,
+// so a card held on the border doesn't flicker between the two.
+const SLOT_STICKINESS = 0.3
+// A thrown card lands where this many seconds more of its speed would have carried it.
+const THROW_SECONDS = 0.09
+const MIN_THROW_PX_S = 350
 // How far a dragged card may travel above or below the deck, and how much of any extra finger
 // movement still gets through (a rubber band, so it can't be lost off screen).
 const DRAG_LIMIT_Y = 110
@@ -87,33 +98,76 @@ export function cardPose(index, count, liftedIndex, reduceMotion, tier) {
   }
 }
 
-/**
- * Pose of the card being dragged. It stands upright about its own centre: cards pivot on their
- * bottom edge, so without the offset an outer card would swing out from under the finger.
- */
-export function heldPose(index, count, tier) {
-  const rest = restingPose(index, count, tier)
+/** How far a card's centre sits from its upright position when it is tilted by `angle`. */
+function centerShift(angle, tier) {
   const half = tier.cardHeight / 2
-  const angle = toRadians(rest.rotate)
+  return { x: half * Math.sin(toRadians(angle)), y: half * (1 - Math.cos(toRadians(angle))) }
+}
+
+/** Centre of slot `index`'s card, relative to an upright card in the middle of the deck. */
+export function slotPoint(index, count, tier) {
+  const rest = restingPose(index, count, tier)
+  const shift = centerShift(rest.rotate, tier)
+  return { x: rest.x + shift.x, y: rest.y + shift.y }
+}
+
+/**
+ * Pose of the card dragged from slot `from`. In the open it stands upright; once the magnet has
+ * it (`dockedTo`), it leans to the angle of the slot it would drop into. Cards pivot on their
+ * bottom edge, so the pose is offset to keep the card's centre under the finger at any angle.
+ */
+export function heldPose(from, dockedTo, count, tier) {
+  const point = slotPoint(from, count, tier)
+  const rotate = dockedTo === null ? 0 : restingPose(dockedTo, count, tier).rotate
+  const shift = centerShift(rotate, tier)
   return {
-    x: rest.x + half * Math.sin(angle),
-    y: rest.y + half * (1 - Math.cos(angle)),
-    rotate: 0,
-    scale: HELD_SCALE,
+    x: point.x - shift.x,
+    y: point.y - shift.y,
+    rotate,
+    scale: dockedTo === null ? HELD_SCALE : DOCKED_SCALE,
   }
 }
 
-/** Horizontal centre of each slot's card, relative to the middle of the deck. */
-export function slotCenters(count, tier) {
-  return Array.from({ length: count }, (_, index) => heldPose(index, count, tier).x)
-}
-
-/** Index of the slot whose centre is closest to `x`. */
-export function nearestSlot(x, centers) {
-  return centers.reduce(
-    (best, center, index) => (Math.abs(center - x) < Math.abs(centers[best] - x) ? index : best),
+/** Index of the slot whose centre is horizontally closest to `x`. */
+export function nearestSlot(x, points) {
+  return points.reduce(
+    (best, point, index) => (Math.abs(point.x - x) < Math.abs(points[best].x - x) ? index : best),
     0,
   )
+}
+
+/** Like `nearestSlot`, but favours the slot the card is `over` already. */
+function stickySlot(x, points, over) {
+  const nearest = nearestSlot(x, points)
+  if (nearest === over || !points[over]) return nearest
+  const gap = Math.abs(points[nearest].x - points[over].x) / Math.abs(nearest - over)
+  const gain = Math.abs(points[over].x - x) - Math.abs(points[nearest].x - x)
+  return gain > gap * SLOT_STICKINESS ? nearest : over
+}
+
+/**
+ * Slot a released card goes to: the one it was `over`, or further along if it was thrown.
+ * `velocityX` is in px per second.
+ */
+export function landingSlot(x, velocityX, points, over) {
+  if (Math.abs(velocityX) < MIN_THROW_PX_S) return stickySlot(x, points, over)
+  return nearestSlot(x + velocityX * THROW_SECONDS, points)
+}
+
+/**
+ * The deck's pull on a card dragged by `offset` from slot `from`: which slot it would land in,
+ * whether the magnet has hold of it, and how far it is drawn from the finger toward that slot.
+ * `over` is the slot it was over until now.
+ */
+export function magnet(offset, from, over, points, tier) {
+  const to = stickySlot(points[from].x + offset.x, points, over)
+  const dx = points[to].x - points[from].x - offset.x
+  const dy = points[to].y - points[from].y - offset.y
+  const closeness = 1 - Math.hypot(dx, dy) / (tier.cardHeight * MAGNET_REACH)
+  if (closeness <= 0) return { to, isDocked: false, pull: { x: 0, y: 0 } }
+  // The square root makes the catch at the edge of its reach sudden, as a real magnet's is.
+  const strength = MAGNET_PULL * Math.sqrt(closeness)
+  return { to, isDocked: true, pull: { x: dx * strength, y: dy * strength } }
 }
 
 /** Copy of `list` with the item at `from` moved to `to`. */

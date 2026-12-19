@@ -13,8 +13,8 @@ import { useIntro } from '../intro/useIntro'
 import { JELLY_HIDDEN, JELLY_SHOWN, jellyTransition } from '../lib/jelly'
 
 const { linkedin, x } = socialPreviews
-// Lets the loader finish fading out before the hero lands.
-const HERO_DELAY = 0.3
+// The loader lifts off from the bottom up; the hero lands as it clears the middle of the screen.
+const HERO_DELAY = 0.95
 // The name has many more letters than the watermark, so they rise faster and bulge more locally.
 const HERO_LETTER_STAGGER = 0.035
 const HERO_WAVE_PHASE = 0.18
@@ -33,7 +33,7 @@ export default function Hero() {
     >
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-linear-to-br from-mist/50 via-transparent to-mist-strong/30 dark:from-gray-900/20 dark:to-gray-800/20"
+        className="absolute inset-0 hidden bg-linear-to-br from-gray-900/20 via-transparent to-gray-800/20 dark:block"
       />
 
       <motion.div

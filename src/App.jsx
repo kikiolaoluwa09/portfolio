@@ -1,7 +1,9 @@
 import { AnimatePresence } from 'framer-motion'
+import AstronautCompanion from './components/astronaut/AstronautCompanion'
 import CustomCursor from './components/cursor/CustomCursor'
 import Footer from './components/layout/Footer'
 import Navbar from './components/layout/Navbar'
+import PaperDesk from './components/layout/PaperDesk'
 import LoadingScreen from './components/loader/LoadingScreen'
 import ShootingStars from './components/ui/ShootingStars'
 import { useIntro } from './intro/useIntro'
@@ -18,6 +20,7 @@ export default function App() {
   return (
     <div className="relative w-full overflow-x-clip">
       <ShootingStars />
+      <PaperDesk hasPlanes />
 
       {/* The site renders immediately (so its images/fonts load and paint) but stays
           invisible and non-interactive until the visitor continues past the loader. */}
@@ -38,6 +41,9 @@ export default function App() {
         </main>
         <Footer />
       </div>
+
+      {/* The astronaut on touch devices; with a mouse it is the cursor below. */}
+      <AstronautCompanion />
 
       <AnimatePresence>{!hasEntered && <LoadingScreen key="loading-screen" />}</AnimatePresence>
 

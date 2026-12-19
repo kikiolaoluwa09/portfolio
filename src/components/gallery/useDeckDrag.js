@@ -9,39 +9,52 @@ import {
 import { useEffect, useRef } from 'react'
 import { useLongPress } from '../../hooks/useLongPress'
 
-// Movement before a press counts as a drag. Sideways touches need a little more, and must be
-// clearly sideways, so a slightly slanted scroll isn't mistaken for a drag.
-const DRAG_START_PX = 5
-const SWIPE_START_PX = 9
+// Movement before a press counts as a drag. Fingers wobble more than a mouse during a tap.
+const MOUSE_START_PX = 5
+const TOUCH_START_PX = 8
 
-const RETURN_SPRING = { type: 'spring', stiffness: 320, damping: 26, mass: 0.8 }
+// Dropped cards snap home: fast, with barely a bounce.
+const SNAP_SPRING = { type: 'spring', stiffness: 520, damping: 32, mass: 0.8 }
+// Softens the magnet so moving from one slot to the next feels like a click, not a jump.
+const MAGNET_SPRING = { stiffness: 700, damping: 42, mass: 0.6 }
+const DOCK_VIBRATION_MS = 6
+const SLOT_VIBRATION_MS = 3
 // The card swings with its own speed, like a photo held by the top.
 const SWING_SPRING = { stiffness: 200, damping: 18 }
 const SWING_PER_PX_S = 0.012
 const MAX_SWING_DEG = 12
 
+/** @typedef {{ x: number, y: number }} Offset */
+
 /**
- * Picks a deck card up and lets it follow the pointer: mouse press and move, a sideways touch
- * swipe, or touch and hold and then any direction. Vertical swipes are left to the page
- * (the element needs `touch-pan-y`).
+ * Picks a deck card up and lets it follow the pointer in any direction, the same for mouse and
+ * touch. The element needs `touch-pinch-zoom` without any `touch-pan`, or the browser takes the
+ * touch away to scroll the page.
  *
  * Spread `handlers` on the card's button (it captures the pointer, and the click a drag would
- * cause is swallowed), attach `buttonRef` to it, and put `style` on a wrapper around the fan
- * pose, so the card moves along the screen's axes whatever angle it sits at.
+ * cause is swallowed), and put `style` on a wrapper around the fan pose, so the card moves along
+ * the screen's axes whatever angle it sits at.
  *
  * This is not framer-motion's `drag`: that would measure layout for every card, and reports a
  * touch cancelled by the browser the same way as a drop.
  *
- * @param {{ buttonRef: import('react').RefObject<HTMLButtonElement>, onHold: () => void,
- *   onStart: () => void, limit: (offset: { x: number, y: number }) => { x: number, y: number },
- *   onMove: (x: number) => void, onEnd: (result: { x: number, isCancelled: boolean }) => void }} options
- *   `x` is the card's offset from its slot. `limit` keeps the offset near the deck.
+ * @param {{ onHold: () => void, onStart: () => void,
+ *   onEnd: (result: { offset: Offset, velocityX: number, isCancelled: boolean }) => void,
+ *   onMove: (offset: Offset) => { offset: Offset, pull: Offset, to: number, isDocked: boolean } }} options
+ *   Offsets are from the card's own slot. `onMove` gets where the finger is and answers with how
+ *   far the card may follow (`offset`), how much the deck's magnet draws it aside (`pull`) and
+ *   the slot it is over (`to`).
  */
-export function useDeckDrag({ buttonRef, onHold, onStart, limit, onMove, onEnd }) {
+export function useDeckDrag({ onHold, onStart, onMove, onEnd }) {
   const shouldReduceMotion = useReducedMotion()
   const gestureRef = useRef(null)
-  const x = useMotionValue(0)
-  const y = useMotionValue(0)
+  // Where the finger has taken the card, plus the magnet's pull on it.
+  const handX = useMotionValue(0)
+  const handY = useMotionValue(0)
+  const pullX = useSpring(0, MAGNET_SPRING)
+  const pullY = useSpring(0, MAGNET_SPRING)
+  const x = useTransform(() => handX.get() + pullX.get())
+  const y = useTransform(() => handY.get() + pullY.get())
   const velocityX = useVelocity(x)
   const swing = useSpring(
     useTransform(velocityX, (value) =>
@@ -50,60 +63,63 @@ export function useDeckDrag({ buttonRef, onHold, onStart, limit, onMove, onEnd }
     SWING_SPRING,
   )
 
-  const longPress = useLongPress(() => {
-    if (!gestureRef.current) return
-    gestureRef.current.isHeld = true
-    onHold()
-  })
-
-  // Once a card is in the hand the page must not scroll under it. Only a non-passive listener
-  // can stop that, and React's touch listeners are passive.
-  useEffect(() => {
-    const button = buttonRef.current
-    const handleTouchMove = (event) => {
-      const gesture = gestureRef.current
-      if ((gesture?.isHeld || gesture?.isDragging) && event.cancelable) event.preventDefault()
-    }
-    button.addEventListener('touchmove', handleTouchMove, { passive: false })
-    return () => button.removeEventListener('touchmove', handleTouchMove)
-  }, [buttonRef])
+  const longPress = useLongPress(onHold)
 
   useEffect(
     () => () => {
-      x.stop()
-      y.stop()
+      handX.stop()
+      handY.stop()
     },
-    [x, y],
+    [handX, handY],
   )
 
-  function settle() {
-    const transition = shouldReduceMotion ? { duration: 0 } : RETURN_SPRING
-    animate(x, 0, transition)
-    animate(y, 0, transition)
+  /** Folds the pull into the hand offset, so the card stays put while one spring takes over. */
+  function releaseMagnet() {
+    // Summed here because `x` and `y` only catch up on the next frame.
+    handX.set(handX.get() + pullX.get())
+    handY.set(handY.get() + pullY.get())
+    for (const pull of [pullX, pullY]) {
+      pull.jump(0)
+      // A pull set earlier in this frame is still waiting to start; this replaces its target.
+      pull.set(0)
+    }
+  }
+
+  /** Springs home from wherever the card is, carrying on at the speed it was let go with. */
+  function settle(velocity) {
+    releaseMagnet()
+    if (shouldReduceMotion) {
+      handX.jump(0)
+      handY.jump(0)
+      return
+    }
+    animate(handX, 0, { ...SNAP_SPRING, velocity: velocity.x })
+    animate(handY, 0, { ...SNAP_SPRING, velocity: velocity.y })
   }
 
   function finish(isCancelled) {
     const gesture = gestureRef.current
     gestureRef.current = null
     if (!gesture?.isDragging) return
-    onEnd({ x: x.get(), isCancelled })
-    settle()
+    // Read first: folding the magnet's pull in would count as movement.
+    const velocity = { x: handX.getVelocity(), y: handY.getVelocity() }
+    onEnd({ offset: { x: handX.get(), y: handY.get() }, velocityX: velocity.x, isCancelled })
+    settle(velocity)
   }
 
   function shouldStart(gesture, event) {
-    const dx = event.clientX - gesture.pressX
-    const dy = event.clientY - gesture.pressY
-    if (event.pointerType === 'mouse' || gesture.isHeld) return Math.hypot(dx, dy) > DRAG_START_PX
-    return Math.abs(dx) > SWIPE_START_PX && Math.abs(dx) > Math.abs(dy)
+    const distance = Math.hypot(event.clientX - gesture.pressX, event.clientY - gesture.pressY)
+    return distance > (event.pointerType === 'mouse' ? MOUSE_START_PX : TOUCH_START_PX)
   }
 
   function startDrag(gesture, event) {
     // Catch the card wherever it is, even mid-spring, and measure from here so it doesn't jump.
-    x.stop()
-    y.stop()
+    handX.stop()
+    handY.stop()
+    releaseMagnet()
     gesture.isDragging = true
-    gesture.originX = event.pageX - x.get()
-    gesture.originY = event.pageY - y.get()
+    gesture.originX = event.pageX - handX.get()
+    gesture.originY = event.pageY - handY.get()
     event.currentTarget.setPointerCapture(event.pointerId)
     longPress.swallowClick()
     onStart()
@@ -117,8 +133,9 @@ export function useDeckDrag({ buttonRef, onHold, onStart, limit, onMove, onEnd }
         pointerId: event.pointerId,
         pressX: event.clientX,
         pressY: event.clientY,
-        isHeld: false,
         isDragging: false,
+        isClear: false,
+        over: null,
       }
     },
     onPointerMove(event) {
@@ -134,10 +151,25 @@ export function useDeckDrag({ buttonRef, onHold, onStart, limit, onMove, onEnd }
         if (!shouldStart(gesture, event)) return
         startDrag(gesture, event)
       }
-      const offset = limit({ x: event.pageX - gesture.originX, y: event.pageY - gesture.originY })
-      x.set(offset.x)
-      y.set(offset.y)
-      onMove(offset.x)
+      const { offset, pull, to, isDocked } = onMove({
+        x: event.pageX - gesture.originX,
+        y: event.pageY - gesture.originY,
+      })
+      handX.set(offset.x)
+      handY.set(offset.y)
+      if (shouldReduceMotion) {
+        pullX.jump(pull.x)
+        pullY.jump(pull.y)
+      } else {
+        pullX.set(pull.x)
+        pullY.set(pull.y)
+      }
+      // A tick as the deck catches the card again after it was pulled clear (Android only).
+      // A lighter one for each slot passed.
+      if (isDocked && gesture.isClear) navigator.vibrate?.(DOCK_VIBRATION_MS)
+      else if (isDocked && gesture.over !== null && gesture.over !== to) navigator.vibrate?.(SLOT_VIBRATION_MS)
+      gesture.isClear = !isDocked
+      gesture.over = to
     },
     onPointerUp(event) {
       longPress.handlers.onPointerUp(event)

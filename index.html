@@ -31,57 +31,70 @@
       }
     </script>
 
-    <!-- Boot loader: visible while the JS bundle downloads, removed by IntroProvider
-         once React's LoadingScreen takes over. The track sits at the viewport centre,
-         exactly where LoadingScreen draws its own. The light colours repeat the
-         ink, paper and line tokens in src/index.css. -->
+    <!-- Boot loader: visible while the JS bundle downloads, removed by IntroProvider once
+         React's LoadingScreen takes over. It shows the same words, unlit, at the size and place
+         LoadingWords draws them. Colours repeat the ink, paper, line, canvas, loader-lit and
+         signal tokens in src/index.css. -->
     <style>
       #boot-loader {
         position: fixed;
         inset: 0;
         z-index: 200;
         display: flex;
-        align-items: center;
-        justify-content: center;
+        align-items: flex-end;
+        overflow: hidden;
+        padding: 1rem;
         color: #111827;
         background: #f5f9fe radial-gradient(circle, #c9d8ea 1px, transparent 1px) 0 0 / 20px 20px;
       }
       .dark #boot-loader {
-        color: #fff;
+        color: #b0ada1;
         background: #111113;
       }
       .intro-seen #boot-loader {
         display: none;
       }
-      #boot-loader .boot-track {
-        position: relative;
-        width: min(28rem, 80vw);
-        height: 4px;
-        overflow: hidden;
-        border-radius: 9999px;
-        background: rgb(17 24 39 / 0.1);
+      #boot-loader .boot-words {
+        font: 800 min(11.5vw, 20svh, 10rem) / 0.95 'Commissioner', ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: -0.05em;
+        white-space: nowrap;
+        opacity: 0.15;
+        animation: boot-pulse 1.4s ease-in-out infinite alternate;
       }
-      .dark #boot-loader .boot-track {
-        background: rgb(255 255 255 / 0.1);
+      #boot-loader .boot-words div + div {
+        padding-left: 1em;
       }
-      #boot-loader .boot-track::after {
-        content: '';
+      #boot-loader svg {
         position: absolute;
-        inset: 0;
-        width: 30%;
-        border-radius: inherit;
-        background: currentColor;
-        opacity: 0.5;
-        animation: boot-slide 1.2s ease-in-out infinite;
+        top: 1rem;
+        right: 1rem;
+        width: 2.5rem;
+        height: 2.5rem;
+        color: #ff5f1f;
+        opacity: 0.2;
       }
-      @keyframes boot-slide {
-        from { transform: translateX(-100%); }
-        to { transform: translateX(340%); }
+      @media (min-width: 40rem) {
+        #boot-loader {
+          padding: 2rem;
+        }
+        #boot-loader svg {
+          top: 2rem;
+          right: 2rem;
+          width: 3.5rem;
+          height: 3.5rem;
+        }
+      }
+      @media (min-width: 64rem) {
+        #boot-loader svg {
+          width: 4rem;
+          height: 4rem;
+        }
+      }
+      @keyframes boot-pulse {
+        to { opacity: 0.3; }
       }
       @media (prefers-reduced-motion: reduce) {
-        #boot-loader .boot-track::after {
-          width: 100%;
-          opacity: 0.2;
+        #boot-loader .boot-words {
           animation: none;
         }
       }
@@ -95,7 +108,10 @@
     />
   </head>
   <body>
-    <div id="boot-loader" aria-hidden="true"><div class="boot-track"></div></div>
+    <div id="boot-loader" aria-hidden="true">
+      <div class="boot-words"><div>LOADING</div><div>EXPERIENCE</div></div>
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 44 L44 4 M8 4 H44 V40" /></svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
