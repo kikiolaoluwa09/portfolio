@@ -1,28 +1,27 @@
-import { motion, useMotionValue, useReducedMotion, useSpring } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { motion, useReducedMotion, useTransform } from 'framer-motion'
+import { useEffect, useRef } from 'react'
 import { useFinePointer } from '../../hooks/useFinePointer'
+import { useIsLite } from '../../hooks/useIsLite'
 import { cn } from '../../lib/cn'
-import { INTERACTIVE } from '../../lib/interactive'
 import { useTheme } from '../../theme/useTheme'
 import CursorAstronaut from './CursorAstronaut'
-import { ASTRONAUT, MAX_TILT_DEG, PAPER_PLANE } from './cursorSpecs'
-import PaperPlaneArt from './PaperPlaneArt'
+import CursorLabel from './CursorLabel'
+import CursorPlane from './CursorPlane'
+import { ASTRONAUT, DRAG_LABEL, MAX_TILT_DEG, PAPER_PLANE } from './cursorSpecs'
 import { createTrail } from './trail'
+import { useCursorTracking } from './useCursorTracking'
 
-const TILT_PER_PX_S = 0.015 // lean per unit of horizontal speed
-const TILT_RESET_MS = 120 // straighten up after the pointer stops
-const VELOCITY_SMOOTHING = 0.4 // share of the previous velocity kept each move
-
-const TILT_SPRING = { stiffness: 200, damping: 20 }
+// The whole cursor only leans a little: its 3D figure does most of the turning.
+const LEAN = 0.45
 const SCALE_SPRING = { type: 'spring', stiffness: 420, damping: 24 }
-const HOVER_PING_TRANSITION = { duration: 0.36, ease: 'easeOut' }
-const CLICK_RIPPLE_TRANSITION = { duration: 0.42, ease: 'easeOut' }
-
-const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
+// Smaller over text, so it doesn't cover what is being read.
+const SCALES = { page: 1, control: 1.14, text: 0.74 }
+const PRESSED_SCALE = 0.9
+const GLOW_PX = 44
 
 /**
  * Replaces the system cursor on mouse/trackpad devices: a 3D spacewalking astronaut
- * with a thruster air trail (dark) or a paper plane with a dashed pencil trail (light).
+ * with a thruster air trail (dark) or a 3D paper plane with a dashed pencil trail (light).
  * Touch devices get `AstronautCompanion` instead (this renders nothing).
  */
 export default function CustomCursor() {
@@ -32,21 +31,24 @@ export default function CustomCursor() {
 
 function CursorLayer() {
   const { isDark } = useTheme()
-  const shouldReduceMotion = useReducedMotion()
+  const shouldReduceMotion = Boolean(useReducedMotion())
   const art = isDark ? ASTRONAUT : PAPER_PLANE
+  const Figure = isDark ? CursorAstronaut : CursorPlane
 
   const canvasRef = useRef(null)
+  const isLite = useIsLite()
   const trailRef = useRef(null)
   const artRef = useRef(art)
+  const { x, y, flightX, flightY, isVisible, isPressed, isIdle, target } = useCursorTracking({
+    trailRef,
+    artRef,
+    shouldReduceMotion,
+  })
+  const tilt = useTransform(flightX, (value) => value * MAX_TILT_DEG * LEAN)
 
-  const x = useMotionValue(-100)
-  const y = useMotionValue(-100)
-  const tilt = useSpring(0, TILT_SPRING)
-
-  const [isVisible, setIsVisible] = useState(false)
-  const [isHovering, setIsHovering] = useState(false)
-  const [isPressed, setIsPressed] = useState(false)
-  const [clickPulse, setClickPulse] = useState(0)
+  const isHovering = target.kind === 'control'
+  const isGrabbing = isPressed && target.label === DRAG_LABEL
+  const scale = isPressed && !isGrabbing ? PRESSED_SCALE : SCALES[target.kind]
 
   useEffect(() => {
     artRef.current = art
@@ -62,7 +64,7 @@ function CursorLayer() {
   // One trail engine per theme; none at all for reduced motion.
   useEffect(() => {
     if (shouldReduceMotion || !canvasRef.current) return undefined
-    const trail = createTrail(canvasRef.current, isDark ? 'air' : 'pencil')
+    const trail = createTrail(canvasRef.current, isDark ? 'air' : 'pencil', { isLite })
     if (!trail) return undefined
 
     trailRef.current = trail
@@ -70,82 +72,13 @@ function CursorLayer() {
       trail.destroy()
       trailRef.current = null
     }
-  }, [isDark, shouldReduceMotion])
+  }, [isDark, isLite, shouldReduceMotion])
 
   useEffect(() => {
     trailRef.current?.setVisible(isVisible)
   }, [isVisible, isDark])
 
-  useEffect(() => {
-    let last = null
-    let vx = 0
-    let vy = 0
-    let resetTimer = 0
-
-    const handleMove = (event) => {
-      if (event.pointerType !== 'mouse') return
-      const { clientX, clientY, timeStamp } = event
-      x.set(clientX)
-      y.set(clientY)
-      setIsVisible(true)
-      setIsHovering(Boolean(event.target.closest?.(INTERACTIVE)))
-
-      if (last) {
-        const dt = (timeStamp - last.time) / 1000
-        if (dt > 0) {
-          vx = vx * VELOCITY_SMOOTHING + ((clientX - last.x) / dt) * (1 - VELOCITY_SMOOTHING)
-          vy = vy * VELOCITY_SMOOTHING + ((clientY - last.y) / dt) * (1 - VELOCITY_SMOOTHING)
-        }
-      }
-      last = { x: clientX, y: clientY, time: timeStamp }
-
-      if (!shouldReduceMotion) {
-        tilt.set(clamp(vx * TILT_PER_PX_S, -MAX_TILT_DEG, MAX_TILT_DEG))
-        clearTimeout(resetTimer)
-        resetTimer = setTimeout(() => tilt.set(0), TILT_RESET_MS)
-      }
-
-      const { hotspot, emitter } = artRef.current
-      trailRef.current?.move(clientX - hotspot[0] + emitter[0], clientY - hotspot[1] + emitter[1], vx, vy)
-    }
-
-    const handleDown = (event) => {
-      if (event.pointerType !== 'mouse' || event.button !== 0) return
-      setIsPressed(true)
-      if (!shouldReduceMotion) setClickPulse((current) => current + 1)
-      trailRef.current?.burst()
-    }
-    const handleUp = () => setIsPressed(false)
-    const handleLeave = () => {
-      setIsVisible(false)
-      setIsPressed(false)
-      last = null
-    }
-    const handleEnter = () => setIsVisible(true)
-
-    const root = document.documentElement
-    window.addEventListener('pointermove', handleMove, { passive: true })
-    window.addEventListener('pointerdown', handleDown, { passive: true })
-    window.addEventListener('pointerup', handleUp, { passive: true })
-    window.addEventListener('pointercancel', handleUp, { passive: true })
-    root.addEventListener('mouseleave', handleLeave)
-    root.addEventListener('mouseenter', handleEnter)
-    window.addEventListener('blur', handleLeave)
-
-    return () => {
-      clearTimeout(resetTimer)
-      window.removeEventListener('pointermove', handleMove)
-      window.removeEventListener('pointerdown', handleDown)
-      window.removeEventListener('pointerup', handleUp)
-      window.removeEventListener('pointercancel', handleUp)
-      root.removeEventListener('mouseleave', handleLeave)
-      root.removeEventListener('mouseenter', handleEnter)
-      window.removeEventListener('blur', handleLeave)
-    }
-  }, [x, y, tilt, shouldReduceMotion])
-
   const [hotspotX, hotspotY] = art.hotspot
-  const scale = isPressed ? 0.88 : isHovering ? 1.18 : 1
 
   return (
     <>
@@ -172,55 +105,30 @@ function CursorLayer() {
           transition={shouldReduceMotion ? { duration: 0 } : SCALE_SPRING}
           className="relative"
         >
+          {/* A soft light where the click will land. */}
           <motion.span
             initial={false}
-            animate={{ opacity: isHovering ? 1 : 0, scale: isHovering ? 1 : 0.6 }}
+            animate={{ opacity: isHovering ? 1 : 0, scale: isHovering ? 1 : 0.5 }}
             transition={{ duration: shouldReduceMotion ? 0 : 0.2 }}
-            style={{ left: hotspotX - 18, top: hotspotY - 18 }}
-            className={cn(
-              'absolute h-9 w-9 rounded-full blur-md',
-              isDark ? 'bg-sky-200/35' : 'bg-accent/20',
-            )}
+            style={{ left: hotspotX - GLOW_PX / 2, top: hotspotY - GLOW_PX / 2, width: GLOW_PX, height: GLOW_PX }}
+            className="absolute rounded-full bg-radial from-accent/30 to-transparent to-70% dark:from-sky-200/45"
           />
-          <motion.span
-            aria-hidden="true"
-            animate={
-              shouldReduceMotion || !isHovering
-                ? { opacity: 0, scale: 0.7 }
-                : { opacity: [0, 0.55, 0], scale: [0.7, 1, 1.35] }
-            }
-            transition={shouldReduceMotion ? { duration: 0 } : HOVER_PING_TRANSITION}
-            style={{ left: hotspotX - 11, top: hotspotY - 11 }}
-            className={cn(
-              'absolute h-[22px] w-[22px] rounded-full border',
-              isDark ? 'border-sky-200/80' : 'border-accent/50',
-            )}
+          <Figure
+            isHovering={isHovering}
+            isPressed={isPressed}
+            isGrabbing={isGrabbing}
+            isIdle={isIdle}
+            isVisible={isVisible}
+            shouldReduceMotion={shouldReduceMotion}
+            flightX={flightX}
+            flightY={flightY}
           />
-          {clickPulse > 0 && (
-            <motion.span
-              key={clickPulse}
-              initial={{ opacity: 0.75, scale: 0.35 }}
-              animate={{ opacity: 0, scale: 2.4 }}
-              transition={CLICK_RIPPLE_TRANSITION}
-              style={{ left: hotspotX - 15, top: hotspotY - 15 }}
-              className={cn(
-                'absolute h-[30px] w-[30px] rounded-full border',
-                isDark ? 'border-sky-200/90' : 'border-accent/65',
-              )}
-            />
-          )}
-          <div className="relative">
-            {isDark ? (
-              <CursorAstronaut isHovering={isHovering} isPressed={isPressed} isVisible={isVisible} tilt={tilt} />
-            ) : (
-              <PaperPlaneArt
-                isHovering={isHovering}
-                isPressed={isPressed}
-                shouldReduceMotion={shouldReduceMotion}
-              />
-            )}
-          </div>
         </motion.div>
+        <CursorLabel
+          label={isPressed ? null : target.label}
+          offset={art.label}
+          shouldReduceMotion={shouldReduceMotion}
+        />
       </motion.div>
     </>
   )

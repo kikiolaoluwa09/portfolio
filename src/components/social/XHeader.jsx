@@ -1,4 +1,6 @@
 import { ArrowUpRight, BadgeCheck, CalendarDays, MapPin } from 'lucide-react'
+import { cn } from '../../lib/cn'
+import { GLASS_TINT_CLASS } from '../glass/cardGlass'
 import ProfileAvatar from './ProfileAvatar'
 import ProfileBanner from './ProfileBanner'
 
@@ -8,7 +10,7 @@ import ProfileBanner from './ProfileBanner'
  */
 export default function XHeader({ profile }) {
   return (
-    <div className="bg-white/80 text-left text-x-ink dark:bg-black/80 dark:text-x-light">
+    <div className={cn('text-left text-x-ink dark:text-x-light', GLASS_TINT_CLASS)}>
       <ProfileBanner src={profile.banner} className="aspect-3/1" />
 
       <div className="px-4 pb-4">
@@ -16,7 +18,7 @@ export default function XHeader({ profile }) {
           <ProfileAvatar
             src={profile.avatar}
             name={profile.name}
-            className="-mt-10 size-20 ring-4 ring-white dark:ring-black"
+            className="-mt-10 size-20 ring-4 ring-white dark:ring-white/30"
           />
           {/* Visual only: the whole card is the link to the profile. */}
           <span className="mt-3 inline-flex items-center gap-1 rounded-full bg-x-ink px-4 py-1.5 text-sm font-bold text-white transition-colors duration-150 group-hover:bg-black dark:bg-x-light dark:text-x-ink dark:group-hover:bg-white">
@@ -31,7 +33,7 @@ export default function XHeader({ profile }) {
             <BadgeCheck aria-hidden="true" size={18} className="shrink-0 fill-sky-500 text-white dark:text-black" />
           )}
         </div>
-        <p className="text-sm text-x-muted">{profile.handle}</p>
+        <p className="text-sm text-gray-600 dark:text-gray-200">{profile.handle}</p>
         <p className="mt-2.5 text-sm leading-snug">{profile.headline}</p>
 
         {(profile.location || profile.joined) && (

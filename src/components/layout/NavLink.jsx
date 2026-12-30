@@ -21,6 +21,7 @@ export default function NavLink({ id, label, isActive, isHovered, onHover }) {
       <Liquid ripple className="rounded-full">
         <a
           href={`#${id}`}
+          data-cue="select"
           aria-current={isActive ? 'location' : undefined}
           className={cn(
             'relative inline-flex cursor-pointer items-center rounded-full px-2 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors duration-150 max-[359px]:text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent pointer-coarse:min-h-11 sm:px-4 sm:py-2.5 sm:text-[15px] dark:focus-visible:ring-sky-400/80',

@@ -7,7 +7,7 @@ import WaterRing from '../ui/WaterRing'
 
 // The icons swap like a drop turning over: the old one spins out and shrinks fast, the new
 // one spins in on an underdamped spring and overshoots before settling.
-const ICON_IN = { type: 'spring', stiffness: 420, damping: 14 }
+const ICON_IN = { type: 'spring', stiffness: 300, damping: 22 }
 const ICON_OUT = { duration: 0.12, ease: [0.4, 0, 1, 1] }
 const HIDDEN_BEFORE = { opacity: 0, scale: 0.3, rotate: -120 }
 const HIDDEN_AFTER = { opacity: 0, scale: 0.3, rotate: 120, transition: ICON_OUT }
@@ -30,6 +30,7 @@ export default function ThemeToggle() {
       variant="icon"
       size="icon"
       onClick={handleClick}
+      data-cue="toggle"
       aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
       className="h-10 w-10 shrink-0 text-ink hover:bg-mist-strong sm:h-11 sm:w-11 pointer-coarse:size-11 dark:text-white dark:hover:bg-white/10"
     >

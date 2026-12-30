@@ -52,7 +52,7 @@ export default function PopoverMenu({ id, label, className, onClose, children })
         <LiquidGlass
           {...SCREEN_GLASS}
           radius={MENU_RADIUS_PX}
-          className={cn('p-2 text-gray-900 dark:text-white', CARD_GLASS_CLASS)}
+          className={cn('p-2 text-gray-900', CARD_GLASS_CLASS)}
         >
           <span aria-hidden="true" className={panelTintClass} />
           <div className="relative z-10">{children}</div>
@@ -80,8 +80,8 @@ export function MenuItem({ icon, isChecked, isDestructive = false, disabled = fa
       disabled={disabled}
       onClick={onSelect}
       className={cn(
-        'flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-[calc(var(--spacing)*5)] px-3 text-left text-base transition-colors duration-150 outline-none hover:bg-gray-900/8 focus-visible:bg-gray-900/8 active:bg-gray-900/15 disabled:pointer-events-none disabled:opacity-35 dark:hover:bg-white/10 dark:focus-visible:bg-white/10 dark:active:bg-white/20',
-        isDestructive && 'text-red-700 dark:text-red-400',
+        'flex min-h-13 w-full cursor-pointer items-center gap-3 rounded-[calc(var(--spacing)*5)] px-3 text-left text-base transition-colors duration-150 outline-none hover:bg-gray-900/8 focus-visible:bg-gray-900/8 active:bg-gray-900/15 disabled:pointer-events-none disabled:opacity-35',
+        isDestructive && 'text-red-700',
       )}
     >
       {isChoice && (

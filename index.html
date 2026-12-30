@@ -11,8 +11,8 @@
 
     <!-- Runs before first paint:
          1. Apply the saved theme (key shared with src/theme/ThemeProvider.jsx).
-         2. Skip the intro loader if it was already passed this session
-            (key shared with src/intro/IntroProvider.jsx). -->
+         2. Skip the intro loader if this browser has seen it (key shared with
+            src/intro/IntroProvider.jsx). Adding ?intro to the address plays it again. -->
     <script>
       try {
         var saved = localStorage.getItem('darkMode')
@@ -23,7 +23,7 @@
         /* storage unavailable: fall back to the dark default */
       }
       try {
-        if (sessionStorage.getItem('introSeen') === '1') {
+        if (localStorage.getItem('introSeen') === '1' && !new URLSearchParams(location.search).has('intro')) {
           document.documentElement.classList.add('intro-seen')
         }
       } catch (_) {
@@ -32,70 +32,50 @@
     </script>
 
     <!-- Boot loader: visible while the JS bundle downloads, removed by IntroProvider once
-         React's LoadingScreen takes over. It shows the same words, unlit, at the size and place
-         LoadingWords draws them. Colours repeat the ink, paper, line, canvas, loader-lit and
-         signal tokens in src/index.css. -->
+         React's LoadingScreen takes over. It shows the same title and 0% where
+         loader/InstallCopy.jsx draws them. Colours repeat the ink, paper, line and canvas
+         tokens in src/index.css. -->
     <style>
       #boot-loader {
         position: fixed;
         inset: 0;
         z-index: 200;
-        display: flex;
-        align-items: flex-end;
-        overflow: hidden;
-        padding: 1rem;
         color: #111827;
         background: #f5f9fe radial-gradient(circle, #c9d8ea 1px, transparent 1px) 0 0 / 20px 20px;
       }
       .dark #boot-loader {
-        color: #b0ada1;
+        color: #fff;
         background: #111113;
       }
       .intro-seen #boot-loader {
         display: none;
       }
-      #boot-loader .boot-words {
-        font: 800 min(11.5vw, 20svh, 10rem) / 0.95 'Commissioner', ui-sans-serif, system-ui, sans-serif;
-        letter-spacing: -0.05em;
-        white-space: nowrap;
-        opacity: 0.15;
-        animation: boot-pulse 1.4s ease-in-out infinite alternate;
-      }
-      #boot-loader .boot-words div + div {
-        padding-left: 1em;
-      }
-      #boot-loader svg {
+      #boot-loader div {
         position: absolute;
-        top: 1rem;
-        right: 1rem;
-        width: 2.5rem;
-        height: 2.5rem;
-        color: #ff5f1f;
-        opacity: 0.2;
+        top: calc(42svh + 4.5rem);
+        right: 1.25rem;
+        left: 1.25rem;
       }
-      @media (min-width: 40rem) {
-        #boot-loader {
-          padding: 2rem;
+      #boot-loader p {
+        margin: 0;
+        font: 700 clamp(1.6rem, 3.6vw, 3.1rem) / 1.12 'DynaPuff', cursive;
+        text-wrap: balance;
+      }
+      #boot-loader p + p {
+        /* Leaves the line where the visitor's machine is named. */
+        margin-top: 2.5rem;
+        font: 700 clamp(3rem, 8vw, 6.5rem) / 1 'Commissioner', ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: -0.025em;
+      }
+      @media (min-width: 48rem) {
+        #boot-loader div {
+          top: 22svh;
+          right: auto;
+          left: max(2rem, calc(50vw - 38rem));
+          width: min(42vw, 34rem);
         }
-        #boot-loader svg {
-          top: 2rem;
-          right: 2rem;
-          width: 3.5rem;
-          height: 3.5rem;
-        }
-      }
-      @media (min-width: 64rem) {
-        #boot-loader svg {
-          width: 4rem;
-          height: 4rem;
-        }
-      }
-      @keyframes boot-pulse {
-        to { opacity: 0.3; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        #boot-loader .boot-words {
-          animation: none;
+        #boot-loader p + p {
+          margin-top: 3.75rem;
         }
       }
     </style>
@@ -109,8 +89,7 @@
   </head>
   <body>
     <div id="boot-loader" aria-hidden="true">
-      <div class="boot-words"><div>LOADING</div><div>EXPERIENCE</div></div>
-      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4"><path d="M4 44 L44 4 M8 4 H44 V40" /></svg>
+      <div><p>Installing Kuks on your local machine</p><p>0%</p></div>
     </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>

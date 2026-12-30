@@ -18,7 +18,7 @@ export function GlassControls({ className, children }) {
     <LiquidGlass
       {...SCREEN_GLASS}
       radius="pill"
-      className={cn('pointer-events-auto flex shrink-0 items-center text-gray-900 dark:text-white', className)}
+      className={cn('pointer-events-auto flex shrink-0 items-center text-gray-900', className)}
     >
       <span aria-hidden="true" className={controlTintClass} />
       {children}

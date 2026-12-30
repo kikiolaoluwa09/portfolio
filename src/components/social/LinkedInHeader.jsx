@@ -1,4 +1,6 @@
 import { ArrowUpRight, GraduationCap, ShieldCheck } from 'lucide-react'
+import { cn } from '../../lib/cn'
+import { GLASS_TINT_CLASS } from '../glass/cardGlass'
 import ProfileAvatar from './ProfileAvatar'
 import ProfileBanner from './ProfileBanner'
 
@@ -8,14 +10,14 @@ import ProfileBanner from './ProfileBanner'
  */
 export default function LinkedInHeader({ profile }) {
   return (
-    <div className="bg-white/80 text-left text-[#191919] dark:bg-linkedin-surface/80 dark:text-white/90">
+    <div className={cn('text-left text-[#191919] dark:text-white', GLASS_TINT_CLASS)}>
       <ProfileBanner src={profile.banner} className="aspect-4/1" />
 
       <div className="px-4 pb-4">
         <ProfileAvatar
           src={profile.avatar}
           name={profile.name}
-          className="-mt-11 size-22 ring-4 ring-white dark:ring-linkedin-surface"
+          className="-mt-11 size-22 ring-4 ring-white dark:ring-white/30"
         />
 
         <div className="mt-2 flex items-center gap-1.5">
@@ -33,7 +35,7 @@ export default function LinkedInHeader({ profile }) {
           </p>
         )}
         {profile.location && (
-          <p className="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+          <p className="mt-1.5 text-xs text-gray-600 dark:text-gray-200">
             {profile.location} ·{' '}
             <span className="font-semibold text-linkedin dark:text-sky-400">Contact info</span>
           </p>

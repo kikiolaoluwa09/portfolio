@@ -5,7 +5,7 @@ import Liquid from './Liquid'
 
 // Gone after this much scrolling: it has done its job.
 const FADE_OVER_PX = 180
-const POP_SPRING = { type: 'spring', stiffness: 320, damping: 16 }
+const POP_SPRING = { type: 'spring', stiffness: 230, damping: 21 }
 
 /**
  * Hand-drawn arrow at the foot of the Hero that nods toward the next section and fades as the

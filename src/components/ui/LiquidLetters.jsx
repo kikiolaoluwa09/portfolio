@@ -4,12 +4,12 @@ import { cn } from '../../lib/cn'
 
 // Letters surface like something rising through water: an underdamped spring overshoots, and
 // they arrive tall and narrow, then relax to their true shape.
-const RISE_SPRING = { type: 'spring', stiffness: 120, damping: 12, mass: 1 }
-const SHAPE_SPRING = { type: 'spring', stiffness: 160, damping: 11, mass: 1 }
+const RISE_SPRING = { type: 'spring', stiffness: 90, damping: 14, mass: 1 }
+const SHAPE_SPRING = { type: 'spring', stiffness: 110, damping: 14, mass: 1 }
 const FADE_IN = { duration: 0.4, ease: 'easeOut' }
 const SURFACED = { opacity: 1, y: '0%', scaleX: 1, scaleY: 1 }
 const SUBMERGED = { opacity: 0, y: '110%', scaleX: 0.85, scaleY: 1.3 }
-const BULGE_SPRING = { stiffness: 200, damping: 14, mass: 1 }
+const BULGE_SPRING = { stiffness: 150, damping: 17, mass: 1 }
 
 const components = { span: 'span', div: 'div' }
 

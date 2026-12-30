@@ -74,6 +74,7 @@ export function createMeteors() {
   let waitSec = rand(...FIRST_GAP_S)
 
   return {
+    isFlying: () => meteor !== null,
     frame(ctx, { width, height, dtSec }) {
       if (!meteor) {
         waitSec -= dtSec

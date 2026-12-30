@@ -1,23 +1,29 @@
-import { FaDatabase, FaFolderOpen, FaReact } from 'react-icons/fa'
+import { FaDatabase, FaReact } from 'react-icons/fa'
 import {
+  SiAndroid,
   SiCss3,
-  SiEslint,
   SiExpo,
+  SiFirebase,
   SiGit,
   SiGithub,
+  SiGooglemaps,
   SiHtml5,
   SiJavascript,
+  SiReactquery,
   SiSupabase,
   SiTailwindcss,
   SiTypescript,
   SiVite,
 } from 'react-icons/si'
 import { TbBrandReactNative } from 'react-icons/tb'
+import AppStoreIcon from '../components/ui/AppStoreIcon'
+import PlayStoreIcon from '../components/ui/PlayStoreIcon'
 
 /**
  * Registry of every technology shown on the site, keyed by a stable id.
  * `className` sets the brand color. Brands too pale to read on the light theme use a deeper
  * shade there and keep the real color in dark mode; monochrome brands get a dark-mode override.
+ * `isAppIcon` marks a logo with its own background, which fills its tile.
  * Class strings must stay literal so Tailwind can detect them.
  */
 export const tech = {
@@ -31,19 +37,24 @@ export const tech = {
   eas: { label: 'Expo (EAS)', Icon: SiExpo, className: 'text-[#000020] dark:text-white' },
   nativewind: { label: 'NativeWind', Icon: SiTailwindcss, className: 'text-[#0E7490] dark:text-[#06B6D4]' },
   tailwind: { label: 'Tailwind CSS', Icon: SiTailwindcss, className: 'text-[#0E7490] dark:text-[#06B6D4]' },
-  zustand: { label: 'Zustand/Context', Icon: FaDatabase, className: 'text-[#826E56]' },
-  contextApi: { label: 'Context-based state management', Icon: FaReact, className: 'text-[#087EA4] dark:text-[#61DAFB]' },
-  modular: { label: 'Modular folder structure', Icon: FaFolderOpen, className: 'text-[#B45309] dark:text-[#F59E0B]' },
+  zustand: { label: 'Zustand', Icon: FaDatabase, className: 'text-[#826E56]' },
+  tanstackQuery: { label: 'TanStack Query', Icon: SiReactquery, className: 'text-[#C2314A] dark:text-[#FF4154]' },
+  firebase: { label: 'Firebase', Icon: SiFirebase, className: 'text-[#B45309] dark:text-[#FFCA28]' },
   supabase: { label: 'Supabase', Icon: SiSupabase, className: 'text-[#1F7A53] dark:text-[#3ECF8E]' },
   vite: { label: 'Vite', Icon: SiVite, className: 'text-[#646CFF]' },
-  eslint: { label: 'ESLint', Icon: SiEslint, className: 'text-[#4B32C3]' },
   git: { label: 'Git', Icon: SiGit, className: 'text-[#F05032]' },
+  android: { label: 'Android', Icon: SiAndroid, className: 'text-[#1F8A4C] dark:text-[#3DDC84]' },
+  appStore: { label: 'App Store', Icon: AppStoreIcon, isAppIcon: true },
+  googlePlay: { label: 'Google Play', Icon: PlayStoreIcon },
+  googleMaps: { label: 'Google Maps', Icon: SiGooglemaps, className: 'text-[#4285F4]' },
   github: { label: 'GitHub', Icon: SiGithub, className: 'text-[#181717] dark:text-[#F0F6FC]' },
 }
 
-/** Technologies featured in the Services tech-stack carousel. */
+/** Technologies featured in the About tech-stack carousel. */
 export const coreStack = [
   'reactNative',
+  'appStore',
+  'android',
   'react',
   'javascript',
   'typescript',

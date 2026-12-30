@@ -30,7 +30,7 @@ export default function MoreMenu({ canPlay, hasEffect, onPlay, onCopyLink, onRes
       >
         Remove filter
       </MenuItem>
-      <div role="separator" className="mx-3 my-1 h-px bg-gray-900/10 dark:bg-white/15" />
+      <div role="separator" className="mx-3 my-1 h-px bg-gray-900/10" />
       <MenuItem isDestructive onSelect={onDelete} icon={<IoTrashOutline aria-hidden="true" className={iconClass} />}>
         Delete photo
       </MenuItem>

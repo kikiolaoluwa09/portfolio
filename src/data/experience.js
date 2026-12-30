@@ -2,60 +2,63 @@
  * @typedef {Object} Role
  * @property {string} title
  * @property {string} company
+ * @property {string} [logo] id from `data/logos.js`; without one its initial is shown
+ * @property {string} [place]
+ * @property {boolean} [isCurrent]
  * @property {string} period
- * @property {string} description
+ * @property {string} [description]
  * @property {string[]} achievements
  */
 
-/** @type {Role[]} */
+/** Newest first. Keep Kuda's wording to general feature names. @type {Role[]} */
 export const experience = [
   {
     title: 'Mobile Engineering Intern',
     company: 'Kuda Microfinance Bank',
+    logo: 'kuda',
     period: 'August 2026 – October 2026',
     description:
-      'Embedded with the Kuda for Business (K4B) mobile engineering team, working on the React Native codebase powering financial products for business owners across Nigeria.',
+      'Worked in a large, live React Native codebase behind Kuda’s business and POS apps, where businesses register, sell and manage their accounts.',
     achievements: [
-      'Gained hands-on experience with Firestore data fetching, codebase architecture, app routing and component-based design patterns in a production fintech environment',
-      'Delivered multiple features on a live production React Native application',
+      'Shipped features across business registration, sales mode and account profiles, in a product where mistakes can affect people’s money.',
+      'Built 10+ reusable TypeScript components, so new screens stayed consistent with the rest of the app.',
+      'Tracked down and fixed 15+ interface and state bugs on physical Android devices, working to sprint deadlines.',
     ],
   },
   {
     title: 'Mobile App Developer',
-    company: 'Pitchers international (Remote)',
+    company: 'Pitchers International',
+    place: 'Remote',
+    isCurrent: true,
     period: 'March 2026 – Present',
-    description:
-      'As a Mobile App Developer at Pitchers International, I collaborated with other mobile engineers to develop and maintain the company’s mobile applications. I worked closely with cross-functional teams to design and implement user-friendly interfaces across devices using React Native.',
+    description: 'I build and maintain the company’s React Native apps with other mobile engineers.',
     achievements: [
-      'Successfully collaborated to build and launch the company’s first mobile application, SabiGuy.',
-      'Collaborated with cross-functional teams to design and implement user-friendly interfaces for mobile applications using React Native.',
+      'Helped build and launch SabiGuy, the company’s first mobile app, on Google Play.',
+      'Built the service-user screens, from booking to live tracking with Google Maps.',
+      'Integrated live Paystack payments, including failed-payment retries and confirmation states.',
+      'Cut repeated network calls so screens load with less waiting.',
     ],
   },
   {
     title: 'Frontend Engineering Intern',
-    company: 'Rex Health (Remote)',
-    period: 'June 2025 – September 2025',
-    description:
-      'Developed and maintained the company’s marketing website using React, TypeScript, and Tailwind CSS. Collaborated with design teams to implement pixel-perfect UIs.',
-    achievements: [
-      'Maintained and enhanced the company’s application UI using React and JavaScript.',
-      'Debugged and resolved UI inconsistencies, layout issues, and component rendering bugs.',
-      'Implemented responsive, visually consistent designs with Tailwind CSS across device sizes.',
-      'Refactored existing screens under supervision to improve readability, maintainability, and adherence to design standards.',
-    ],
-  },
-  {
-    title: 'Frontend Engineering Intern',
-    company: 'Codveda (Remote)',
+    company: 'Codveda',
+    logo: 'codveda',
+    place: 'Remote',
     period: 'September 2025 – October 2025',
-    description:
-      'Focused on creating engaging user interfaces and improving user experience. Worked closely with UX designers to translate designs into functional components.',
     achievements: [
-      'Built responsive web interfaces using HTML, CSS, and JavaScript for mobile, tablet, and desktop.',
-      'Developed interactive UI features including form validation, real-time feedback, and dynamic DOM updates.',
-      'Created reusable React components, applying state management and single-page navigation concepts.',
-      'Integrated REST APIs, handling loading and error states for reliable data rendering.',
-      'Refined UI and code quality based on feedback, focusing on clarity, responsiveness, and consistency.',
+      'Built reusable React components and responsive pages.',
+      'Connected REST APIs, with loading and error states.',
+    ],
+  },
+  {
+    title: 'Frontend Engineering Intern',
+    company: 'Rex Health',
+    logo: 'rexHealth',
+    place: 'Remote',
+    period: 'June 2025 – September 2025',
+    achievements: [
+      'Built responsive pages in React and Tailwind CSS.',
+      'Fixed layout and rendering bugs across the site.',
     ],
   },
 ]

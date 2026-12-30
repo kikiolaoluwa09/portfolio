@@ -18,13 +18,15 @@ const STAR_POINTS = 8
 // White, ice blue and near-black only, like a comic print: ink lines between white parts, and ice
 // for everything in shade.
 const createMaterials = () => ({
-  suit: new MeshStandardMaterial({ color: '#ffffff', roughness: 0.7 }),
-  glove: new MeshStandardMaterial({ color: '#e6f4fc', roughness: 0.6 }),
+  // A thin clear coat, like a vinyl toy: highlights slide over it as it turns.
+  suit: new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.55, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+  glove: new MeshPhysicalMaterial({ color: '#e6f4fc', roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
   ice: new MeshStandardMaterial({ color: '#9fd3f0', roughness: 0.65 }),
   metal: new MeshStandardMaterial({ color: '#c4dcec', roughness: 0.35, metalness: 0.5 }),
   ink: new MeshStandardMaterial({ color: '#0d1b2a', roughness: 0.55 }),
   visor: new MeshPhysicalMaterial({ color: '#050b14', roughness: 0.1, metalness: 0.5, clearcoat: 1 }),
   glow: new MeshBasicMaterial({ color: '#ffffff' }),
+  shine: new MeshBasicMaterial({ color: '#9fd3f0', transparent: true, opacity: 0.75 }),
   lamp: new MeshBasicMaterial({ color: '#8fdcff' }),
   flame: new MeshBasicMaterial({ color: '#7fd0f7', transparent: true, opacity: 0.85, depthWrite: false }),
   flameCore: new MeshBasicMaterial({ color: '#f0f9ff', transparent: true, opacity: 0.95, depthWrite: false }),
@@ -54,6 +56,13 @@ function buildHelmet(head, materials) {
   }
   part(helmet, new CylinderGeometry(0.018, 0.018, 0.3, 8), materials.metal, [0.56, 0.36, -0.05])
   part(helmet, new SphereGeometry(0.05, 12, 10), materials.lamp, [0.56, 0.53, -0.05])
+
+  // A window's reflection curving round the visor's edge, and an ink stripe over the crown.
+  const shine = part(helmet, new TorusGeometry(0.4, 0.028, 8, 28, 1.1), materials.shine, [0, -0.01, 0.56], [1, 0.87, 1])
+  shine.rotation.z = 2.35
+  part(helmet, new SphereGeometry(0.035, 10, 8), materials.shine, [-0.37, -0.1, 0.55])
+  const stripe = part(helmet, new TorusGeometry(0.635, 0.03, 8, 40, 2), materials.ice)
+  stripe.rotation.set(0, Math.PI / 2, 0.75)
 
   const star = part(helmet, starGeometry(), materials.glow, [0.17, 0.13, 0.71])
   const smile = buildSmile(helmet, materials.glow, [0, -0.02, 0.715])

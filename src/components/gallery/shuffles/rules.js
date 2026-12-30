@@ -12,9 +12,10 @@ import { riffleBridge } from './moves/riffleBridge'
 import { springArc } from './moves/springArc'
 import { washTable } from './moves/washTable'
 import { waterfall } from './moves/waterfall'
+import { withSound } from './table'
 
-/** Every technique a shuffle can be made of. Each can follow any other without a pause. */
-export const TECHNIQUES = [
+// Keyed by the name of its sound in lib/shuffleSounds.js.
+const MOVES = {
   riffleBridge,
   overhand,
   hinduStrip,
@@ -28,7 +29,14 @@ export const TECHNIQUES = [
   waterfall,
   cascade,
   springArc,
-]
+}
+
+/** Every technique a shuffle can be made of, with its sound. Each can follow any other without a pause. */
+export const TECHNIQUES = Object.entries(MOVES).map(
+  ([sound, move]) =>
+    (table) =>
+      withSound(sound, move(table)),
+)
 
 const LENGTHS = [2, 3, 4, 5]
 const MAX_MS = 7000

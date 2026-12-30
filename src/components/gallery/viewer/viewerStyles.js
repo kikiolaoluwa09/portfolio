@@ -6,14 +6,15 @@ import { CARD_GLASS } from '../../glass/cardGlass'
 /** The hover cards' glass, for the phone's buttons, menus and sheets. Pass `radius` after spreading it. */
 export const SCREEN_GLASS = CARD_GLASS
 
-// As on the hover cards, a tint over the glass keeps what is on it readable over any photo. Buttons
-// hold only bold icons, so they can be clearer than menus and sheets. Render it as the first child.
-export const controlTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/40 dark:bg-surface/55'
-export const panelTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/65 dark:bg-surface/70'
+// A pale tint keeps the dark icons and text on the glass readable over any photo. It is the same in
+// both themes: only the navbar's glass is ever darkened. Buttons hold only bold icons, so they can
+// be clearer than menus and sheets. Render it as the first child.
+export const controlTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/45'
+export const panelTintClass = 'pointer-events-none absolute inset-0 rounded-[inherit] bg-white/65'
 
 // `after` widens the touch area past the drawn circle without changing how it looks.
 export const controlButtonClass =
-  'size-12 after:absolute after:-inset-1.5 hover:bg-gray-900/6 dark:hover:bg-white/10'
+  'size-12 after:absolute after:-inset-1.5 hover:bg-gray-900/6'
 
 export const controlIconClass = 'size-6'
 

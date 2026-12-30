@@ -3,31 +3,37 @@ import { tech } from '../../data/tech'
 import { usePopReveal } from '../../hooks/usePopReveal'
 import { cn } from '../../lib/cn'
 import { popVariants } from '../../lib/jelly'
-import TechIcon from './TechIcon'
+import LogoTile from './LogoTile'
+
+// See-through, not hidden, so screen readers still read the name.
+const floatingNameClass =
+  'pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 translate-y-1 scale-90 rounded-md bg-ink px-2 py-1 text-xs whitespace-nowrap text-white opacity-0 transition duration-200 ease-jelly group-hover/chip:translate-y-0 group-hover/chip:scale-100 group-hover/chip:opacity-100 group-active/chip:translate-y-0 group-active/chip:scale-100 group-active/chip:opacity-100 motion-reduce:transition-none dark:bg-white dark:text-ink'
 
 /**
- * Pill list of technologies inside a card. The pills bubble in one after another; hovering or
- * pressing one deepens its fill and springs its icon (ease-jelly overshoots). The pills are
- * labels, not controls, so there's no pointer cursor. `className` positions the list within the card.
+ * Technologies inside a card, as tilted logo tiles that bubble in one after another and straighten
+ * on hover or press. They are labels, not controls, so there's no pointer cursor. `isLogoOnly`
+ * overlaps the tiles and floats each name up on hover, for cards that are scanned; names are written
+ * out where there is room to read. `className` positions the list.
  *
- * @param {{ ids: Array<keyof typeof tech>, label: string, className?: string }} props
+ * @param {{ ids: Array<keyof typeof tech>, label: string, isLogoOnly?: boolean, className?: string }} props
  */
-export default function TechChips({ ids, label, className }) {
+export default function TechChips({ ids, label, isLogoOnly = false, className }) {
   const popReveal = usePopReveal()
 
   return (
-    <motion.ul {...popReveal} aria-label={label} className={cn('flex flex-wrap gap-1.5 sm:gap-2', className)}>
-      {ids.map((id) => (
+    <motion.ul
+      {...popReveal}
+      aria-label={label}
+      className={cn('flex flex-wrap', isLogoOnly ? '-space-x-1' : 'gap-x-4 gap-y-2.5', className)}
+    >
+      {ids.map((id, index) => (
         <motion.li
           key={id}
           variants={popVariants}
-          className="group/chip inline-flex items-center gap-1 rounded-full border border-line bg-mist px-2.5 py-1 text-[11px] text-ink transition-colors duration-150 hover:bg-mist-strong active:bg-mist-strong sm:gap-1.5 sm:px-3 sm:text-xs dark:border-transparent dark:bg-gray-800 dark:text-gray-100 dark:hover:bg-gray-700 dark:active:bg-gray-700"
+          className="group/chip relative inline-flex items-center gap-2 text-sm hover:z-10 active:z-10"
         >
-          <TechIcon
-            id={id}
-            className="text-xs transition-transform duration-300 ease-jelly group-hover/chip:-rotate-12 group-hover/chip:scale-125 group-active/chip:-rotate-12 group-active/chip:scale-125 motion-reduce:transition-none motion-reduce:transform-none sm:text-sm"
-          />
-          {tech[id]?.label ?? id}
+          <LogoTile id={id} order={index} className={isLogoOnly ? 'text-[1.6rem]' : 'text-lg'} />
+          <span className={cn(isLogoOnly && floatingNameClass)}>{tech[id]?.label ?? id}</span>
         </motion.li>
       ))}
     </motion.ul>

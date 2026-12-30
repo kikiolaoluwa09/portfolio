@@ -19,7 +19,7 @@ export default function DeleteSheet({ onConfirm, onClose }) {
           variant="icon"
           size="md"
           onClick={onClose}
-          className={cn(actionClass, 'bg-gray-900/8 hover:bg-gray-900/15 dark:bg-white/12 dark:hover:bg-white/20')}
+          className={cn(actionClass, 'bg-gray-900/8 hover:bg-gray-900/15')}
         >
           Cancel
         </Button>

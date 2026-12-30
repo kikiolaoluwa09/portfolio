@@ -7,12 +7,8 @@ const publicAsset = (path) => `${import.meta.env.BASE_URL.replace(/\/?$/, '/')}$
 export const site = {
   name: 'Kikiolaoluwa Adeniran',
   brand: 'Kuks',
-  tagline: 'Mobile Engineer, i build cool things for fun.',
 
-  emails: {
-    primary: 'adeniran.kikiolaoluwa0409@gmail.com',
-    secondary: 'kikola0409@gmail.com',
-  },
+  email: 'adeniran.kikiolaoluwa0409@gmail.com',
 
   social: {
     github: 'https://github.com/kikiolaoluwa09',
@@ -22,14 +18,14 @@ export const site = {
 
   resume: {
     liveUrl:
-      'https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/edit?usp=sharing&ouid=108396963589868374345&rtpof=true&sd=true',
+      'https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/preview',
     pdfUrl: publicAsset('Adeniran Kikiolaoluwa Resume.pdf'),
     pdfFileName: 'Adeniran_Kikiolaoluwa_Resume.pdf',
   },
 }
 
 export const navItems = [
-  { id: 'home', label: 'About' },
+  { id: 'about', label: 'About' },
   { id: 'projects', label: 'Projects' },
-  { id: 'experience', label: 'Experiences' },
+  { id: 'experience', label: 'Experience' },
 ]

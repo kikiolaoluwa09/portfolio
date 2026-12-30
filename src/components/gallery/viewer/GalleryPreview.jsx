@@ -1,5 +1,7 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useModalDialog } from '../../../hooks/useModalDialog'
+import { playCue } from '../../../lib/sound'
 import DeleteSheet from './DeleteSheet'
 import EffectsMenu from './EffectsMenu'
 import InfoSheet from './InfoSheet'
@@ -13,7 +15,6 @@ import PhotoToolbar from './PhotoToolbar'
 import { copyPhotoLink, sharePhoto } from './sharePhoto'
 import StageArrows from './StageArrows'
 import { useToast } from './useToast'
-import { useViewerDialog } from './useViewerDialog'
 
 // The phone rises out of the page like it was picked up, then settles without wobbling.
 const PHONE_SPRING = { type: 'spring', stiffness: 300, damping: 28, mass: 0.9 }
@@ -50,16 +51,33 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
   const effect = PHOTO_EFFECTS.find(({ id }) => id === effectsBySource.get(image.src)) ?? PHOTO_EFFECTS[0]
 
   const closePanel = () => setPanel(null)
-  const togglePanel = (name) => setPanel((current) => (current === name ? null : name))
-  const setEffect = (id) => setEffectsBySource((current) => new Map(current).set(image.src, id))
+  const togglePanel = (name) => {
+    playCue(panel === name ? 'close' : 'open')
+    setPanel((current) => (current === name ? null : name))
+  }
+  const setEffect = (id) => {
+    playCue('select')
+    setEffectsBySource((current) => new Map(current).set(image.src, id))
+  }
+  // The visitor's own browsing; the slideshow turns its photos in silence.
+  const browse = (step) => {
+    playCue('photo')
+    onNavigate(step)
+  }
+  const pick = (photoIndex) => {
+    playCue('select')
+    onSelect(photoIndex)
+  }
 
-  const setLiked = (liked) =>
+  const setLiked = (liked) => {
+    playCue(liked ? 'like' : 'unlike')
     setLikedSources((current) => {
       const next = new Set(current)
       if (liked) next.add(image.src)
       else next.delete(image.src)
       return next
     })
+  }
 
   const handleKey = (key) => {
     if (key === 'Escape') {
@@ -69,11 +87,11 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
       return
     }
     const step = { ArrowLeft: -1, ArrowRight: 1 }[key]
-    if (step && canBrowse && panel !== 'delete') onNavigate(step)
+    if (step && canBrowse && panel !== 'delete') browse(step)
     // Anyone using the keyboard needs the controls back.
     if (isImmersive) setView('controls')
   }
-  useViewerDialog({ dialogRef, initialFocusRef: closeButtonRef, onKey: handleKey })
+  useModalDialog({ dialogRef, initialFocusRef: closeButtonRef, onKey: handleKey })
 
   const showNextSlide = useEffectEvent(() => onNavigate(1))
   useEffect(() => {
@@ -101,6 +119,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
   }
   const deletePhoto = () => {
     closePanel()
+    playCue('delete')
     onDelete(image.src)
   }
 
@@ -132,7 +151,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
             canBrowse={canBrowse}
             filter={effect.filter}
             isImmersive={isImmersive}
-            onNavigate={onNavigate}
+            onNavigate={browse}
             onTap={() => setView(isImmersive ? 'controls' : 'photo')}
             onLike={() => setLiked(true)}
           />
@@ -152,7 +171,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
               onClose={onClose}
               closeButtonRef={closeButtonRef}
             />
-            {canBrowse && <PhotoScrubber images={images} index={index} onSelect={onSelect} />}
+            {canBrowse && <PhotoScrubber images={images} index={index} onSelect={pick} />}
             <PhotoToolbar
               isLiked={isLiked}
               onToggleLike={() => setLiked(!isLiked)}
@@ -198,7 +217,7 @@ export default function GalleryPreview({ images, index, direction, onClose, onNa
           </AnimatePresence>
         </PhoneFrame>
 
-        {canBrowse && <StageArrows onNavigate={onNavigate} />}
+        {canBrowse && <StageArrows onNavigate={browse} />}
       </motion.div>
     </motion.div>
   )

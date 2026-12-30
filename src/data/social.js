@@ -40,7 +40,7 @@ export const socialPreviews = {
     avatar: `https://unavatar.io/x/${xHandle}?fallback=false`,
     name: site.name,
     handle: `@${xHandle}`,
-    headline: site.tagline, // TODO: your X bio
+    headline: 'Mobile Engineer, i build cool things for fun.', // TODO: your X bio
     location: '',
     joined: '', // e.g. 'Joined March 2019'
     verified: false,

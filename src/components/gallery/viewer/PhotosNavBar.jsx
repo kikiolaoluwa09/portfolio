@@ -5,7 +5,7 @@ import { ControlButton, GlassControls } from './GlassControl'
 import { controlIconClass, springIconClass } from './viewerStyles'
 
 // The photo number pops when it changes.
-const COUNT_POP = { type: 'spring', stiffness: 500, damping: 18 }
+const COUNT_POP = { type: 'spring', stiffness: 380, damping: 25 }
 
 /**
  * Photos-style navigation under the status bar: round Back and More buttons either side of a pill
@@ -31,7 +31,7 @@ export default function PhotosNavBar({ index, count, isMoreOpen, onToggleMore, o
       <GlassControls className="h-12 w-46 justify-center">
         <div className="relative text-center">
           <p className="text-sm leading-tight font-semibold">Snapshots</p>
-          <p className="text-xs leading-tight text-gray-700 tabular-nums dark:text-gray-200">
+          <p className="text-xs leading-tight text-gray-700 tabular-nums">
             <motion.span
               key={index}
               className="inline-block"

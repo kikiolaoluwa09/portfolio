@@ -25,22 +25,24 @@ const STIFFNESS = 110
 const DAMPING = 14
 const LOOK_HEAD = { x: 0.45, y: 0.75 }
 const LOOK_BODY = 0.4
+// Flying: it leans into the direction, its legs stream out behind and the thrusters open up.
+const FLIGHT = { pitch: 0.4, roll: 0.12, legs: 0.6, knees: 0.35, arm: 0.35, thrust: 0.9 }
 const IDLE_SWAY = { lift: 0.05, limb: 0.09, body: 0.05 }
 
 /**
  * Renders a character into its own small transparent canvas inside `host`.
  *
  * @param {HTMLElement} host
- * @param {{ character?: 'astronaut' | 'pilot', width: number, height: number, viewHeight: number, pin?: [number, number], fps?: number,
+ * @param {{ character?: 'astronaut' | 'pilot', width: number, height: number, viewHeight: number, pin?: [number, number], fps?: number, maxPixelRatio?: number,
  *   isStill: boolean, pose?: object, onLost: () => void }} options
  *   `viewHeight` is how many model units fit vertically. `pin` keeps the left fingertip on that
  *   canvas pixel whatever the pose. `isStill` (reduced motion) draws single frames, with no
  *   idle movement or tricks.
  */
 export function createAstronautStage(host, options) {
-  const { width, height, viewHeight, pin, fps, isStill, onLost } = options
+  const { width, height, viewHeight, pin, fps, maxPixelRatio = MAX_PIXEL_RATIO, isStill, onLost } = options
   const renderer = new WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio))
   renderer.setSize(width, height)
   renderer.toneMapping = ACESFilmicToneMapping
   renderer.toneMappingExposure = 1.1
@@ -76,6 +78,7 @@ export function createAstronautStage(host, options) {
   const value = { ...basePose }
   const speed = Object.fromEntries(Object.keys(value).map((name) => [name, 0]))
   const look = { x: 0, y: 0 }
+  const flight = { x: 0, y: 0 }
   let trick = null // { at, seconds, time }
   let elapsed = 0
   let frame = 0
@@ -89,6 +92,14 @@ export function createAstronautStage(host, options) {
     target.headY += look.x * LOOK_HEAD.x
     target.headX -= look.y * LOOK_HEAD.y
     target.bodyY += look.x * LOOK_BODY
+    const pace = Math.min(1, Math.hypot(flight.x, flight.y))
+    target.bodyX -= flight.y * FLIGHT.pitch
+    target.bodyZ -= flight.x * FLIGHT.roll
+    target.hipLX += pace * FLIGHT.legs
+    target.hipRX += pace * FLIGHT.legs * 0.6
+    target.kneeLX += pace * FLIGHT.knees
+    target.armRZ += pace * FLIGHT.arm
+    target.thrust += pace * FLIGHT.thrust
     if (isStill) return target
 
     const drift = Math.sin(elapsed * 1.6)
@@ -181,6 +192,11 @@ export function createAstronautStage(host, options) {
       look.x = x
       look.y = y
       if (isStill) draw(0)
+    },
+    /** Which way it is flying, -1 to 1 each way (y up). */
+    fly(x, y) {
+      flight.x = x
+      flight.y = y
     },
     play(name) {
       if (!isStill) trick = { ...TRICKS[name], time: 0 }

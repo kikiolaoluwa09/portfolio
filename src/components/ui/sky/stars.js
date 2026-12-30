@@ -19,9 +19,9 @@ function pickKind() {
   return KINDS.find(({ share }) => (roll -= share) < 0) ?? KINDS[0]
 }
 
-/** Stars scattered over the screen, about as many as its area calls for. */
-export function createStars(width, height) {
-  const count = Math.min(MAX_STARS, Math.max(MIN_STARS, Math.floor(width * height * DENSITY)))
+/** Stars scattered over the screen, about as many as its area calls for; `share` thins them out. */
+export function createStars(width, height, share = 1) {
+  const count = Math.round(share * Math.min(MAX_STARS, Math.max(MIN_STARS, Math.floor(width * height * DENSITY))))
 
   return Array.from({ length: count }, () => {
     const { radius, alpha, depth: depthRange, hasTwinkle, hasSparkle } = pickKind()

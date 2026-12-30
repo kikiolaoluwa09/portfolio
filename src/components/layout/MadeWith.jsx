@@ -2,6 +2,7 @@ import { Heart } from 'lucide-react'
 import { site } from '../../config/site'
 import { usePlayOnce } from '../../hooks/usePlayOnce'
 import { cn } from '../../lib/cn'
+import { playCue } from '../../lib/sound'
 
 /** Footer credit. The heart beats while the line is hovered, or twice when it is tapped. */
 export default function MadeWith() {
@@ -9,7 +10,10 @@ export default function MadeWith() {
 
   return (
     <p
-      onPointerDown={(event) => event.pointerType !== 'mouse' && play()}
+      onPointerDown={(event) => {
+        playCue('heartbeat')
+        if (event.pointerType !== 'mouse') play()
+      }}
       onAnimationEnd={stop}
       className="group/love font-hand flex flex-wrap items-center gap-2 text-ink-muted dark:text-gray-400"
     >

@@ -1,5 +1,5 @@
 import { composeShuffle } from './rules'
-import { beatMs, createTable } from './table'
+import { beatMs, createTable, withSound } from './table'
 
 export { createHistory } from './rules'
 
@@ -20,10 +20,14 @@ const DEAL_STAGGER = 0.05
 export function shuffleSteps(history, count, tier) {
   const table = createTable(count, tier)
   return [
-    { name: 'turn-over', ms: beatMs(count, TURNOVER_STAGGER, 0.36), isFaceDown: true, stagger: TURNOVER_STAGGER },
-    table.square('square'),
+    ...withSound('turnOver', [
+      { name: 'turn-over', ms: beatMs(count, TURNOVER_STAGGER, 0.36), isFaceDown: true, stagger: TURNOVER_STAGGER },
+    ]),
+    ...withSound('square', [table.square('square')]),
     ...composeShuffle(table, history),
-    table.square('square-up'),
-    { name: 'deal', ms: beatMs(count, DEAL_STAGGER, 0.5), isFaceDown: false, stagger: DEAL_STAGGER },
+    ...withSound('square', [table.square('square-up')]),
+    ...withSound('deal', [
+      { name: 'deal', ms: beatMs(count, DEAL_STAGGER, 0.5), isFaceDown: false, stagger: DEAL_STAGGER },
+    ]),
   ]
 }

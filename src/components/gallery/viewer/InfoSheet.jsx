@@ -41,19 +41,19 @@ export default function InfoSheet({ image, index, count, effectLabel, onClose })
           size="icon"
           onClick={onClose}
           aria-label="Close details"
-          className="size-9 shrink-0 bg-gray-900/8 after:absolute after:-inset-2.5 hover:bg-gray-900/15 dark:bg-white/12 dark:hover:bg-white/20"
+          className="size-9 shrink-0 bg-gray-900/8 after:absolute after:-inset-2.5 hover:bg-gray-900/15"
         >
           <IoClose aria-hidden="true" className="size-6" />
         </Button>
       </div>
 
-      <dl className="mt-4 rounded-2xl bg-white/50 px-4 text-sm dark:bg-white/10">
+      <dl className="mt-4 rounded-2xl bg-white/50 px-4 text-sm">
         {facts.map(([name, value]) => (
           <div
             key={name}
-            className="flex min-h-11 items-center justify-between gap-4 border-b border-gray-900/8 last:border-b-0 dark:border-white/10"
+            className="flex min-h-11 items-center justify-between gap-4 border-b border-gray-900/8 last:border-b-0"
           >
-            <dt className="text-gray-800 dark:text-gray-200">{name}</dt>
+            <dt className="text-gray-800">{name}</dt>
             <dd className="text-right tabular-nums">{value}</dd>
           </div>
         ))}

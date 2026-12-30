@@ -7,6 +7,7 @@ import { useIntro } from '../../intro/useIntro'
 import { cn } from '../../lib/cn'
 import { jellyTransition } from '../../lib/jelly'
 import LiquidGlass from '../glass/LiquidGlass'
+import SoundToggle from '../ui/SoundToggle'
 import NavLink from './NavLink'
 import ScrollProgress from './ScrollProgress'
 import ThemeToggle from './ThemeToggle'
@@ -15,8 +16,8 @@ const sectionIds = navItems.map((item) => item.id)
 
 // Past this, content can be under the bar.
 const CONTENT_UNDER_PX = 24
-// Drops in with the Hero, as the loader's curtain clears the top of the screen.
-const ARRIVAL_DELAY_S = 1.1
+// Drops in with the Hero, once the loader's last stars have passed.
+const ARRIVAL_DELAY_S = 1.05
 const ABOVE_SCREEN = { y: -96, scaleX: 0.9, scaleY: 1.1 }
 const IN_PLACE = { y: 0, scaleX: 1, scaleY: 1 }
 
@@ -70,6 +71,7 @@ export default function Navbar() {
 
             <span aria-hidden="true" className="mx-1 h-6 w-px bg-gray-900/15 sm:mx-2 dark:bg-white/20" />
 
+            <SoundToggle />
             <ThemeToggle />
           </div>
           <ScrollProgress />

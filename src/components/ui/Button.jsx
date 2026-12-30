@@ -7,8 +7,10 @@ import { mergeRefs } from '../../lib/mergeRefs'
 import Ripples from './Ripples'
 
 const variantClasses = {
+  primary:
+    'overflow-hidden rounded-full bg-accent font-semibold text-white shadow-lg shadow-accent/35 transition-colors duration-150 hover:bg-[#0b72d9]',
   surface:
-    'rounded-lg border border-line bg-mist text-ink transition-colors duration-150 hover:bg-mist-strong dark:border-transparent dark:bg-surface dark:text-gray-100 dark:hover:bg-surface-hover',
+    'rounded-full border border-line bg-mist text-ink transition-colors duration-150 hover:bg-mist-strong dark:border-transparent dark:bg-surface dark:text-gray-100 dark:hover:bg-surface-hover',
   ghost:
     'rounded-xl text-ink-muted transition-colors duration-150 hover:text-ink dark:text-gray-100 dark:hover:text-white',
   icon:
@@ -19,16 +21,21 @@ const sizeClasses = {
   sm: 'px-2 py-1.5 text-xs sm:px-4 sm:py-2 sm:text-sm',
   md: 'px-4 py-2',
   lg: 'px-5 py-2.5',
+  xl: 'items-center px-7 py-3',
   icon: 'p-2',
 }
 
-const defaultSize = { surface: 'lg', ghost: 'md', icon: 'icon' }
+const defaultSize = { primary: 'xl', surface: 'lg', ghost: 'md', icon: 'icon' }
 
 // The icon springs a little on hover (ease-jelly overshoots). Tailwind v4 only applies
 // hover: on hover-capable devices, so touch taps don't leave it stuck; active: gives touch the
 // same spring while pressed.
 const iconClass =
   'inline-flex transition-transform duration-300 ease-jelly group-hover/button:-rotate-8 group-hover/button:scale-115 group-active/button:-rotate-8 group-active/button:scale-115 motion-reduce:transition-none motion-reduce:transform-none'
+
+// A band of light that crosses the main button as the pointer arrives or presses.
+const glintClass =
+  'pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-white/30 group-hover/button:translate-x-[600%] group-hover/button:transition-transform group-hover/button:duration-700 group-hover/button:ease-out group-active/button:translate-x-[600%] group-active/button:transition-transform group-active/button:duration-700 motion-reduce:hidden'
 
 const POINTER_EVENTS = ['onPointerEnter', 'onPointerMove', 'onPointerLeave', 'onPointerDown', 'onPointerUp', 'onPointerCancel']
 
@@ -87,6 +94,7 @@ export default function Button({
       {...props}
       {...pointerHandlers}
     >
+      {variant === 'primary' && <span aria-hidden="true" className={glintClass} />}
       <Ripples ripples={ripple.ripples} onDone={ripple.remove} />
       <span className="relative flex items-center justify-center gap-2">
         {icon && <span className={iconClass}>{icon}</span>}

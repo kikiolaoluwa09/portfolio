@@ -1,5 +1,6 @@
 import { usePlayOnce } from '../../hooks/usePlayOnce'
 import { cn } from '../../lib/cn'
+import { playCue } from '../../lib/sound'
 
 /**
  * Text that rubber-bands once when the mouse enters it or it is pressed, so touch visitors get
@@ -13,7 +14,10 @@ export default function JellyTap({ className, children }) {
   return (
     <span
       onPointerEnter={(event) => event.pointerType === 'mouse' && play()}
-      onPointerDown={play}
+      onPointerDown={() => {
+        playCue('boing')
+        play()
+      }}
       onAnimationEnd={stop}
       className={cn('inline-block origin-bottom', isPlaying && 'motion-safe:animate-jelly', className)}
     >

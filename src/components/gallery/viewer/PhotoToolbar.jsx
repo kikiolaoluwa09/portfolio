@@ -14,7 +14,7 @@ import { controlIconClass, springIconClass } from './viewerStyles'
 // Liking beats the heart once: a quick swell, a squash, and a settle.
 const LIKE_BEAT = { scale: [1, 1.4, 0.88, 1] }
 const LIKE_BEAT_TRANSITION = { duration: 0.45, times: [0, 0.35, 0.7, 1], ease: 'easeOut' }
-const OPEN_CLASS = 'bg-gray-900/10 dark:bg-white/15'
+const OPEN_CLASS = 'bg-gray-900/10'
 
 /**
  * Photos-style bottom toolbar: Share and Delete circles either side of a Like, Info and Filters

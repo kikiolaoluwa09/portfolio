@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { useLiquidHover } from '../../hooks/useLiquidHover'
 import { useRipple } from '../../hooks/useRipple'
 import { cn } from '../../lib/cn'
+import { DRAG_LABEL } from '../cursor/cursorSpecs'
 import DeckCardBack from './DeckCardBack'
 import DeckCardFace from './DeckCardFace'
 import { useCardTilt } from './useCardTilt'
@@ -128,6 +129,7 @@ export default function DeckCard({
         type="button"
         aria-label={`Open ${image.alt}`}
         aria-haspopup="dialog"
+        data-cursor={DRAG_LABEL}
         aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight"
         {...drag.handlers}
         onPointerEnter={handlePointerEnter}

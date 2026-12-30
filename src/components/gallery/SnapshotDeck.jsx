@@ -1,5 +1,6 @@
 import { useInView, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { playCue } from '../../lib/sound'
 import DeckCard from './DeckCard'
 import DropSlot from './DropSlot'
 import {
@@ -65,6 +66,7 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
   function moveCard(from, to) {
     if (to < 0 || to >= count || to === from) return
     onReorder(moveItem(images, from, to))
+    playCue('slot')
     setAnnouncement(`${images[from].alt}: moved to position ${to + 1} of ${count}`)
   }
 
@@ -91,10 +93,12 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
         deckWidthRef.current = deckRef.current.offsetWidth
         setLiftedSrc(src)
         setDrag({ from: index, to: index, isDocked: true })
+        playCue('pickUp')
       },
       onMove: (finger) => {
         const offset = limitDrag(finger, points[index].x, deckWidthRef.current)
         const { to, isDocked, pull } = magnet(offset, index, drag?.to ?? index, points, tier)
+        if (isDocked && drag && drag.to !== to) playCue('slot')
         setDrag((current) =>
           current && (current.to !== to || current.isDocked !== isDocked) ? { from: index, to, isDocked } : current,
         )
@@ -102,6 +106,7 @@ export default function SnapshotDeck({ images, onReorder, onOpen }) {
       },
       onEnd: ({ offset, velocityX, isCancelled }) => {
         setDrag(null)
+        playCue('drop')
         // Put down, not left hovering: the card snaps flush into its slot.
         setLiftedSrc(null)
         if (!isCancelled) moveCard(index, landingSlot(points[index].x + offset.x, velocityX, points, drag?.to ?? index))

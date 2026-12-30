@@ -1,14 +1,14 @@
 import { useRef } from 'react'
 import { useReducedMotion, useSpring, useTransform } from 'framer-motion'
 
-// Underdamped springs (damping ratio ~0.45) so shapes overshoot and settle like a liquid
+// Underdamped springs (damping ratio ~0.7) so shapes overshoot and settle like a liquid
 // surface. X and Y use different stiffness: they drift out of phase, which reads as wobble
 // rather than a rigid scale.
-const JELLY_X = { stiffness: 380, damping: 20, mass: 1 }
-const JELLY_Y = { stiffness: 300, damping: 17, mass: 1 }
+const JELLY_X = { stiffness: 290, damping: 24, mass: 1 }
+const JELLY_Y = { stiffness: 230, damping: 21, mass: 1 }
 // The lean toward the cursor is near critically damped: it should feel pulled, not bouncy.
 const PULL_SPRING = { stiffness: 220, damping: 26, mass: 0.6 }
-const SLOSH_SPRING = { stiffness: 120, damping: 14, mass: 0.8 }
+const SLOSH_SPRING = { stiffness: 110, damping: 15, mass: 0.8 }
 
 /**
  * How strongly an element reacts. Pressing flattens it like a drop under a fingertip
@@ -17,7 +17,7 @@ const SLOSH_SPRING = { stiffness: 120, damping: 14, mass: 0.8 }
  */
 export const liquidPresets = {
   control: { pull: 4, hoverScale: 1.04, pressScaleX: 1.08, pressScaleY: 0.9 },
-  card: { pull: 3, hoverScale: 1.012, pressScaleX: 1.02, pressScaleY: 0.98 },
+  card: { pull: 5, hoverScale: 1.018, pressScaleX: 1.03, pressScaleY: 0.965 },
 }
 const SLOSH_PX = 6
 const SLOSH_DEG = 1.2

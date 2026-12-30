@@ -1,94 +1,82 @@
-import { ExternalLink } from 'lucide-react'
-import Button from '../components/ui/Button'
+import DetailPreview from '../components/preview/DetailPreview'
+import DetailsButton from '../components/preview/DetailsButton'
+import ProjectLinks from '../components/preview/ProjectLinks'
+import { useDetailPreview } from '../components/preview/useDetailPreview'
 import GlassCard from '../components/ui/GlassCard'
+import ProjectCover from '../components/ui/ProjectCover'
 import Reveal from '../components/ui/Reveal'
 import Section from '../components/ui/Section'
 import SketchUnderline from '../components/ui/SketchUnderline'
 import TechChips from '../components/ui/TechChips'
-import TechIcon from '../components/ui/TechIcon'
 import { projects } from '../data/projects'
 import { cn } from '../lib/cn'
 
 // Cards land as if dealt: neighbours come in leaning opposite ways.
 const DEAL_TILT_DEG = 2.5
 
+/** Pressing anywhere on the card opens its preview; its links keep working on their own. */
 function ProjectCard({ project, index }) {
-  const { title, description, technologies, githubUrl, liveUrl } = project
+  const { title, icon, isContributed, description, points, screens, note, technologies } = project
+  const preview = useDetailPreview()
 
   return (
     <Reveal
       amount={0.15}
-      delay={(index % 3) * 0.08}
+      delay={(index % 3) * 0.07}
       tilt={index % 2 ? DEAL_TILT_DEG : -DEAL_TILT_DEG}
-      className={cn(
-        'h-full',
-        // Stagger the two-column tablet layout, but keep phone cards in a clean single column.
-        index % 2 === 1 && 'sm:mt-6 lg:mt-0',
-      )}
+      // Each card spans two tracks, so an unfinished last row can start half a card in and sit centred.
+      className="h-full sm:col-span-2 sm:max-lg:last:odd:col-start-2 lg:nth-last-2:nth-[3n+1]:col-start-2 lg:last:nth-[3n+1]:col-start-3"
     >
-      <GlassCard className="p-3 sm:p-5 lg:p-6">
+      <GlassCard onClick={preview.openFromCard} className="p-3 pb-4">
         <div className="relative z-10 flex h-full min-w-0 flex-col">
-          <h3 className="relative mb-3 break-words text-base font-semibold leading-snug sm:mb-4 sm:text-xl">
-            {title}
-            <SketchUnderline />
-          </h3>
+          <ProjectCover project={project} />
+          {isContributed && (
+            <span className="absolute top-3 right-3 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink dark:border-white/15 dark:bg-surface dark:text-gray-100">
+              Contributed
+            </span>
+          )}
 
-          <p className="mb-3 text-sm leading-relaxed text-ink sm:mb-4 dark:text-gray-100">
-            {description}
-          </p>
+          <div className="mt-5 flex items-center gap-3 px-2">
+            {icon && <img src={icon} alt="" decoding="async" className="size-9 shrink-0 rounded-[0.6rem]" />}
+            <h3 className="relative text-xl leading-snug font-semibold break-words">
+              {title}
+              <SketchUnderline />
+            </h3>
+          </div>
 
-          <TechChips ids={technologies} label="Technologies used" className="mb-3 sm:mb-4" />
+          <p className="mt-3 mb-4 px-2 text-sm leading-relaxed text-pretty text-ink dark:text-gray-100">{description}</p>
 
-          <div className="mt-auto flex flex-wrap gap-1 border-t border-line pt-3 sm:gap-4 sm:pt-4 dark:border-gray-700">
-            {githubUrl && (
-              <Button
-                href={githubUrl}
-                external
-                variant="ghost"
-                size="sm"
-                className="items-center whitespace-nowrap pointer-coarse:min-h-11"
-                icon={
-                  <TechIcon
-                    id="github"
-                    className="text-base transition-transform duration-300 ease-jelly group-hover/button:scale-115 group-hover/button:-rotate-12 group-active/button:scale-115 group-active/button:-rotate-12 motion-reduce:transition-none motion-reduce:transform-none"
-                  />
-                }
-                aria-label={`${title} source code on GitHub`}
-              >
-                Code
-              </Button>
-            )}
-            {liveUrl && (
-              <Button
-                href={liveUrl}
-                external
-                variant="ghost"
-                size="sm"
-                className="items-center whitespace-nowrap pointer-coarse:min-h-11"
-                icon={
-                  // Nudges up and out, the way the link goes.
-                  <ExternalLink
-                    aria-hidden="true"
-                    size={14}
-                    className="transition-transform duration-300 ease-jelly group-hover/button:translate-x-0.5 group-hover/button:-translate-y-0.5 group-active/button:translate-x-0.5 group-active/button:-translate-y-0.5 motion-reduce:transition-none motion-reduce:transform-none"
-                  />
-                }
-                aria-label={`${title} live demo`}
-              >
-                Live Demo
-              </Button>
-            )}
+          {/* Without screens the cover already shows these logos. */}
+          <TechChips ids={technologies} label="Technologies used" isLogoOnly className={cn('mb-4 px-2', screens.length === 0 && 'sr-only')} />
+
+          <div className="mt-auto flex flex-wrap gap-1 px-1">
+            <DetailsButton subject={title} onClick={preview.open} />
+            <ProjectLinks project={project} />
           </div>
         </div>
       </GlassCard>
+
+      <DetailPreview
+        origin={preview.origin}
+        onClose={preview.close}
+        title={title}
+        icon={icon}
+        description={description}
+        points={points}
+        technologies={technologies}
+        screens={screens}
+        note={note}
+      >
+        <ProjectLinks project={project} variant="surface" />
+      </DetailPreview>
     </Reveal>
   )
 }
 
 export default function Projects() {
   return (
-    <Section id="projects" title="Projects" subtitle="Some of my recent work">
-      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 sm:gap-5 md:gap-6 lg:grid-cols-3 lg:gap-8">
+    <Section id="projects" title="Projects" subtitle="Some of my recent work" className="max-w-6xl">
+      <div className="grid grid-cols-1 items-stretch gap-5 sm:grid-cols-4 lg:grid-cols-6 lg:gap-6">
         {projects.map((project, index) => (
           <ProjectCard key={project.title} project={project} index={index} />
         ))}

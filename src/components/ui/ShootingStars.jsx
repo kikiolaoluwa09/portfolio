@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useReducedMotion } from 'framer-motion'
+import { useIsLite } from '../../hooks/useIsLite'
 import { useIntro } from '../../intro/useIntro'
 import { useTheme } from '../../theme/useTheme'
 import { createConstellations } from './sky/constellations'
@@ -8,6 +9,12 @@ import { createStars, drawStars } from './sky/stars'
 
 // Longest step a frame may take, so nothing leaps after the browser has been busy.
 const MAX_FRAME_S = 0.1
+// The stars drift too slowly for more frames to show, and every redraw also makes the glass above
+// them render again. A shooting star is fast, so it gets every frame.
+const DRIFT_FRAME_MS = 1000 / 30
+// Slack, so a 60 Hz screen draws every second frame, not every third.
+const FRAME_SLACK = 0.9
+const LITE_STAR_SHARE = 0.5
 
 /**
  * Dark mode's sky on one canvas, over the flat page colour: drifting stars, now and then a
@@ -18,6 +25,7 @@ export default function ShootingStars() {
   // The loading screen covers the sky and needs the frames for its own launch.
   const { hasEntered } = useIntro()
   const shouldReduceMotion = useReducedMotion()
+  const isLite = useIsLite()
   const canvasRef = useRef(null)
 
   useEffect(() => {
@@ -31,7 +39,8 @@ export default function ShootingStars() {
     let width = window.innerWidth
     let height = window.innerHeight
     let scrollY = window.scrollY
-    let stars = createStars(width, height)
+    const starShare = isLite ? LITE_STAR_SHARE : 1
+    let stars = createStars(width, height, starShare)
     const meteors = createMeteors()
     const constellations = createConstellations()
     let rafId = 0
@@ -46,14 +55,14 @@ export default function ShootingStars() {
       hasSize = true
       width = window.innerWidth
       height = window.innerHeight
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5)
+      const dpr = Math.min(window.devicePixelRatio || 1, isLite ? 1 : 1.5)
       canvas.width = Math.floor(width * dpr)
       canvas.height = Math.floor(height * dpr)
       canvas.style.width = `${width}px`
       canvas.style.height = `${height}px`
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       if (isNewWidth) {
-        stars = createStars(width, height)
+        stars = createStars(width, height, starShare)
         constellations.reset()
       }
 
@@ -84,7 +93,12 @@ export default function ShootingStars() {
         return
       }
 
+      rafId = window.requestAnimationFrame(renderFrame)
       if (!lastTimestamp) lastTimestamp = timestamp
+      const isDue = timestamp - lastTimestamp >= DRIFT_FRAME_MS * FRAME_SLACK
+      const needsEveryFrame = meteors.isFlying() && !isLite
+      if ((!isDue && !needsEveryFrame) || 'modal' in document.documentElement.dataset) return
+
       const dtSec = Math.min((timestamp - lastTimestamp) / 1000, MAX_FRAME_S)
       lastTimestamp = timestamp
 
@@ -93,8 +107,6 @@ export default function ShootingStars() {
       drawStars(ctx, stars, view)
       constellations.frame(ctx, view)
       meteors.frame(ctx, view)
-
-      rafId = window.requestAnimationFrame(renderFrame)
     }
 
     const handleVisibilityChange = () => {
@@ -116,7 +128,7 @@ export default function ShootingStars() {
       window.removeEventListener('scroll', handleScroll)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
-  }, [isDark, hasEntered, shouldReduceMotion])
+  }, [isDark, hasEntered, isLite, shouldReduceMotion])
 
   if (!isDark) return null
 

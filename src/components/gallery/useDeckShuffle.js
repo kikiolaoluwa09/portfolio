@@ -1,5 +1,6 @@
 import { useReducedMotion } from 'framer-motion'
 import { useEffect, useState } from 'react'
+import { playCue, playShuffle } from '../../lib/sound'
 import { shuffleItems } from './fan'
 import { createHistory, shuffleSteps } from './shuffles'
 
@@ -21,6 +22,8 @@ export function useDeckShuffle(items, onReorder, tier) {
 
   useEffect(() => {
     if (!run) return undefined
+    const { sound } = run.steps[run.at]
+    if (sound) playShuffle(sound.name, sound.seconds)
     const timer = setTimeout(() => {
       const next = run.at + 1
       if (next === run.steps.length - 1) onReorder(run.shuffled)
@@ -39,6 +42,7 @@ export function useDeckShuffle(items, onReorder, tier) {
     }
     const shuffled = shuffleItems(items)
     if (shouldReduceMotion) {
+      playCue('drop')
       onReorder(shuffled)
       return
     }

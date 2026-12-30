@@ -3,7 +3,7 @@ import { useRef } from 'react'
 import { tech } from '../../data/tech'
 import { popVariants } from '../../lib/jelly'
 import Liquid from './Liquid'
-import TechIcon from './TechIcon'
+import LogoTile from './LogoTile'
 
 // Chips pop in once they clear the edge fades (8% of the strip) and pop out as they reach them.
 const POP_VIEWPORT_MARGIN = '0px -40px'
@@ -16,7 +16,7 @@ const motionTags = { li: motion.li, span: motion.span }
  * each transform has one owner: the outer element pops in and out of the strip, and `Liquid`
  * swells and wobbles on hover and ripples on press.
  */
-function TechChip({ id, as, rootRef, shouldReduceMotion }) {
+function TechChip({ id, order, as, rootRef, shouldReduceMotion }) {
   const Component = motionTags[as]
   const popProps = shouldReduceMotion
     ? {}
@@ -29,11 +29,8 @@ function TechChip({ id, as, rootRef, shouldReduceMotion }) {
 
   return (
     <Component className="flex shrink-0" {...popProps}>
-      <Liquid ripple className="group/chip items-center gap-2 rounded-lg border border-line bg-mist px-3 py-2 text-ink-muted dark:border-gray-800 dark:bg-surface dark:text-gray-100">
-        <TechIcon
-          id={id}
-          className="text-[18px] transition-transform duration-300 ease-jelly group-hover/chip:-rotate-12 group-hover/chip:scale-125 group-active/chip:-rotate-12 group-active/chip:scale-125 motion-reduce:transition-none motion-reduce:transform-none"
-        />
+      <Liquid ripple className="group/chip items-center gap-2.5 rounded-xl px-2.5 py-2 text-ink dark:text-gray-100">
+        <LogoTile id={id} order={order} className="text-2xl" />
         <span className="text-xs font-medium sm:text-sm">{tech[id].label}</span>
       </Liquid>
     </Component>
@@ -67,13 +64,13 @@ export default function TechStackCarousel({ ids }) {
       <div className="mask-x-from-92%">
         <div className="tech-carousel-track flex w-max">
           <ul aria-label="Technologies" className="flex shrink-0 gap-3 pr-3">
-            {ids.map((id) => (
-              <TechChip key={id} id={id} as="li" {...chipProps} />
+            {ids.map((id, index) => (
+              <TechChip key={id} id={id} order={index} as="li" {...chipProps} />
             ))}
           </ul>
           <div aria-hidden="true" className="flex shrink-0 gap-3 pr-3">
-            {ids.map((id) => (
-              <TechChip key={id} id={id} as="span" {...chipProps} />
+            {ids.map((id, index) => (
+              <TechChip key={id} id={id} order={index} as="span" {...chipProps} />
             ))}
           </div>
         </div>

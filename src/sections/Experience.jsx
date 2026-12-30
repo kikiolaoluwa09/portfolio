@@ -1,56 +1,47 @@
-import { motion } from 'framer-motion'
+import CompanyLabel from '../components/experience/CompanyLabel'
 import TimelineBar from '../components/experience/TimelineBar'
 import TimelineDot from '../components/experience/TimelineDot'
 import BulletList from '../components/ui/BulletList'
-import GlassCard from '../components/ui/GlassCard'
 import Reveal from '../components/ui/Reveal'
 import Section from '../components/ui/Section'
+import SketchUnderline from '../components/ui/SketchUnderline'
 import { experience } from '../data/experience'
-import { usePopReveal } from '../hooks/usePopReveal'
-import { popVariants } from '../lib/jelly'
 
-function RoleCard({ role, index, isLatest }) {
-  const { title, company, period, description, achievements } = role
-  const periodReveal = usePopReveal(popVariants)
+function RoleEntry({ role }) {
+  const { title, description, achievements, isCurrent } = role
 
   return (
-    <div className="group/role relative pl-7 sm:pl-10">
-      <TimelineDot isLatest={isLatest} />
-
-      <Reveal amount={0.15} delay={index * 0.05}>
-        <GlassCard className="p-4 sm:p-6">
-          <div className="mb-4 flex flex-col gap-1 md:flex-row md:items-center md:justify-between">
-            <div>
-              <h3 className="text-lg font-semibold sm:text-xl">{title}</h3>
-              <p className="font-hand text-ink dark:text-gray-100">{company}</p>
-            </div>
-            <motion.span
-              {...periodReveal}
-              className="font-hand mt-1 w-fit origin-left text-xs text-ink-muted sm:text-sm md:mt-0 md:origin-right dark:text-gray-100"
-            >
-              {period}
-            </motion.span>
-          </div>
-
-          <p className="font-hand mb-4 text-sm text-ink sm:text-base dark:text-gray-100">{description}</p>
-
-          <h4 className="mb-2 text-xs font-semibold text-ink sm:text-sm dark:text-gray-100">Key Achievements:</h4>
-          <BulletList items={achievements} className="font-hand space-y-1.5" />
-        </GlassCard>
+    <li className="group group/role relative grid gap-4 pl-9 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-24 md:pl-0">
+      <TimelineDot isCurrent={isCurrent} />
+      {/* Stays in view while a long role scrolls past it. */}
+      <Reveal className="self-start md:sticky md:top-28">
+        <CompanyLabel role={role} />
       </Reveal>
-    </div>
+
+      <Reveal delay={0.06} amount={0.15}>
+        <h3 className="relative w-fit text-xl leading-snug font-semibold text-ink md:text-2xl dark:text-white">
+          {title}
+          <SketchUnderline />
+        </h3>
+        {description && (
+          <p className="mt-3 max-w-[60ch] text-base leading-relaxed text-pretty text-ink dark:text-gray-100">{description}</p>
+        )}
+        <BulletList items={achievements} className="mt-4 max-w-[62ch] space-y-2.5 text-sm leading-relaxed sm:text-base" />
+      </Reveal>
+    </li>
   )
 }
 
 export default function Experience() {
   return (
-    <Section id="experience" title="Experience" subtitle="My professional journey" className="max-w-4xl">
-      <div className="relative space-y-6 sm:space-y-8">
+    <Section id="experience" title="Experience" subtitle="My professional journey" className="max-w-5xl">
+      <div className="relative">
         <TimelineBar />
-
-        {experience.map((role, index) => (
-          <RoleCard key={`${role.company}-${role.title}`} role={role} index={index} isLatest={index === 0} />
-        ))}
+        <ol className="space-y-14 md:space-y-20">
+          {experience.map((role) => (
+            <RoleEntry key={`${role.company}-${role.title}`} role={role} />
+          ))}
+        </ol>
       </div>
     </Section>
   )

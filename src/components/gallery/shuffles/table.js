@@ -10,7 +10,8 @@ const PILE_SCALE = 0.94
 
 /**
  * @typedef {{ pose: object, z: number, transition: object }} CardMove
- * @typedef {{ name: string, ms: number, isFaceDown: boolean, stagger?: number, cards?: CardMove[] }} Beat
+ * @typedef {{ name: string, ms: number, isFaceDown: boolean, stagger?: number, cards?: CardMove[],
+ *   sound?: { name: keyof typeof import('../../../lib/shuffleSounds').shuffleSounds, seconds: number } }} Beat
  *   Beats without `cards` use the deck's normal fan pose, and `stagger` delays each card by its
  *   index there. `isFaceDown` is the side showing when the beat ends.
  * @typedef {ReturnType<typeof createTable>} Table
@@ -18,6 +19,12 @@ const PILE_SCALE = 0.94
 
 /** Milliseconds for a beat whose last card starts after the stagger and needs `settle` seconds. */
 export const beatMs = (count, stagger, settle) => Math.round((count * stagger + settle) * 1000)
+
+/** Gives a run of beats one sound, as long as all of them together. It starts with the first. */
+export function withSound(name, [first, ...rest]) {
+  const ms = rest.reduce((sum, beat) => sum + beat.ms, first.ms)
+  return [{ ...first, sound: { name, seconds: ms / 1000 } }, ...rest]
+}
 
 /**
  * A move through several poses, one after the other, starting from wherever the card is.

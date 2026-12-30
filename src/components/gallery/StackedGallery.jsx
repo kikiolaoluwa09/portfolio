@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { useCallback, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { playCue } from '../../lib/sound'
 import SnapshotDeck from './SnapshotDeck'
 import GalleryPreview from './viewer/GalleryPreview'
 
@@ -17,8 +18,14 @@ export default function StackedGallery({ images }) {
   const count = photos.length
   const previewIndex = preview ? photos.findIndex((photo) => photo.src === preview.src) : -1
 
-  const openPreview = useCallback((src) => setPreview({ src, direction: 0 }), [])
-  const closePreview = useCallback(() => setPreview(null), [])
+  const openPreview = useCallback((src) => {
+    playCue('open')
+    setPreview({ src, direction: 0 })
+  }, [])
+  const closePreview = useCallback(() => {
+    playCue('close')
+    setPreview(null)
+  }, [])
   const navigatePreview = useCallback(
     (step) =>
       setPreview((current) => {

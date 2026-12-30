@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useLiquidHover } from '../../hooks/useLiquidHover'
 import { useLongPress } from '../../hooks/useLongPress'
-import { CARD_GLASS, CARD_GLASS_CLASS } from '../glass/cardGlass'
+import { PREVIEW_GLASS, PREVIEW_GLASS_CLASS } from '../glass/cardGlass'
 import LiquidGlass from '../glass/LiquidGlass'
 import { cn } from '../../lib/cn'
+import { playCue } from '../../lib/sound'
 import { previewPlacement } from './previewPlacement'
 
 // A short open delay stops the card flashing when the cursor just passes over the button.
@@ -14,8 +15,8 @@ const CLOSE_DELAY_MS = 100
 const SCROLL_CLOSE_PX = 24
 // The card rises out of the button like a droplet: height leads with a quick, bouncy spring,
 // width follows on a slower one, so it stretches up before settling into shape.
-const RISE_Y = { type: 'spring', stiffness: 420, damping: 20, mass: 0.9 }
-const SPREAD_X = { type: 'spring', stiffness: 280, damping: 19, mass: 1 }
+const RISE_Y = { type: 'spring', stiffness: 300, damping: 24, mass: 0.9 }
+const SPREAD_X = { type: 'spring', stiffness: 230, damping: 22, mass: 1 }
 const FADE_IN = { duration: 0.18, ease: 'easeOut' }
 // Exit retracts into the button, faster than the entrance.
 const RETRACT = { duration: 0.16, ease: [0.4, 0, 1, 1] }
@@ -45,7 +46,10 @@ export default function HoverPreview({ id, href, description, external = true, i
   const hasWarmedRef = useRef(false)
   const shouldReduceMotion = useReducedMotion()
   const liquid = useLiquidHover()
-  const longPress = useLongPress(() => open({ isTouch: true }))
+  const longPress = useLongPress(() => {
+    playCue('open')
+    open({ isTouch: true })
+  })
   const isOpen = preview !== null
   const isTouch = preview?.isTouch ?? false
 
@@ -152,6 +156,8 @@ export default function HoverPreview({ id, href, description, external = true, i
   return (
     <div
       ref={rootRef}
+      // Lets what is behind the clear card step back while it is open (see Hero).
+      data-preview-open={isOpen ? id : undefined}
       className="relative inline-flex"
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -191,14 +197,14 @@ export default function HoverPreview({ id, href, description, external = true, i
               target={external ? '_blank' : undefined}
               rel={external ? 'noopener noreferrer' : undefined}
               tabIndex={-1}
-              {...CARD_GLASS}
+              {...PREVIEW_GLASS}
               initial={shouldReduceMotion ? { opacity: 0 } : side.droplet}
               animate={shouldReduceMotion ? { opacity: 1 } : SHOWN}
               exit={shouldReduceMotion ? { opacity: 0 } : { ...side.droplet, transition: RETRACT }}
               transition={shouldReduceMotion ? { duration: 0 } : ENTER_TRANSITION}
               // Grows from the button even when the card is shifted to stay on screen.
               style={{ ...liquid.cardStyle, transformOrigin: `calc(50% - ${preview.shift}px) ${side.origin}` }}
-              className={cn('group block cursor-pointer', CARD_GLASS_CLASS)}
+              className={cn('group block cursor-pointer', PREVIEW_GLASS_CLASS)}
             >
               {card}
             </LiquidGlass>

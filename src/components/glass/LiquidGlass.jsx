@@ -1,5 +1,6 @@
 import { useMotionValueEvent, useReducedMotion, useSpring } from 'framer-motion'
 import { Fragment, useMemo, useState } from 'react'
+import { useIsLite } from '../../hooks/useIsLite'
 import { cn } from '../../lib/cn'
 import { mergeRefs } from '../../lib/mergeRefs'
 import { supportsRefraction } from './supportsRefraction'
@@ -9,8 +10,8 @@ import { useGlassFilter } from './useGlassFilter'
 const REST_LIGHT_DEG = -45
 const LIGHT_SPRING = { stiffness: 140, damping: 22 }
 
-// Kept tiny so the glass reads as clear, not frosted.
-const CLARITY_BLUR = 0.4
+// Not a frost: just enough to smooth the jagged pixels that bending leaves behind.
+const EDGE_SMOOTHING = 0.25
 
 /**
  * Optical presets. bezel/thickness are px but get capped by the element's size
@@ -51,7 +52,7 @@ function RefractionFilter({ id, size, map, dispersion }) {
         colorInterpolationFilters="sRGB"
       >
         <feImage href={map.url} x="0" y="0" width={width} height={height} preserveAspectRatio="none" result="map" />
-        <feGaussianBlur in="SourceGraphic" stdDeviation={CLARITY_BLUR} result="source" />
+        <feGaussianBlur in="SourceGraphic" stdDeviation={EDGE_SMOOTHING} result="source" />
         {channels ? (
           <>
             {channels.map(({ key, factor }) => (
@@ -101,11 +102,13 @@ function RefractionFilter({ id, size, map, dispersion }) {
  * @param {{ as?: import('react').ElementType, radius?: number | 'pill',
  *   strength?: 'strong' | 'subtle', profile?: 'circle' | 'squircle', bezel?: number,
  *   thickness?: number, ior?: number, magnify?: number, aberration?: boolean,
- *   interactive?: boolean, rim?: boolean, sheen?: boolean, refract?: boolean }} props. Set `interactive={false}` for a
+ *   interactive?: boolean, rim?: boolean, sheen?: boolean, refract?: boolean,
+ *   keepsRefraction?: boolean }} props. Set `interactive={false}` for a
  *   static surface with no pointer or hover response. `rim={false}` drops the white specular ring and
  *   `sheen={false}` the white gloss wash, for glass with no light-coloured overlay at all.
- *   `refract={false}` pauses the backdrop filter (and the fallback blur) while keeping the map
+ *   `refract={false}` pauses the backdrop filter while keeping the map
  *   ready, so it can switch on instantly: use it to run refraction only while a card is hovered.
+ *   `keepsRefraction` bends even on weak devices: only for a pane opened on request.
  */
 export default function LiquidGlass({
   as: Component = 'div',
@@ -122,6 +125,7 @@ export default function LiquidGlass({
   rim = true,
   sheen = true,
   refract = true,
+  keepsRefraction = false,
   className,
   style,
   children,
@@ -134,7 +138,9 @@ export default function LiquidGlass({
   const mergedRef = useMemo(() => mergeRefs(ref, setNode), [ref])
 
   const preset = PRESETS[strength] ?? PRESETS.strong
-  const canRefract = supportsRefraction()
+  // The filter runs again whenever anything moves behind the glass: too much for a weak device.
+  const isLite = useIsLite()
+  const canRefract = supportsRefraction() && (keepsRefraction || !isLite)
   const { filterId, size, map } = useGlassFilter(node, {
     enabled: canRefract,
     radius,
@@ -145,6 +151,7 @@ export default function LiquidGlass({
     magnify: magnify ?? preset.magnify,
   })
   const isRefracting = Boolean(canRefract && map && size)
+  const backdropFilter = isRefracting ? `url(#${filterId}) saturate(1.4) brightness(1.06)` : undefined
 
   // Pointer-driven light, written straight to a CSS variable (no re-renders).
   const lightAngle = useSpring(REST_LIGHT_DEG, LIGHT_SPRING)
@@ -179,7 +186,7 @@ export default function LiquidGlass({
       )}
       style={{
         borderRadius: radius === 'pill' ? 9999 : radius,
-        ...(refract && isRefracting && { backdropFilter: `url(#${filterId}) saturate(1.4) brightness(1.06)` }),
+        ...(refract && backdropFilter && { backdropFilter, WebkitBackdropFilter: backdropFilter }),
         ...style,
       }}
       onPointerMove={handlePointerMove}
@@ -190,7 +197,7 @@ export default function LiquidGlass({
       {sheen && <span aria-hidden="true" className="liquid-glass__sheen" />}
       {rim && <span aria-hidden="true" className="liquid-glass__rim" />}
       {isRefracting && (
-        <RefractionFilter id={filterId} size={size} map={map} dispersion={aberration ? preset.dispersion : null} />
+        <RefractionFilter id={filterId} size={size} map={map} dispersion={aberration && !isLite ? preset.dispersion : null} />
       )}
     </Component>
   )

@@ -6,13 +6,13 @@ import PaperPlane from '../ui/PaperPlane'
 const SKETCHES = [
   {
     id: 'looping flight',
-    place: 'top-[15%] right-[3%] w-32 rotate-6 sm:w-52',
+    place: 'top-[15%] right-[3%] w-32 rotate-6 sm:w-36 2xl:w-52',
     viewBox: '0 0 200 110',
     lines: ['M6 92 Q48 100 78 70 Q108 34 82 24 Q58 20 66 48 Q80 84 138 48', 'M146 44 L190 22 L164 62 L158 50 Z M190 22 L158 50'],
   },
   {
     id: 'pencil',
-    place: 'bottom-[9%] left-[2%] w-32 -rotate-12 sm:w-48',
+    place: 'bottom-[9%] left-[2%] w-28 -rotate-12 sm:w-34 2xl:w-48',
     viewBox: '0 0 200 50',
     lines: ['M36 12 H168 Q178 12 178 25 Q178 38 168 38 H36 L8 25 Z M36 12 Q42 25 36 38 M18 20.5 Q21 25 18 29.5', 'M152 12 V38 M158 12 V38 M38 21 H151 M38 30 H151'],
   },

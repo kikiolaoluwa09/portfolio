@@ -50,7 +50,7 @@ export default function AstronautArt({ isHovering, isPressed }) {
 
   return (
     <svg
-      viewBox={`0 0 ${ASTRONAUT.size} ${ASTRONAUT.size}`}
+      viewBox="0 0 56 56"
       width={ASTRONAUT.size}
       height={ASTRONAUT.size}
       aria-hidden="true"

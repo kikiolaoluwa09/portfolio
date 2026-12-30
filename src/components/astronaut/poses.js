@@ -51,12 +51,30 @@ const POINTING = {
 
 const THUMB_UP_R = { armRZ: degrees(34), armRX: degrees(-38), elbowRZ: degrees(14), elbowRX: degrees(-62), thumbR: 1 }
 
-/** The mouse cursor: the left fingertip is the click point in all three. */
+/** The mouse cursor: the left fingertip is the click point in all of them. */
 export const CURSOR_POSES = {
   idle: POINTING,
   hover: { ...POINTING, smile: 1, thrust: 0.6, armRZ: degrees(70), armRX: 0, elbowRZ: degrees(78), elbowRX: 0 },
   press: { ...POINTING, ...THUMB_UP_R, smile: 1, thrust: 1.5, headX: degrees(10) },
+  // Both hands on it, legs trailing: something is being dragged.
+  grab: {
+    ...POINTING,
+    pointL: 0,
+    armRZ: degrees(148),
+    armRX: degrees(-24),
+    elbowRZ: degrees(26),
+    elbowRX: degrees(-10),
+    hipLX: degrees(12),
+    hipRX: degrees(26),
+    kneeLX: degrees(38),
+    kneeRX: degrees(46),
+    smile: 1,
+    thrust: 1.1,
+  },
 }
+
+/** What the cursor does while the mouse rests. None of them moves the pointing arm. */
+export const CURSOR_IDLE_TRICKS = ['wave', 'lookAround', 'thumbsUp']
 
 /**
  * Reaches toward something `dx`, `dy` px away (y up), with whichever arm is on that side.

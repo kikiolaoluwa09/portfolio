@@ -2,11 +2,11 @@ import { useEffect, useState } from 'react'
 
 /**
  * Returns the id of the last section whose top has crossed `threshold`
- * (a fraction of viewport height). Falls back to the first id.
+ * (a fraction of viewport height). Null above the first one.
  * Pass a stable (module-level) array of ids.
  */
 export function useActiveSection(ids, threshold = 0.3) {
-  const [activeId, setActiveId] = useState(ids[0])
+  const [activeId, setActiveId] = useState(null)
 
   useEffect(() => {
     let frame = 0
@@ -18,7 +18,7 @@ export function useActiveSection(ids, threshold = 0.3) {
         const section = document.getElementById(id)
         return section && section.getBoundingClientRect().top <= line
       })
-      setActiveId(current ?? ids[0])
+      setActiveId(current ?? null)
     }
 
     const onScroll = () => {

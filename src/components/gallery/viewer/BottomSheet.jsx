@@ -55,13 +55,13 @@ export default function BottomSheet({ role = 'group', label, onClose, children }
         <LiquidGlass
           {...SCREEN_GLASS}
           radius={SHEET_RADIUS_PX}
-          className={cn('px-5 pt-2 pb-16 text-gray-900 dark:text-white', CARD_GLASS_CLASS)}
+          className={cn('px-5 pt-2 pb-16 text-gray-900', CARD_GLASS_CLASS)}
         >
           <span aria-hidden="true" className={panelTintClass} />
           <div className="relative">
             <span
               aria-hidden="true"
-              className="mx-auto mb-3 block h-1.25 w-9 rounded-full bg-gray-900/35 dark:bg-white/40"
+              className="mx-auto mb-3 block h-1.25 w-9 rounded-full bg-gray-900/35"
             />
             {children}
           </div>

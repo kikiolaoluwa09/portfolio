@@ -11,18 +11,21 @@ const PANE_OPTICS = { profile: 'squircle', bezel: 36, thickness: 40, ior: 1.7, m
 
 /**
  * Content card on the hover-card glass (`cardGlass.js`), with liquid hover/press motion. Used
- * by the Projects, Services and Experience grids. Place it inside a `<Reveal>` so the entrance
+ * by the Projects grid. Place it inside a `<Reveal>` so the entrance
  * and the liquid transforms live on different elements. `className` adds padding and layout.
  *
  * Fully clear: no background colour (bg-transparent beats the glass tint), no white ring
- * (rim) and no white wash (sheen). The pane shows through refraction and a deep shadow,
- * plus a thin pencil outline in light mode, where plain paper gives it nothing to refract.
+ * (rim) and no white wash (sheen). A soft shadow and a hairline outline (pencil in light mode,
+ * faint white in dark) show its edge, and nothing about it is darkened.
+ *
+ * `onClick` makes the whole card pressable as a shortcut. Also put a real button inside it, for
+ * keyboards and screen readers.
  *
  * Refraction runs only while the mouse is over the card. A backdrop filter re-renders whenever
  * anything behind it moves (the starfield canvas, scrolling), so a grid of always-on cards was
  * the site's biggest per-frame cost. At rest a clear card over a flat background looks the same.
  */
-export default function GlassCard({ className, children }) {
+export default function GlassCard({ className, onClick, children }) {
   const [isHovered, setIsHovered] = useState(false)
 
   return (
@@ -36,9 +39,12 @@ export default function GlassCard({ className, children }) {
         refract={isHovered}
         onPointerEnter={(event) => event.pointerType === 'mouse' && setIsHovered(true)}
         onPointerLeave={() => setIsHovered(false)}
+        onClick={onClick}
+        data-cursor={onClick && 'Open'}
         className={cn(
           CARD_GLASS_CLASS,
-          'flex w-full flex-col bg-transparent text-ink shadow-slate-600/30 ring-1 ring-graphite/25 dark:ring-0 dark:text-white dark:shadow-black/80',
+          'flex w-full flex-col bg-transparent text-ink shadow-slate-600/20 ring-1 ring-graphite/25 dark:text-white dark:shadow-black/25 dark:ring-white/12',
+          onClick && 'cursor-pointer',
           className,
         )}
       >
