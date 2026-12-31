@@ -19,7 +19,6 @@ import sabiguyWallet from '../assets/projects/sabiguy/wallet.webp'
  * @property {string} src
  * @property {string} alt
  * @property {string} caption
- * @property {boolean} [isCropped] the picture stops partway down the screen, so the phone does too
  */
 
 /**
@@ -56,10 +55,10 @@ export const projects = [
       'Cut repeated network calls so screens load with less waiting.',
     ],
     screens: [
-      { src: sabiguyHome, alt: 'SabiGuy home screen with popular services and categories', caption: 'Home', isCropped: true },
-      { src: sabiguyTracking, alt: 'SabiGuy map showing a driver’s route and arrival time', caption: 'Live tracking', isCropped: true },
-      { src: sabiguyWallet, alt: 'SabiGuy wallet with a balance and recent payments', caption: 'Wallet', isCropped: true },
-      { src: sabiguySignUp, alt: 'SabiGuy sign-up screen: book a service or start earning', caption: 'Sign up', isCropped: true },
+      { src: sabiguyHome, alt: 'SabiGuy home screen with package delivery and service categories', caption: 'Home' },
+      { src: sabiguyTracking, alt: 'SabiGuy map showing a driver’s route and arrival time', caption: 'Live tracking' },
+      { src: sabiguyWallet, alt: 'SabiGuy wallet with a balance and recent payments', caption: 'Wallet' },
+      { src: sabiguySignUp, alt: 'SabiGuy sign-up screen: book a service or start earning', caption: 'Sign up' },
     ],
     technologies: ['typescript', 'expo', 'nativewind', 'zustand'],
     liveLinks: [

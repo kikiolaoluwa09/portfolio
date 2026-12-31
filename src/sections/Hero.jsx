@@ -26,9 +26,10 @@ export default function Hero() {
   const { hasEntered } = useIntro()
 
   return (
+    // At least a full screen tall, so About never shows until the visitor scrolls.
     <section
       id="home"
-      className="group/hero relative flex min-h-[calc(100svh-1rem)] items-center justify-center overflow-x-clip px-4 pt-32 pb-14 sm:px-6 sm:pt-36 sm:pb-16 lg:min-h-[85vh] lg:pt-36 lg:pb-20"
+      className="group/hero relative flex min-h-svh items-center justify-center overflow-x-clip px-4 pt-32 pb-20 sm:px-6 sm:pt-36 sm:pb-24 lg:pb-32"
     >
       <motion.div
         initial={shouldReduceMotion ? false : JELLY_HIDDEN}
@@ -67,7 +68,7 @@ export default function Hero() {
         label="Scroll to About"
         play={hasEntered}
         delay={CUE_DELAY}
-        className="absolute inset-x-0 bottom-2 z-10 mx-auto w-fit sm:bottom-4"
+        className="absolute inset-x-0 bottom-2 z-10 mx-auto w-fit sm:bottom-6"
       />
     </section>
   )

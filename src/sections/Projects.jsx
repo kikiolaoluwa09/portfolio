@@ -30,11 +30,6 @@ function ProjectCard({ project, index }) {
       <GlassCard onClick={preview.openFromCard} className="p-3 pb-4">
         <div className="relative z-10 flex h-full min-w-0 flex-col">
           <ProjectCover project={project} />
-          {isContributed && (
-            <span className="absolute top-3 right-3 rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink dark:border-white/15 dark:bg-surface dark:text-gray-100">
-              Contributed
-            </span>
-          )}
 
           <div className="mt-5 flex items-center gap-3 px-2">
             {icon && <img src={icon} alt="" decoding="async" className="size-9 shrink-0 rounded-[0.6rem]" />}
@@ -52,6 +47,11 @@ function ProjectCard({ project, index }) {
           <div className="mt-auto flex flex-wrap gap-1 px-1">
             <DetailsButton subject={title} onClick={preview.open} />
             <ProjectLinks project={project} />
+            {isContributed && (
+              <span className="mr-1 ml-auto self-center rounded-full border border-line bg-white px-2.5 py-1 text-xs font-medium text-ink dark:border-white/15 dark:bg-surface dark:text-gray-100">
+                Contributed
+              </span>
+            )}
           </div>
         </div>
       </GlassCard>

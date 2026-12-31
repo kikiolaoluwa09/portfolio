@@ -12,8 +12,8 @@ const PILE = [
 ]
 
 /**
- * Picture at the top of a project card: its first two screens on phones that lift out of the bottom
- * edge on hover, or a pile of its logos when it has no screens. Decorative, as the card's text and
+ * Picture at the top of a project card: its first two screens on whole phones that spread apart on
+ * hover, or a pile of its logos when it has no screens. Decorative, as the card's text and
  * preview say the same.
  *
  * @param {{ project: import('../../data/projects').Project }} props
@@ -30,11 +30,11 @@ export default function ProjectCover({ project }) {
       {front ? (
         <>
           {back && (
-            <div className={cn(MOVE, 'absolute top-14 left-1/2 w-32 origin-bottom translate-x-[-8%] rotate-8 group-hover:translate-x-[4%] group-hover:rotate-12 group-active:translate-x-[4%] lg:w-36')}>
+            <div className={cn(MOVE, 'absolute top-5 left-1/2 w-24 origin-bottom translate-x-[2%] rotate-6 group-hover:translate-x-[12%] group-hover:rotate-9 group-active:translate-x-[12%] lg:w-28')}>
               <DeviceFrame screen={{ ...back, alt: '' }} />
             </div>
           )}
-          <div className={cn(MOVE, 'absolute top-8 left-1/2 w-36 origin-bottom -translate-x-[72%] -rotate-3 group-hover:-translate-y-3 group-hover:rotate-0 group-active:-translate-y-3 lg:w-40')}>
+          <div className={cn(MOVE, 'absolute top-3.5 left-1/2 w-25 origin-bottom -translate-x-[88%] -rotate-3 group-hover:-translate-y-1 group-hover:rotate-0 group-active:-translate-y-1 lg:top-4 lg:w-30')}>
             <DeviceFrame screen={{ ...front, alt: '' }} />
           </div>
         </>

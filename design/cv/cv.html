@@ -8,14 +8,14 @@
     <style>
       @page { size: A4; margin: 0; }
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      body { width: 210mm; min-height: 297mm; padding: 13mm 16mm 11mm; font: 400 9.7pt/1.45 Commissioner, Arial, sans-serif; color: #1f2937; /* Kerning can swallow spaces when hiring software extracts the text. */ font-kerning: none; font-variant-ligatures: none; word-spacing: 0.03em; }
+      body { width: 210mm; min-height: 297mm; padding: 11mm 16mm 8mm; font: 400 9.4pt/1.41 Commissioner, Arial, sans-serif; color: #1f2937; /* Kerning can swallow spaces when hiring software extracts the text. */ font-kerning: none; font-variant-ligatures: none; word-spacing: 0.03em; }
       a { color: #0a5fc4; text-decoration: none; }
       h1 { font-size: 23pt; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #111827; }
       .role { margin-top: 1mm; font-size: 11.5pt; font-weight: 500; color: #0a5fc4; }
       .contact { display: flex; flex-wrap: wrap; gap: 0.5mm 4.5mm; margin-top: 2.4mm; list-style: none; font-size: 8.8pt; }
-      .summary { margin-top: 4mm; font-size: 10.2pt; }
-      h2 { margin: 4.6mm 0 2mm; padding-bottom: 0.9mm; border-bottom: 0.3mm solid #cbd5e1; font-size: 10.5pt; font-weight: 700; color: #111827; }
-      .entry + .entry { margin-top: 2.8mm; }
+      .summary { margin-top: 3.4mm; font-size: 9.9pt; }
+      h2 { margin: 3.7mm 0 1.6mm; padding-bottom: 0.8mm; border-bottom: 0.3mm solid #cbd5e1; font-size: 10.5pt; font-weight: 700; color: #111827; }
+      .entry + .entry { margin-top: 2.3mm; }
       .head { display: flex; justify-content: space-between; gap: 6mm; align-items: baseline; }
       h3 { font-size: 10pt; font-weight: 600; color: #111827; }
       h3 span { font-weight: 400; color: #374151; }
@@ -23,6 +23,7 @@
       .entry ul { margin-top: 0.7mm; padding-left: 4mm; }
       .entry li { margin-top: 0.45mm; padding-left: 0.6mm; }
       .entry li::marker { color: #0a5fc4; }
+      h3 .tag { margin-left: 1.5mm; padding: 0.2mm 2mm; border: 0.25mm solid #94a3b8; border-radius: 3mm; font-size: 8pt; font-weight: 500; }
       .tools { font-size: 8.8pt; color: #4b5563; }
       dl { display: grid; grid-template-columns: 27mm 1fr; gap: 0.8mm 3mm; }
       dt { font-weight: 600; color: #111827; }
@@ -62,7 +63,7 @@
     <div class="entry">
       <div class="head"><h3>Mobile App Developer <span>at Pitchers International, remote</span></h3><p class="when">Mar 2026 – Present</p></div>
       <ul>
-        <li>Helped build and launch <a href="https://play.google.com/store/apps/details?id=com.sabiguy.mobile">SabiGuy</a>, the company’s first mobile app, on Google Play and the <a href="https://apps.apple.com/gb/app/sabiguy/id6823533596">App Store</a>. It lets people book rides, send packages and hire local service providers.</li>
+        <li>Helped build and launch SabiGuy, the company’s first mobile app, on Google Play and the App Store.</li>
         <li>Built the service-user screens in React Native, from booking to live tracking with Google Maps.</li>
         <li>Integrated live Paystack payments, including failed-payment retries and confirmation states.</li>
         <li>Cut repeated network calls so screens load with less waiting.</li>
@@ -88,15 +89,21 @@
     <h2>Projects</h2>
 
     <div class="entry">
-      <div class="head"><h3>Food delivery app</h3><p class="when"><a href="https://github.com/kikiolaoluwa09/food-delivery-app-">View code</a></p></div>
-      <p>A food ordering app with sign-in, menu search, category filters and a cart that prices customisations.</p>
-      <p class="tools">TypeScript, Expo, NativeWind, Zustand, Appwrite</p>
+      <div class="head"><h3>SabiGuy</h3><p class="when"><a href="https://play.google.com/store/apps/details?id=com.sabiguy.mobile">Google Play</a>, <a href="https://apps.apple.com/gb/app/sabiguy/id6823533596">App Store</a></p></div>
+      <p>SabiGuy lets people in Nigeria book rides, send packages and hire local service providers. I built the service-user side in React Native, including booking, live tracking and in-app payments.</p>
+      <p class="tools">TypeScript, Expo, NativeWind, Zustand</p>
     </div>
 
     <div class="entry">
-      <div class="head"><h3>Threads clone</h3><p class="when"><a href="https://github.com/kikiolaoluwa09/threads-clone">View code</a></p></div>
-      <p>A social feed app: sign up, post with images, reply in threads and edit your profile.</p>
-      <p class="tools">TypeScript, React Native, Supabase, TanStack Query</p>
+      <div class="head"><h3>Kuda Business &amp; POS <span class="tag">Contributed</span></h3></div>
+      <p>Kuda’s apps for business owners across Nigeria, from opening an account to taking payments. I worked in their large, live React Native codebase with the mobile team.</p>
+      <p class="tools">TypeScript, React Native, Firebase</p>
+    </div>
+
+    <div class="entry">
+      <div class="head"><h3>Food delivery</h3><p class="when"><a href="https://github.com/kikiolaoluwa09/food-delivery-app-">Code</a></p></div>
+      <p>A food ordering app with sign-in, menu search, category filters and a cart that prices customisations. Built with Expo Router, Zustand and Appwrite.</p>
+      <p class="tools">TypeScript, Expo, NativeWind, Zustand</p>
     </div>
 
     <h2>Skills</h2>
