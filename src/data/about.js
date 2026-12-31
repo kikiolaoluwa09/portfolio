@@ -10,7 +10,9 @@ export const heroLine = [
   'business apps to',
   { logos: ['sabiguy'], text: 'SabiGuy' },
   'on',
-  { logos: ['googlePlay'], text: 'Google Play.' },
+  { logos: ['googlePlay'], text: 'Google Play' },
+  'and the',
+  { logos: ['appStore'], text: 'App Store.' },
 ]
 
 /** @type {import('./logos').TextPart[]} */

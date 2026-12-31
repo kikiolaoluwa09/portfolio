@@ -23,6 +23,13 @@ import sabiguyWallet from '../assets/projects/sabiguy/wallet.webp'
  */
 
 /**
+ * @typedef {Object} LiveLink
+ * @property {string} url
+ * @property {string} label
+ * @property {keyof typeof import('./tech').tech} [logo] without one, an external link icon
+ */
+
+/**
  * @typedef {Object} Project
  * @property {string} title
  * @property {string} [icon] app icon
@@ -33,9 +40,7 @@ import sabiguyWallet from '../assets/projects/sabiguy/wallet.webp'
  * @property {string} [note] small print under the preview's points
  * @property {Array<keyof typeof import('./tech').tech>} technologies
  * @property {string} [githubUrl]
- * @property {string} [liveUrl]
- * @property {string} [liveLabel] text of the live link; needed with `liveUrl`
- * @property {keyof typeof import('./tech').tech} [liveLogo] logo on the live link
+ * @property {LiveLink[]} [liveLinks] where to see or get the finished thing
  */
 
 /** @type {Project[]} */
@@ -57,9 +62,10 @@ export const projects = [
       { src: sabiguySignUp, alt: 'SabiGuy sign-up screen: book a service or start earning', caption: 'Sign up', isCropped: true },
     ],
     technologies: ['typescript', 'expo', 'nativewind', 'zustand'],
-    liveUrl: 'https://play.google.com/store/apps/details?id=com.sabiguy.mobile',
-    liveLabel: 'Google Play',
-    liveLogo: 'googlePlay',
+    liveLinks: [
+      { url: 'https://play.google.com/store/apps/details?id=com.sabiguy.mobile', label: 'Google Play', logo: 'googlePlay' },
+      { url: 'https://apps.apple.com/gb/app/sabiguy/id6823533596', label: 'App Store', logo: 'appStore' },
+    ],
   },
   // Private details are painted over in the Kuda image files themselves. Never add an unedited
   // screenshot, and keep the wording to general feature names.
@@ -122,7 +128,6 @@ export const projects = [
     ],
     screens: [],
     technologies: ['react', 'javascript', 'tailwind'],
-    liveUrl: 'https://myrexhealth.com/',
-    liveLabel: 'Visit site',
+    liveLinks: [{ url: 'https://myrexhealth.com/', label: 'Visit site' }],
   },
 ]

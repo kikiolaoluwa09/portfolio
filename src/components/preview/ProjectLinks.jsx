@@ -10,7 +10,7 @@ const linkClass = 'items-center whitespace-nowrap pointer-coarse:min-h-11'
  * @param {{ project: import('../../data/projects').Project, variant?: 'ghost' | 'surface' }} props
  */
 export default function ProjectLinks({ project, variant = 'ghost' }) {
-  const { title, githubUrl, liveUrl, liveLabel, liveLogo } = project
+  const { title, githubUrl, liveLinks = [] } = project
 
   return (
     <>
@@ -27,19 +27,20 @@ export default function ProjectLinks({ project, variant = 'ghost' }) {
           Code
         </Button>
       )}
-      {liveUrl && (
+      {liveLinks.map(({ url, label, logo }) => (
         <Button
-          href={liveUrl}
+          key={url}
+          href={url}
           external
           variant={variant}
           size="sm"
           className={linkClass}
-          icon={liveLogo ? <TechIcon id={liveLogo} className="text-base" /> : <ExternalLink aria-hidden="true" size={14} />}
-          aria-label={`${liveLabel}: ${title}`}
+          icon={logo ? <TechIcon id={logo} className="text-base" /> : <ExternalLink aria-hidden="true" size={14} />}
+          aria-label={`${label}: ${title}`}
         >
-          {liveLabel}
+          {label}
         </Button>
-      )}
+      ))}
     </>
   )
 }

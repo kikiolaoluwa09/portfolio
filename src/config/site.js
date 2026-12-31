@@ -19,8 +19,8 @@ export const site = {
   resume: {
     liveUrl:
       'https://docs.google.com/document/d/1lhrN4YcKN9zhI0IGsIJ_JiCU-7XTnemP/preview',
-    pdfUrl: publicAsset('Adeniran Kikiolaoluwa Resume.pdf'),
-    pdfFileName: 'Adeniran_Kikiolaoluwa_Resume.pdf',
+    pdfUrl: publicAsset('Kikiolaoluwa-Adeniran-CV.pdf'),
+    pdfFileName: 'Kikiolaoluwa-Adeniran-CV.pdf',
   },
 }
 

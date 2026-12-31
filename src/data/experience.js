@@ -33,7 +33,7 @@ export const experience = [
     period: 'March 2026 – Present',
     description: 'I build and maintain the company’s React Native apps with other mobile engineers.',
     achievements: [
-      'Helped build and launch SabiGuy, the company’s first mobile app, on Google Play.',
+      'Helped build and launch SabiGuy, the company’s first mobile app, on Google Play and the App Store.',
       'Built the service-user screens, from booking to live tracking with Google Maps.',
       'Integrated live Paystack payments, including failed-payment retries and confirmation states.',
       'Cut repeated network calls so screens load with less waiting.',
