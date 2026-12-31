@@ -1,4 +1,5 @@
 import codvedaLogo from '../assets/companies/codveda.png'
+import pitchersLogo from '../assets/companies/pitchers.svg'
 import rexHealthLogo from '../assets/companies/rex-health.png'
 import kudaIcon from '../assets/projects/kuda/icon.png'
 import sabiguyIcon from '../assets/projects/sabiguy/icon.jpg'
@@ -7,6 +8,7 @@ import sabiguyIcon from '../assets/projects/sabiguy/icon.jpg'
 export const appLogos = {
   kuda: kudaIcon,
   sabiguy: sabiguyIcon,
+  pitchers: pitchersLogo,
   codveda: codvedaLogo,
   rexHealth: rexHealthLogo,
 }

@@ -75,9 +75,9 @@ export const projects = [
     description:
       'Kuda’s apps for business owners across Nigeria, from opening an account to taking payments. I worked in their large, live React Native codebase with the mobile team.',
     points: [
-      'Shipped features across business registration, sales mode and account profiles, in a product where mistakes can affect people’s money.',
-      'Built 10+ reusable TypeScript components, so new screens stayed consistent with the rest of the app.',
-      'Tracked down and fixed 15+ interface and state bugs on physical Android devices, working to sprint deadlines.',
+      'Contributed to the Kuda Business and POS apps in React Native and TypeScript, across business registration, sales mode and account profiles.',
+      'Improved key user journeys in both apps with 10+ reusable components, keeping screens consistent.',
+      'Tracked down and fixed 15+ interface and state bugs on physical Android devices, working in Agile sprints.',
     ],
     screens: [
       { src: kudaProfile, alt: 'Business profile with names and account numbers blurred', caption: 'Profile' },
@@ -122,8 +122,8 @@ export const projects = [
     icon: rexHealthLogo,
     description: 'The marketing site for a healthcare startup, built with senior developers.',
     points: [
-      'Built responsive pages in React and Tailwind CSS.',
-      'Fixed layout and rendering bugs across the site.',
+      'Built responsive pages in React and Tailwind CSS, for phones and tablets.',
+      'Fixed 20+ layout and rendering bugs across the site.',
     ],
     screens: [],
     technologies: ['react', 'javascript', 'tailwind'],

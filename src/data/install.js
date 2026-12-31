@@ -1,4 +1,5 @@
 import codvedaLogo from '../assets/companies/codveda.png'
+import pitchersLogo from '../assets/companies/pitchers.svg'
 import rexHealthLogo from '../assets/companies/rex-health.png'
 import kudaIcon from '../assets/projects/kuda/icon.png'
 import sabiguyIcon from '../assets/projects/sabiguy/icon.jpg'
@@ -37,7 +38,7 @@ export const installStack = [
 export const installWork = [
   { name: 'Kuda', icon: kudaIcon },
   { name: 'SabiGuy', icon: sabiguyIcon },
-  { name: 'Pitchers Int’l' },
+  { name: 'Pitchers Int’l', icon: pitchersLogo },
   { name: 'Codveda', icon: codvedaLogo },
   { name: 'Rex Health', icon: rexHealthLogo },
 ]
@@ -54,7 +55,7 @@ export const installTiles = [
   { step: 'stack', tech: 'typescript' },
   { step: 'stack', tech: 'supabase' },
   { step: 'work', tech: 'googlePlay' },
-  { step: 'stack', tech: 'android' },
+  { step: 'work', tech: 'android' },
   { step: 'stack', tech: 'expo' },
   { step: 'stack', tech: 'tailwind' },
   { step: 'work', icon: sabiguyIcon },

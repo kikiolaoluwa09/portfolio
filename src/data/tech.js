@@ -1,3 +1,4 @@
+import { Bot, Infinity as InfinityLoop, IterationCw } from 'lucide-react'
 import { FaDatabase, FaReact } from 'react-icons/fa'
 import {
   SiAndroid,
@@ -48,13 +49,15 @@ export const tech = {
   googlePlay: { label: 'Google Play', Icon: PlayStoreIcon },
   googleMaps: { label: 'Google Maps', Icon: SiGooglemaps, className: 'text-[#4285F4]' },
   github: { label: 'GitHub', Icon: SiGithub, className: 'text-[#181717] dark:text-[#F0F6FC]' },
+  // Ways of working have no brand logo, so they use UI icons, sized like the logos.
+  cicd: { label: 'CI/CD', Icon: InfinityLoop, className: 'size-[1em] text-[#0F766E] dark:text-[#2DD4BF]' },
+  agile: { label: 'Agile Scrum', Icon: IterationCw, className: 'size-[1em] text-[#1D5FBF] dark:text-[#7CB4FF]' },
+  aiAssisted: { label: 'AI-assisted development', Icon: Bot, className: 'size-[1em] text-[#B45309] dark:text-[#FBBF24]' },
 }
 
-/** Technologies featured in the About tech-stack carousel. */
+/** Technologies featured in the About tech-stack carousel. Tools and ways of working, never stores or platforms. */
 export const coreStack = [
   'reactNative',
-  'appStore',
-  'android',
   'react',
   'javascript',
   'typescript',
@@ -64,4 +67,7 @@ export const coreStack = [
   'css',
   'git',
   'github',
+  'cicd',
+  'agile',
+  'aiAssisted',
 ]

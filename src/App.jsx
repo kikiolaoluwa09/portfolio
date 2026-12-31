@@ -6,6 +6,7 @@ import Navbar from './components/layout/Navbar'
 import PaperDesk from './components/layout/PaperDesk'
 import LoadingScreen from './components/loader/LoadingScreen'
 import ShootingStars from './components/ui/ShootingStars'
+import { useOpenAtSection } from './hooks/useOpenAtSection'
 import { useIntro } from './intro/useIntro'
 import { cn } from './lib/cn'
 import About from './sections/About'
@@ -16,6 +17,7 @@ import Projects from './sections/Projects'
 
 export default function App() {
   const { hasEntered } = useIntro()
+  useOpenAtSection(hasEntered)
   // The loader flies through its last scene while the site is already appearing behind it.
   const [hasLoader, setHasLoader] = useState(!hasEntered)
   const removeLoader = useCallback(() => setHasLoader(false), [])

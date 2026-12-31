@@ -3,6 +3,7 @@
  * @property {string} title
  * @property {string} company
  * @property {string} [logo] id from `data/logos.js`; without one its initial is shown
+ * @property {string} [productLogo] the product built there, a smaller tile tucked under the logo
  * @property {string} [place]
  * @property {boolean} [isCurrent]
  * @property {string} period
@@ -20,14 +21,16 @@ export const experience = [
     description:
       'Worked in a large, live React Native codebase behind Kuda’s business and POS apps, where businesses register, sell and manage their accounts.',
     achievements: [
-      'Shipped features across business registration, sales mode and account profiles, in a product where mistakes can affect people’s money.',
-      'Built 10+ reusable TypeScript components, so new screens stayed consistent with the rest of the app.',
-      'Tracked down and fixed 15+ interface and state bugs on physical Android devices, working to sprint deadlines.',
+      'Contributed to the Kuda Business and POS apps in React Native and TypeScript, across business registration, sales mode and account profiles.',
+      'Improved key user journeys in both apps with 10+ reusable components, keeping screens consistent.',
+      'Tracked down and fixed 15+ interface and state bugs on physical Android devices, working in Agile sprints.',
     ],
   },
   {
     title: 'Mobile App Developer',
     company: 'Pitchers International',
+    logo: 'pitchers',
+    productLogo: 'sabiguy',
     place: 'Remote',
     isCurrent: true,
     period: 'March 2026 – Present',
@@ -46,7 +49,7 @@ export const experience = [
     place: 'Remote',
     period: 'September 2025 – October 2025',
     achievements: [
-      'Built reusable React components and responsive pages.',
+      'Built 5+ responsive, mobile-first pages from reusable React components.',
       'Connected REST APIs, with loading and error states.',
     ],
   },
@@ -57,8 +60,8 @@ export const experience = [
     place: 'Remote',
     period: 'June 2025 – September 2025',
     achievements: [
-      'Built responsive pages in React and Tailwind CSS.',
-      'Fixed layout and rendering bugs across the site.',
+      'Built responsive pages in React and Tailwind CSS with senior developers, for phones and tablets.',
+      'Fixed 20+ layout and rendering bugs across the site.',
     ],
   },
 ]
