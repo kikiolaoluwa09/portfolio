@@ -1,3 +1,4 @@
+import landmarkLogo from '../assets/about/landmark-university.webp'
 import codvedaLogo from '../assets/companies/codveda.png'
 import pitchersLogo from '../assets/companies/pitchers.svg'
 import rexHealthLogo from '../assets/companies/rex-health.png'
@@ -11,6 +12,7 @@ export const appLogos = {
   pitchers: pitchersLogo,
   codveda: codvedaLogo,
   rexHealth: rexHealthLogo,
+  landmark: landmarkLogo,
 }
 
 /**

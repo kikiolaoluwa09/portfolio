@@ -5,9 +5,9 @@ import illustrationLight from '../assets/illustrations/mobile-development-light@
 export const heroLine = [
   'Mobile engineer. I’ve shipped',
   { logos: ['reactNative'], text: 'React Native' },
-  'features and applications, from',
-  { logos: ['kuda'], text: 'Kuda’s' },
-  'business apps to',
+  'features and apps, from enterprise products at',
+  { logos: ['kuda'], text: 'Kuda,' },
+  'a bank used by millions, to startup launches like',
   { logos: ['sabiguy'], text: 'SabiGuy' },
   'on',
   { logos: ['googlePlay'], text: 'Google Play' },
@@ -17,7 +17,7 @@ export const heroLine = [
 
 /** @type {import('./logos').TextPart[]} */
 export const aboutLead = [
-  'I’m Kuks, a mobile engineer in Lagos. I build',
+  'I’m Kuks, a full-stack mobile engineer in Lagos. I build',
   { logos: ['appStore'], text: 'iOS' },
   'and',
   { logos: ['android'], text: 'Android' },
@@ -29,7 +29,7 @@ export const aboutLead = [
 export const aboutFacts = [
   { label: 'Worked on', text: [{ logos: ['kuda'], text: 'Kuda’s' }, 'business and POS apps'] },
   { label: 'Helped launch', text: [{ logos: ['sabiguy'], text: 'SabiGuy' }] },
-  { label: 'Studying', text: ['Computer Science at Landmark University'] },
+  { label: 'Studying', text: ['Computer Science at', { logos: ['landmark'], text: 'Landmark University' }] },
   { label: 'Open to', text: ['Full-stack roles with a mobile focus: full-time, contract or internship'] },
 ]
 

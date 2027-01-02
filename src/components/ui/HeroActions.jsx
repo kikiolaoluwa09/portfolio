@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { ExternalLink, FileText, Send } from 'lucide-react'
+import { ExternalLink, Send } from 'lucide-react'
 import { SiGmail, SiLinkedin } from 'react-icons/si'
 import { site } from '../../config/site'
 import { socialPreviews } from '../../data/social'
@@ -8,6 +8,7 @@ import LinkedInHeader from '../social/LinkedInHeader'
 import ActionPreviewCard from './ActionPreviewCard'
 import Button from './Button'
 import DivingArrow from './DivingArrow'
+import GoogleDocsIcon from './GoogleDocsIcon'
 import HoverPreview from './HoverPreview'
 import TechIcon from './TechIcon'
 
@@ -49,7 +50,7 @@ export default function HeroActions({ play, delay }) {
           description="Open my live CV"
           card={
             <ActionPreviewCard
-              icon={<FileText aria-hidden="true" size={18} />}
+              icon={<GoogleDocsIcon className="text-xl" />}
               title="My CV"
               description="Explore my experience, projects, and skills."
               action="Open live CV"
@@ -61,7 +62,7 @@ export default function HeroActions({ play, delay }) {
             size="xl"
             href={site.resume.liveUrl}
             external
-            icon={<ExternalLink aria-hidden="true" size={16} />}
+            icon={<GoogleDocsIcon className="text-lg" />}
             aria-describedby="cv-preview"
             className={quietClass}
           >

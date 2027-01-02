@@ -36,7 +36,7 @@ export default function About() {
         <h3 className="mb-2 text-lg font-semibold text-ink dark:text-white">
           <JellyTap>Tech Stack</JellyTap>
         </h3>
-        <TechStackCarousel ids={coreStack} />
+        <TechStackCarousel items={coreStack} />
       </div>
     </Section>
   )

@@ -6,7 +6,7 @@ export default function ActionPreviewCard({ icon, title, description, action, ac
   return (
     <div className={cn('px-5 py-4 text-left text-ink dark:text-white', GLASS_TINT_CLASS)}>
       <div className="flex items-center gap-3">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-mist text-ink-muted dark:bg-white/10 dark:text-white">
+        <span className="grid size-10 shrink-0 -rotate-4 place-items-center rounded-xl bg-white shadow-md shadow-slate-600/15 dark:bg-surface-hover dark:shadow-none">
           {icon}
         </span>
         <div className="min-w-0">
