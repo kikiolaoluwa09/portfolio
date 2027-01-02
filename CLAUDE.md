@@ -235,7 +235,7 @@ src/
 
 ### Content & copy
 
-- Personal details (name, emails, links, resume URLs) live only in `config/site.js`. Never hard-code them elsewhere.
+- Personal details (name, emails, links, resume URLs) live only in `config/site.js`. Never hard-code them elsewhere. The footer's "Currently" lines live there too (`currently`).
 - The LinkedIn / X hover previews are replicas, not live embeds (both platforms block that). Their content lives in `data/social.js`. LinkedIn images are local (`assets/social/linkedin-banner.jpg`, `assets/social/linkedin-avatar.jpg`). The X avatar comes from `unavatar.io` by handle. The X banner is the local `assets/social/x-banner.jpg`; replace it when the profile header changes. A missing or broken image falls back to a gradient.
 - The CV PDF in `public/` is printed from `design/cv/cv.html` (Chrome, A4, no margins or headers). Keep it to one page and in step with `src/data`, and never put a home address on it.
 - Don't rewrite the owner's copy (bios, job descriptions, taglines) unless asked.

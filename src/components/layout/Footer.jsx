@@ -1,6 +1,7 @@
 import { ArrowUp, Download } from 'lucide-react'
 import { SiGmail, SiLinkedin, SiX } from 'react-icons/si'
 import BrandWatermark from './BrandWatermark'
+import CurrentlyLine from './CurrentlyLine'
 import MadeWith from './MadeWith'
 import { site } from '../../config/site'
 import { socialPreviews } from '../../data/social'
@@ -46,6 +47,7 @@ export default function Footer() {
               <p className="font-hand text-sm leading-relaxed text-ink-muted dark:text-gray-400">
                 I'm always open to discussing new opportunities and interesting projects.
               </p>
+              <CurrentlyLine />
             </div>
           </div>
 
